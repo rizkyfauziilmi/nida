@@ -1,0 +1,220 @@
+# AGENTS.md
+
+Project instructions for AI coding agents working on **Nida**, a calm,
+cross-platform prayer reminder for the desktop.
+
+Read [`README.md`](./README.md) for the product overview and user-facing setup.
+This file covers how to change the code safely.
+
+## Project snapshot
+
+- **Shell:** Tauri 2 (Rust backend, system webview)
+- **Frontend:** React 19, TypeScript 6, Vite 8
+- **Styling:** Tailwind CSS 4, shadcn/ui (Base UI variant), Lucide icons
+- **Backend:** Rust (edition 2024), local prayer-time calculation
+- **Package manager:** pnpm only (do not use npm or yarn)
+- **Node.js:** 22 LTS or newer
+- **Rust:** stable, edition 2024 (1.85+)
+
+Core invariants:
+
+1. **Offline-first.** Prayer times are calculated on-device. The core app must
+   work without a network connection.
+2. **Private by default.** No accounts, analytics, telemetry, crash reporting,
+   or coordinate uploads. Do not add any without explicit approval.
+3. **Rust owns the domain.** Prayer-time math, scheduling, persistence,
+   notifications, and tray behavior belong in `src-tauri`. React renders the UI
+   and calls Tauri commands; it must not duplicate calculation logic.
+
+## Research before writing code
+
+Use the Context7 MCP server before writing code or configuration that depends on
+a library, framework, SDK, API, CLI tool, or cloud service. This applies to
+Tauri, React, Vite, Tailwind, shadcn/ui, prayer-time crates, and testing tools.
+
+Workflow:
+
+1. `resolve-library-id` with the library name and the concept you need.
+2. Pick the best match, preferring exact names and the version used by this
+   repository.
+3. `query-docs` for one concept per call. Split unrelated concepts into
+   separate calls.
+4. Apply the documented pattern and check it against the installed version in
+   `package.json`, `Cargo.toml`, or `Cargo.lock`.
+
+If Context7 is unavailable, has no match, or errors:
+
+- Use the official documentation only: `tauri.app`, `react.dev`,
+  `vite.dev`, `tailwindcss.com`, `ui.shadcn.com`, `docs.rs`, `crates.io`, or the
+  library's official repository.
+- Do not treat blog posts, Stack Overflow, or generated snippets as primary
+  sources.
+- Say which source you used and what you could not verify.
+
+Never guess an API, option, default, limit, or version. If the documented
+behavior conflicts with the existing code, stop and report the conflict instead
+of inventing a workaround.
+
+## Architecture and file placement
+
+- `src/` — React frontend. Components in `src/components`, shared helpers in
+  `src/lib`, shadcn primitives in `src/components/ui`.
+- `src-tauri/src/` — Rust backend. Keep pure domain logic in its own modules,
+  separate from Tauri command handlers, so it can be unit-tested without a
+  running app.
+- `src-tauri/src/lib.rs` — Tauri builder and command registration.
+- `src-tauri/capabilities/default.json` — permissions for the main window. Add
+  only the permissions a feature actually needs.
+- `src-tauri/tauri.conf.json` — window, bundle, and security configuration.
+- `src-tauri/gen/` — generated files. Do not edit by hand.
+
+When adding a backend feature:
+
+1. Define the domain types and pure functions first.
+2. Add unit tests for the pure logic.
+3. Expose a thin `#[tauri::command]` wrapper with serde-compatible input/output.
+4. Register the command in `lib.rs`.
+5. Add a typed frontend wrapper in `src/lib/` rather than calling `invoke`
+   directly from components.
+6. Add the minimum capability/permission required, if any.
+
+Prefer official Tauri plugins over custom shell or filesystem code. Keep IPC
+payloads small, typed, and validated on the Rust side.
+
+## Coding standards
+
+### TypeScript and React
+
+- Keep `strict` mode clean: no `any`, no unused variables, no non-null
+  assertions unless the invariant is documented.
+- Use function components and hooks. Keep components focused; move reusable
+  logic into `src/lib`.
+- Use the `@/` alias for imports from `src`.
+- Build accessible UI: labels, keyboard navigation, visible focus, sensible
+  `aria-*` attributes, and respect `prefers-reduced-motion`.
+- Use Tailwind design tokens and the existing CSS variables. Prefer semantic
+  classes over arbitrary values. Merge conditional classes with `cn` from the
+  `cn` package.
+- Treat `src/components/ui` as vendored shadcn primitives. Keep local edits
+  minimal and explain non-obvious changes.
+
+### Rust
+
+- Run `cargo fmt` and keep `cargo clippy -- -D warnings` clean.
+- Do not use `unwrap()` or `expect()` in runtime paths. Return typed errors and
+  map them to a serializable command error.
+- Do not block the main thread. Use async work or `spawn_blocking` for heavy
+  calculations and I/O.
+- Prefer explicit timezone handling. Use IANA timezone identifiers and avoid
+  relying on the host's local time.
+- Keep public command inputs validated: latitude/longitude ranges, valid
+  timezone, supported calculation methods, and sane date bounds.
+
+### Prayer-time domain
+
+Every calculation must make these inputs explicit and deterministic:
+
+- coordinates and timezone
+- calculation method
+- Asr juristic method (Shafi'i or Hanafi)
+- high-latitude rule
+- rounding convention
+
+Do not silently change rounding or method defaults. Document assumptions and
+cover them with tests. When behavior differs from a reference implementation,
+add a fixture and explain the difference in the pull request.
+
+## Testing
+
+### Rust
+
+- Add unit tests in a `#[cfg(test)]` module next to the code, or under
+  `src-tauri/src/**/tests/` when the module is large.
+- Cover calculation fixtures with fixed coordinates, dates, and timezones.
+- Include edge cases: daylight saving transitions, high latitudes, polar
+  regions, midnight boundaries, leap years, and month/year rollover.
+- Assert with a tolerance (for example ±1 minute) where floating-point or
+  rounding differences are expected.
+
+### Frontend
+
+- Vitest is configured in `vitest.config.ts`; the jsdom setup lives in
+  `src/test/setup.ts`.
+- Test files use `*.test.ts` or `*.test.tsx` and live next to the code they
+  test.
+- Use Testing Library for behavior, not snapshots alone.
+- Mock Tauri IPC with `mockIPC` from `@tauri-apps/api/mocks`. Never call a real
+  backend from a unit test.
+- Tests must be deterministic: no network, no real clock, no real filesystem,
+  no dependence on the host timezone.
+
+### Change policy
+
+- Every bug fix gets a regression test.
+- Every new calculation or non-trivial frontend behavior gets a test.
+- When a behavior is intentionally not tested, say why in the pull request.
+- Do not lower lint rules, add blanket ignores, or skip tests to make a change
+  pass.
+
+## Definition of done
+
+A change is complete only when all of the following are true:
+
+- [ ] The behavior matches the issue or documented intent.
+- [ ] Tests are added or updated, and pass.
+- [ ] `pnpm check` passes (typecheck, lint, tests, production build).
+- [ ] Rust changes pass:
+      `cargo fmt --manifest-path src-tauri/Cargo.toml -- --check`,
+      `cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings`,
+      and `cargo test --manifest-path src-tauri/Cargo.toml`.
+- [ ] Native or bundling changes pass `pnpm tauri build --no-bundle` (or the
+      full `pnpm tauri build` when the environment supports it).
+- [ ] User-visible changes update `README.md` (Features, Roadmap, scripts,
+      configuration, or project structure, as applicable).
+- [ ] Workflow, tooling, or command changes update this file.
+- [ ] No secrets, credentials, telemetry, or unexpected network calls are added.
+
+Never report a check as passing unless you ran it. If a check cannot run in the
+current environment, name the command and explain why.
+
+## Documentation and roadmap sync
+
+Update documentation in the same change, not later:
+
+- Mark roadmap items as done only after tests and build pass.
+- Move behavior between **Available**, **Planned for v0.1**, and **Roadmap** in
+  `README.md` when it changes.
+- Update the scripts table and configuration table when commands or defaults
+  change.
+- Update the project structure when files or directories move.
+- Keep `README.md` honest: do not claim a feature works before it does.
+
+## Git and collaboration
+
+- Use Conventional Commits: `feat:`, `fix:`, `refactor:`, `test:`, `docs:`,
+  `build:`, `ci:`, `chore:`.
+- Keep commits focused. Do not mix unrelated formatting or refactors with
+  behavior changes.
+- Do not commit `node_modules`, `dist`, `src-tauri/target`, or generated
+  artifacts.
+- Do not rewrite history, force-push, or commit unless explicitly asked.
+- Do not add dependencies casually. If a dependency is required, explain why,
+  check its license, and prefer current stable versions.
+
+## Security and privacy
+
+- No analytics, telemetry, crash reporting, or coordinate uploads.
+- Any network feature must be opt-in, documented, and approved first.
+- Keep Tauri capabilities least-privilege. Do not add `shell`, filesystem, or
+  HTTP permissions unless the feature requires them.
+- Validate all IPC input on the Rust side; never trust the webview.
+- Keep the production CSP restrictive. Do not disable it to work around a bug.
+- Ask before handling credentials, tokens, or personal data.
+
+## When unsure
+
+- Ask before a large refactor, a new dependency, a data migration, or a change
+  to the notification/tray behavior.
+- Prefer the smallest correct change over a speculative abstraction.
+- Leave the codebase easier to test and reason about than you found it.
+- If a requirement is ambiguous, state the assumption in the pull request.
