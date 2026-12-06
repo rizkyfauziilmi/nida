@@ -24,7 +24,7 @@ Prayer times are calculated **locally on your machine**, so Nida works offline a
 ## Status
 
 > [!IMPORTANT]
-> **Nida is in early development.** The repository currently contains the application scaffold: Tauri 2 + React 19 + TypeScript + Tailwind CSS 4 + shadcn/ui, with light/dark/system theming. The prayer-time engine, notifications, and tray integration are being built next. Interfaces and behavior may change.
+> **Nida is in early development.** The repository currently contains the application scaffold: Tauri 2 + React 19 + TypeScript + Tailwind CSS 4 + shadcn/ui, with light/dark/system theming. The prayer-time engine now runs in the Rust backend; the settings UI, notifications, and tray integration are being built next. Interfaces and behavior may change.
 
 ## Features
 
@@ -32,6 +32,7 @@ Prayer times are calculated **locally on your machine**, so Nida works offline a
 | --- | --- |
 | Cross-platform desktop shell (Windows, macOS, Linux) | ✅ Available |
 | Light, dark, and system themes | ✅ Available |
+| Local prayer-time engine in Rust (unit-tested) | ✅ Available |
 | Five daily prayers + sunrise, calculated offline | 🗓️ Planned for v0.1 |
 | Manual location and calculation-method settings | 🗓️ Planned for v0.1 |
 | Native desktop notifications with pre-reminder | 🗓️ Planned for v0.1 |
@@ -65,7 +66,7 @@ The goal for **v0.1** is a quiet, dependable core: accurate times, a clear next-
 | Build tool | [Vite 8](https://vite.dev) |
 | Styling | [Tailwind CSS 4](https://tailwindcss.com) + [shadcn/ui](https://ui.shadcn.com) |
 | Backend | [Rust](https://www.rust-lang.org) (edition 2024) |
-| Prayer calculation | Local, on-device, in Rust — no API keys, no network |
+| Prayer calculation | Local, on-device, in Rust ([`mawaqit`](https://crates.io/crates/mawaqit)) — no API keys, no network |
 | Quality | [Biome](https://biomejs.dev) + [Vitest](https://vitest.dev) + [GitHub Actions](https://github.com/features/actions) |
 | Icons / type | [Lucide](https://lucide.dev) / [Geist](https://vercel.com/font) |
 
@@ -166,7 +167,16 @@ nida/
 ├── src-tauri/                  # Rust backend
 │   ├── src/
 │   │   ├── lib.rs              # Tauri builder and commands
-│   │   └── main.rs
+│   │   ├── main.rs
+│   │   └── prayer/             # Offline prayer-time engine
+│   │       ├── model.rs        # Serializable IPC types
+│   │       ├── config.rs       # Validation and engine parameters
+│   │       ├── engine.rs       # Calculation and response assembly
+│   │       ├── commands.rs     # Tauri command wrapper
+│   │       └── error.rs        # Typed command errors
+│   ├── tests/
+│   │   ├── prayer_times_fixtures.rs
+│   │   └── fixtures/prayer-times.csv
 │   ├── capabilities/           # Tauri permission capabilities
 │   ├── icons/
 │   ├── Cargo.toml
@@ -181,15 +191,19 @@ nida/
 └── vite.config.ts
 ```
 
-The prayer-time engine will live in `src-tauri` and be exposed to the frontend through Tauri commands. Keeping the calculation on the Rust side makes it testable, reusable, and independent from the UI.
+The prayer-time engine lives in `src-tauri` and is exposed to the frontend through a Tauri command. Keeping the calculation on the Rust side makes it testable, reusable, and independent from the UI.
 
 ## Configuration (planned for v0.1)
 
 | Setting | Default | Notes |
 | --- | --- | --- |
 | Location | — | Latitude, longitude, and timezone; entered manually at first run |
-| Calculation method | Muslim World League | Additional regional methods will be selectable |
+| Calculation method | Muslim World League | All 14 named methods are selectable, plus a custom Fajr/Isha angle method |
 | Asr juristic method | Shafi'i | Hanafi will be available |
+| High-latitude rule | Recommended | Resolved from latitude using the MWL 2009 zones |
+| Polar day/night | Nearest latitude | Estimated times are labelled, never silently treated as exact |
+| Rounding | Method default | Can be overridden to nearest, up, or none |
+| Per-prayer adjustment | 0 minutes | ±60 minutes per prayer |
 | Pre-reminder | 10 minutes | Can be disabled |
 | Launch at login | Off | Opt-in |
 | Theme | System | Light / dark / system |
@@ -222,7 +236,7 @@ Nida is a reminder tool, not a replacement for your local prayer schedule. When 
 - [x] Biome formatting and linting
 - [x] Vitest test harness
 - [x] GitHub Actions CI
-- [ ] Local prayer-time engine in Rust (unit-tested)
+- [x] Local prayer-time engine in Rust (unit-tested)
 - [ ] Location and calculation settings
 - [ ] Desktop notifications and pre-reminders
 - [ ] System tray with next-prayer countdown

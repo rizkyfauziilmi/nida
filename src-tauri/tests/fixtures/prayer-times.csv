@@ -1,0 +1,12 @@
+# Golden prayer-time fixtures.
+#
+# Reference values come from the upstream `mawaqit` 0.5.0 test suite, which
+# ports the adhan-js reference implementation. They are independent of Nida's
+# adapter and timezone layer, so they catch mapping regressions.
+#
+# Columns:
+# name,date,latitude,longitude,timezone,method,madhab,
+# fajr_adj,sunrise_adj,dhuhr_adj,asr_adj,maghrib_adj,isha_adj,
+# fajr,sunrise,dhuhr,asr,maghrib,isha
+singapore,2021-01-13,1.370844612058886,103.80145644060552,Asia/Singapore,singapore,shafi,0,0,0,0,0,0,05:50,07:13,13:15,16:39,19:16,20:30
+jakarta-egyptian-adjusted,2021-01-12,-6.18233995,106.84287154,Asia/Jakarta,egyptian,shafi,-10,-2,1,1,2,4,04:15,05:45,12:03,15:28,18:16,19:31

@@ -62,6 +62,13 @@ of inventing a workaround.
 - `src-tauri/src/` — Rust backend. Keep pure domain logic in its own modules,
   separate from Tauri command handlers, so it can be unit-tested without a
   running app.
+- `src-tauri/src/prayer/` — prayer-time domain. `model.rs` holds serializable
+  IPC types, `config.rs` validates input, `engine.rs` is pure calculation,
+  `commands.rs` is the thin Tauri wrapper, and `error.rs` holds typed errors.
+  Keep the calculation crate behind this module; do not leak its types into the
+  IPC schema.
+- `src-tauri/tests/fixtures/` — golden prayer-time fixtures. Reference values
+  must come from an upstream implementation or authority, not from Nida itself.
 - `src-tauri/src/lib.rs` — Tauri builder and command registration.
 - `src-tauri/capabilities/default.json` — permissions for the main window. Add
   only the permissions a feature actually needs.
