@@ -322,6 +322,7 @@ mod tests {
         for (timezone, latitude, longitude) in [
             ("Pacific/Kiritimati", 1.8721, -157.4278),
             ("Pacific/Pago_Pago", -14.2756, -170.7020),
+            ("Etc/GMT+12", 0.0, 179.9),
         ] {
             let response = calculate(request("2026-12-04", latitude, longitude, timezone))
                 .unwrap_or_else(|error| panic!("{timezone} failed: {}", error.message));
