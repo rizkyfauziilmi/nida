@@ -12,11 +12,27 @@ pub fn run() {
             desktop::show_main_window(app);
         }))
         .plugin(tauri_plugin_store::Builder::default().build())
+        .plugin(
+            tauri_plugin_autostart::Builder::new()
+                .args(["--hidden"])
+                .app_name("Nida")
+                .build(),
+        )
         .setup(|app| {
-            if let Err(error) = desktop::setup(app) {
-                // Without a tray there is no way to restore or quit a hidden
-                // window, so keep the normal close-to-exit behavior.
-                eprintln!("system tray unavailable: {error}");
+            let tray_ready = match desktop::setup(app) {
+                Ok(()) => true,
+                Err(error) => {
+                    // Without a tray there is no way to restore or quit a
+                    // hidden window, so keep the normal close-to-exit behavior.
+                    eprintln!("system tray unavailable: {error}");
+                    false
+                }
+            };
+
+            // Autostart passes `--hidden`, but a window must never stay hidden
+            // when the tray is unavailable.
+            if !desktop::started_hidden() || !tray_ready {
+                desktop::show_main_window(app.handle());
             }
 
             Ok(())
@@ -29,6 +45,8 @@ pub fn run() {
             settings::commands::get_settings,
             settings::commands::save_settings,
             settings::commands::reset_settings,
+            desktop::commands::get_launch_at_login,
+            desktop::commands::set_launch_at_login,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

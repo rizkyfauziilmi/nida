@@ -1,6 +1,7 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { SettingsProvider } from "@/app/settings-context";
 import { ThemeProvider } from "@/components/theme-provider";
 import type { AppSettings } from "@/lib/settings";
@@ -51,7 +52,22 @@ function renderSettings(overrides?: {
   return { reconfigure, reset };
 }
 
+beforeEach(() => {
+  mockIPC((command, payload) => {
+    if (command === "get_launch_at_login") {
+      return false;
+    }
+
+    if (command === "set_launch_at_login") {
+      return (payload as { enabled: boolean }).enabled;
+    }
+
+    return null;
+  });
+});
+
 afterEach(() => {
+  clearMocks();
   cleanup();
   localStorage.clear();
 });
@@ -75,6 +91,22 @@ describe("SettingsRoute", () => {
     await user.click(screen.getByRole("button", { name: "Change setup" }));
 
     expect(reconfigure).toHaveBeenCalledTimes(1);
+  });
+
+  test("toggles launch at login", async () => {
+    const user = userEvent.setup();
+    renderSettings();
+
+    const toggle = await screen.findByRole("switch", {
+      name: "Launch at login",
+    });
+    expect(toggle).toHaveAttribute("aria-checked", "false");
+
+    await user.click(toggle);
+
+    await waitFor(() => {
+      expect(toggle).toHaveAttribute("aria-checked", "true");
+    });
   });
 
   test("asks for confirmation before resetting", async () => {

@@ -8,6 +8,9 @@
 //! appindicator implementation), the app falls back to the normal behavior and
 //! exits when the window is closed.
 
+pub(crate) mod commands;
+mod error;
+
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use tauri::{
@@ -78,6 +81,12 @@ pub fn on_window_event<R: Runtime>(window: &Window<R>, event: &WindowEvent) {
 
     api.prevent_close();
     let _ = window.hide();
+}
+
+/// Autostart launches the app with `--hidden`, so signing in does not open the
+/// window over the user's desktop.
+pub fn started_hidden() -> bool {
+    std::env::args_os().any(|arg| arg.to_str() == Some("--hidden"))
 }
 
 pub fn show_main_window<R: Runtime>(app: &AppHandle<R>) {

@@ -3,12 +3,13 @@ import {
   MapPin,
   Monitor,
   Moon,
+  Power,
   RotateCcw,
   ShieldCheck,
   SlidersHorizontal,
   Sun,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useSettings } from "@/app/settings-context";
 import { useTheme } from "@/components/theme-provider";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -40,6 +41,7 @@ import {
   methodLabel,
   roundingLabel,
 } from "@/lib/calculation";
+import { getLaunchAtLogin, setLaunchAtLogin } from "@/lib/desktop";
 import { describeError } from "@/lib/errors";
 import { coordinatesLabel } from "@/lib/onboarding";
 
@@ -54,6 +56,46 @@ export function SettingsRoute() {
   const { theme, setTheme } = useTheme();
   const [resetError, setResetError] = useState<string | null>(null);
   const [resetting, setResetting] = useState(false);
+  const [launchAtLogin, setLaunchAtLoginState] = useState<boolean | null>(null);
+  const [startupError, setStartupError] = useState<string | null>(null);
+  const [savingStartup, setSavingStartup] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    getLaunchAtLogin()
+      .then((enabled) => {
+        if (!cancelled) {
+          setLaunchAtLoginState(enabled);
+        }
+      })
+      .catch((error) => {
+        if (!cancelled) {
+          setStartupError(describeError(error));
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const handleLaunchAtLogin = async () => {
+    if (launchAtLogin === null) {
+      return;
+    }
+
+    setSavingStartup(true);
+    setStartupError(null);
+
+    try {
+      setLaunchAtLoginState(await setLaunchAtLogin(!launchAtLogin));
+    } catch (error) {
+      setStartupError(describeError(error));
+    } finally {
+      setSavingStartup(false);
+    }
+  };
 
   const handleReset = async () => {
     setResetting(true);
@@ -175,6 +217,50 @@ export function SettingsRoute() {
               );
             })}
           </fieldset>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Power className="size-4" aria-hidden="true" />
+            Startup
+          </CardTitle>
+          <CardDescription>
+            Start Nida when you sign in to this computer.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-3">
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex flex-col gap-1">
+              <span id="launch-at-login-label" className="text-sm font-medium">
+                Launch at login
+              </span>
+              <span className="text-xs text-muted-foreground">
+                Starts hidden in the tray. Turn it off to stop starting with the
+                system.
+              </span>
+            </div>
+            <Button
+              type="button"
+              role="switch"
+              size="sm"
+              variant={launchAtLogin ? "default" : "outline"}
+              aria-checked={launchAtLogin ?? false}
+              aria-labelledby="launch-at-login-label"
+              disabled={launchAtLogin === null || savingStartup}
+              onClick={handleLaunchAtLogin}
+            >
+              {launchAtLogin === null
+                ? "Checking…"
+                : launchAtLogin
+                  ? "On"
+                  : "Off"}
+            </Button>
+          </div>
+          {startupError && (
+            <p className="text-xs text-destructive">{startupError}</p>
+          )}
         </CardContent>
       </Card>
 

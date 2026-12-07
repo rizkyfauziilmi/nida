@@ -24,7 +24,7 @@ Prayer times are calculated **locally on your machine**, so Nida works offline a
 ## Status
 
 > [!IMPORTANT]
-> **Nida is in early development.** The desktop shell, local prayer-time engine, first-run onboarding with offline city search, local settings persistence, today view, settings page, and system tray are in place. Native notifications, the tray countdown, and launch at login are being built next. Interfaces and behavior may change.
+> **Nida is in early development.** The desktop shell, local prayer-time engine, first-run onboarding with offline city search, local settings persistence, today view, settings page, system tray, and launch at login are in place. Native notifications and the tray countdown are being built next. Interfaces and behavior may change.
 
 ## Features
 
@@ -40,9 +40,9 @@ Prayer times are calculated **locally on your machine**, so Nida works offline a
 | Persisted settings with reset and corrupt-file recovery | ✅ Available |
 | Today view with the next prayer and a countdown | ✅ Available |
 | System tray (show window, quit) | ✅ Available |
+| Launch at login | ✅ Available |
 | Native desktop notifications with pre-reminder | 🗓️ Planned for v0.1 |
 | Next-prayer countdown in the tray | 🗓️ Planned for v0.1 |
-| Launch at login | 🗓️ Planned for v0.1 |
 | Adhan audio, per-prayer mute, and volume | 💡 Roadmap |
 | Qibla direction | 💡 Roadmap |
 | Hijri calendar | 💡 Roadmap |
@@ -52,6 +52,8 @@ Prayer times are calculated **locally on your machine**, so Nida works offline a
 The goal for **v0.1** is a quiet, dependable core: accurate times, a clear next-prayer view, and notifications that work even when the window is closed.
 
 Closing the main window hides it to the tray instead of quitting. Use **Show Nida** to bring it back and **Quit** to stop the app. If the tray cannot start on your desktop, closing the window exits as usual.
+
+Launch at login is off by default. When enabled in Settings, Nida starts hidden in the tray at sign-in; turn it off there to stop the OS entry.
 
 ## Screenshots
 
@@ -77,6 +79,7 @@ Closing the main window hides it to the tray instead of quitting. Use **Show Nid
 | City search | Bundled [GeoNames](https://www.geonames.org/) subset, compiled into the binary |
 | Settings | [`tauri-plugin-store`](https://tauri.app/plugin/store/) JSON file in the app data directory |
 | Desktop lifecycle | [`tauri-plugin-single-instance`](https://tauri.app/plugin/single-instance/) |
+| Launch at login | [`tauri-plugin-autostart`](https://tauri.app/plugin/autostart/) |
 | Quality | [Biome](https://biomejs.dev) + [Vitest](https://vitest.dev) + [GitHub Actions](https://github.com/features/actions) |
 | Icons / type | [Lucide](https://lucide.dev) / [Geist](https://vercel.com/font) |
 
@@ -99,6 +102,18 @@ Closing the main window hides it to the tray instead of quitting. Use **Show Nid
     sudo pacman -S --needed webkit2gtk-4.1 base-devel curl wget file \
       openssl appmenu-gtk-module libappindicator-gtk3 librsvg
     ```
+    On Fedora:
+    ```bash
+    sudo dnf install webkit2gtk4.1-devel openssl-devel curl wget file \
+      librsvg2-devel libayatana-appindicator-gtk3
+    sudo dnf group install "c-development"
+    ```
+    GNOME needs the AppIndicator extension for the tray:
+    ```bash
+    sudo dnf install gnome-shell-extension-appindicator
+    gnome-extensions enable appindicatorsupport@rgcjonas.gmail.com
+    ```
+    On Wayland, log out and back in after installing the extension.
     Other distributions: see [Tauri prerequisites](https://tauri.app/start/prerequisites/).
 
 ## Getting started
@@ -193,7 +208,7 @@ nida/
 │   │   ├── README.md           # Dataset provenance and attribution
 │   │   └── cities.tsv          # Bundled GeoNames subset
 │   ├── src/
-│   │   ├── desktop.rs          # Tray icon and close-to-tray lifecycle
+│   │   ├── desktop/            # Tray, close-to-tray, launch at login
 │   │   ├── lib.rs              # Tauri builder and command registration
 │   │   ├── main.rs
 │   │   ├── locations/          # Offline city search
@@ -232,13 +247,18 @@ the app data directory. Nothing is uploaded.
 | Polar day/night | Nearest latitude | Estimated times are labelled, never silently treated as exact |
 | Rounding | Method default | Stored in settings; the UI currently shows the method default |
 | Per-prayer adjustment | 0 minutes | Stored in settings; editing will arrive with the notification controls |
+| Launch at login | Off | Managed by the OS from Settings; Nida starts hidden in the tray |
 
 Rounding overrides and per-prayer adjustments are supported by the settings
 model, but they are not editable in the app yet. The review and settings pages
 show their current values.
 
-The pre-reminder, launch at login, and notification sound will be documented
-here once they are implemented for v0.1.
+Launch at login is not stored in `settings.json`; the operating system entry is
+the source of truth. In development the entry points at the current build, so
+disable it before switching back to a release build.
+
+The pre-reminder and notification sound will be documented here once they are
+implemented for v0.1.
 
 ## Privacy
 
@@ -274,7 +294,7 @@ Nida is a reminder tool, not a replacement for your local prayer schedule. When 
 - [ ] Desktop notifications and pre-reminders
 - [x] System tray menu (show window, quit)
 - [ ] Next-prayer countdown in the tray
-- [ ] Launch at login
+- [x] Launch at login
 - [ ] Optional automatic location detection
 - [ ] Adhan audio, volume, and per-prayer mute
 - [ ] Qibla direction
