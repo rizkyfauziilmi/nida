@@ -37,7 +37,7 @@ Prayer times are calculated **locally on your machine**, so Nida works offline a
 | First-run onboarding with a location and calculation review | ✅ Available |
 | Offline city search (GeoNames subset) and manual coordinates | ✅ Available |
 | Calculation method, Asr, and high-latitude settings | ✅ Available |
-| Persisted settings with reset and corrupt-file recovery | ✅ Available |
+| Reactive, auto-saved settings with reset and corrupt-file recovery | ✅ Available |
 | Today view with the next prayer and a countdown | ✅ Available |
 | System tray (show window, quit) | ✅ Available |
 | Tray prayer schedule with next-prayer countdown | ✅ Available |

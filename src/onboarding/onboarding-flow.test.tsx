@@ -2,6 +2,7 @@ import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, test, vi } from "vitest";
+import { toast } from "@/components/ui/toast";
 import type { City } from "@/lib/locations";
 import { freshDraft } from "@/lib/onboarding";
 import type { AppSettings } from "@/lib/settings";
@@ -38,12 +39,14 @@ function mockCitySearch() {
 afterEach(() => {
   cleanup();
   clearMocks();
+  vi.restoreAllMocks();
 });
 
 describe("OnboardingFlow", () => {
   test("walks from city search to a saved setup", async () => {
     mockCitySearch();
     const user = userEvent.setup();
+    const addToast = vi.spyOn(toast, "add");
     const onSubmit = vi.fn<(settings: AppSettings) => Promise<void>>(
       async () => {},
     );
@@ -70,9 +73,13 @@ describe("OnboardingFlow", () => {
       screen.getByRole("heading", { name: "Review your setup" }),
     ).toBeInTheDocument();
     expect(screen.getAllByText("Jakarta, Indonesia").length).toBeGreaterThan(0);
+    expect(addToast).not.toHaveBeenCalled();
 
     await user.click(screen.getByRole("button", { name: "Start Nida" }));
 
+    expect(addToast).toHaveBeenLastCalledWith(
+      expect.objectContaining({ title: "Setup complete", type: "success" }),
+    );
     expect(onSubmit).toHaveBeenCalledTimes(1);
     expect(onSubmit).toHaveBeenCalledWith({
       location: {
@@ -175,6 +182,7 @@ describe("OnboardingFlow", () => {
   test("shows a save error and stays on review", async () => {
     mockCitySearch();
     const user = userEvent.setup();
+    const addToast = vi.spyOn(toast, "add");
     const onSubmit = vi.fn<(settings: AppSettings) => Promise<void>>(
       async () => {
         throw { code: "storage", message: "The disk is full." };
@@ -201,7 +209,13 @@ describe("OnboardingFlow", () => {
     await user.click(screen.getByRole("button", { name: /continue/i }));
     await user.click(screen.getByRole("button", { name: "Start Nida" }));
 
-    expect(await screen.findByText("The disk is full.")).toBeInTheDocument();
+    expect(addToast).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        title: "Setup could not be saved",
+        description: "The disk is full.",
+        type: "error",
+      }),
+    );
     expect(
       screen.getByRole("heading", { name: "Review your setup" }),
     ).toBeInTheDocument();

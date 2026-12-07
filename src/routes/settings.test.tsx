@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { SettingsProvider } from "@/app/settings-context";
 import { ThemeProvider } from "@/components/theme-provider";
+import { toast } from "@/components/ui/toast";
 import type { AppSettings } from "@/lib/settings";
 import { SettingsRoute } from "./settings";
 
@@ -85,6 +86,7 @@ afterEach(() => {
   clearMocks();
   cleanup();
   localStorage.clear();
+  vi.restoreAllMocks();
 });
 
 describe("SettingsRoute", () => {
@@ -131,10 +133,17 @@ describe("SettingsRoute", () => {
     expect(
       screen.queryByRole("button", { name: "Change setup" }),
     ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Save changes" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Discard changes" }),
+    ).not.toBeInTheDocument();
   });
 
-  test("saves rounding and custom calculation angles", async () => {
+  test("saves rounding and custom calculation angles with calculation toast", async () => {
     const user = userEvent.setup();
+    const addToast = vi.spyOn(toast, "add");
     const { save } = renderSettings();
 
     await user.click(screen.getByRole("combobox", { name: "Rounding" }));
@@ -154,10 +163,9 @@ describe("SettingsRoute", () => {
       screen.getByRole("spinbutton", { name: "Isha angle" }),
       "17.5",
     );
-    await user.click(screen.getByRole("button", { name: "Save changes" }));
 
     await waitFor(() => {
-      expect(save).toHaveBeenCalledWith({
+      expect(save).toHaveBeenLastCalledWith({
         ...settings,
         calculation: {
           ...settings.calculation,
@@ -166,11 +174,19 @@ describe("SettingsRoute", () => {
           customAngles: { fajr: 19.5, isha: 17.5 },
         },
       });
+      expect(addToast).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          id: "settings-calculation-feedback",
+          title: "Calculation settings saved",
+          type: "success",
+        }),
+      );
     });
   });
 
-  test("saves notification toggles and the selected lead time", async () => {
+  test("auto-saves notification changes and reports success in a toast", async () => {
     const user = userEvent.setup();
+    const addToast = vi.spyOn(toast, "add");
     const { save } = renderSettings();
 
     await user.click(
@@ -187,10 +203,9 @@ describe("SettingsRoute", () => {
     expect(
       screen.getByRole("switch", { name: "Pre-reminder" }),
     ).toHaveAttribute("aria-disabled", "true");
-    await user.click(screen.getByRole("button", { name: "Save changes" }));
 
     await waitFor(() => {
-      expect(save).toHaveBeenCalledWith({
+      expect(save).toHaveBeenLastCalledWith({
         ...settings,
         notifications: {
           enabled: false,
@@ -198,11 +213,19 @@ describe("SettingsRoute", () => {
           preReminderMinutes: 15,
         },
       });
+      expect(addToast).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          id: "settings-notifications-feedback",
+          title: "Notification settings saved",
+          type: "success",
+        }),
+      );
     });
   });
 
   test("saves edited calculation and manual location settings", async () => {
     const user = userEvent.setup();
+    const addToast = vi.spyOn(toast, "add");
     const { save } = renderSettings();
 
     await user.clear(screen.getByRole("spinbutton", { name: "Fajr (min)" }));
@@ -222,10 +245,9 @@ describe("SettingsRoute", () => {
     await user.click(
       screen.getByRole("button", { name: "Use these coordinates" }),
     );
-    await user.click(screen.getByRole("button", { name: "Save changes" }));
 
     await waitFor(() => {
-      expect(save).toHaveBeenCalledWith({
+      expect(save).toHaveBeenLastCalledWith({
         ...settings,
         location: {
           cityId: null,
@@ -242,11 +264,19 @@ describe("SettingsRoute", () => {
           },
         },
       });
+      expect(addToast).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          id: "settings-location-feedback",
+          title: "Location saved",
+          type: "success",
+        }),
+      );
     });
   });
 
-  test("shows a save error and keeps the draft for retry", async () => {
+  test("shows a save error in a toast and keeps the edited value", async () => {
     const user = userEvent.setup();
+    const addToast = vi.spyOn(toast, "add");
     const save = vi.fn<(next: AppSettings) => Promise<AppSettings>>(
       async () => {
         throw new Error("Could not write settings");
@@ -259,11 +289,17 @@ describe("SettingsRoute", () => {
       screen.getByRole("spinbutton", { name: "Fajr (min)" }),
       "4",
     );
-    await user.click(screen.getByRole("button", { name: "Save changes" }));
 
-    expect(
-      await screen.findByText("Could not write settings"),
-    ).toBeInTheDocument();
+    await waitFor(() => {
+      expect(addToast).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          id: "settings-calculation-feedback",
+          title: "Calculation settings could not be saved",
+          description: "Could not write settings",
+          type: "error",
+        }),
+      );
+    });
     expect(screen.getByRole("spinbutton", { name: "Fajr (min)" })).toHaveValue(
       4,
     );
@@ -271,6 +307,7 @@ describe("SettingsRoute", () => {
 
   test("saves startup and close behavior preferences", async () => {
     const user = userEvent.setup();
+    const addToast = vi.spyOn(toast, "add");
     const { save } = renderSettings();
 
     const startHidden = screen.getByRole("switch", {
@@ -287,21 +324,28 @@ describe("SettingsRoute", () => {
     await user.click(
       await screen.findByRole("option", { name: "Quit Application" }),
     );
-    await user.click(screen.getByRole("button", { name: "Save changes" }));
 
     await waitFor(() => {
-      expect(save).toHaveBeenCalledWith({
+      expect(save).toHaveBeenLastCalledWith({
         ...settings,
         desktop: {
           startHidden: false,
           closeBehavior: "quitApplication",
         },
       });
+      expect(addToast).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          id: "settings-startup-feedback",
+          title: "Startup settings saved",
+          type: "success",
+        }),
+      );
     });
   });
 
-  test("toggles launch at login", async () => {
+  test("toggles launch at login with startup toast", async () => {
     const user = userEvent.setup();
+    const addToast = vi.spyOn(toast, "add");
     renderSettings();
 
     const toggle = await screen.findByRole("switch", {
@@ -313,6 +357,13 @@ describe("SettingsRoute", () => {
 
     await waitFor(() => {
       expect(toggle).toHaveAttribute("aria-checked", "true");
+      expect(addToast).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          id: "settings-startup-feedback",
+          title: "Startup preference saved",
+          type: "success",
+        }),
+      );
     });
   });
 

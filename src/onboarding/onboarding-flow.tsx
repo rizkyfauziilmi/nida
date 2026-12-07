@@ -1,12 +1,5 @@
-import {
-  AlertTriangle,
-  ArrowLeft,
-  ArrowRight,
-  Check,
-  MoonStar,
-} from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, MoonStar } from "lucide-react";
 import { useState } from "react";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -15,6 +8,7 @@ import {
   CardFooter,
   CardHeader,
 } from "@/components/ui/card";
+import { toast } from "@/components/ui/toast";
 import { describeError } from "@/lib/errors";
 import { draftToSettings, type OnboardingDraft } from "@/lib/onboarding";
 import type { AppSettings } from "@/lib/settings";
@@ -39,7 +33,6 @@ export function OnboardingFlow({
   const [draft, setDraft] = useState<OnboardingDraft>(initial);
   const [stepIndex, setStepIndex] = useState(0);
   const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   const step = STEPS[stepIndex];
   const isReview = step.id === "review";
@@ -52,7 +45,6 @@ export function OnboardingFlow({
         : true;
 
   const goTo = (nextIndex: number) => {
-    setError(null);
     setStepIndex(nextIndex);
   };
 
@@ -65,12 +57,21 @@ export function OnboardingFlow({
     }
 
     setSubmitting(true);
-    setError(null);
 
     try {
       await onSubmit(settings);
+      toast.add({
+        id: "onboarding-feedback",
+        title: "Setup complete",
+        type: "success",
+      });
     } catch (submitError) {
-      setError(describeError(submitError));
+      toast.add({
+        id: "onboarding-feedback",
+        title: "Setup could not be saved",
+        description: describeError(submitError),
+        type: "error",
+      });
       setSubmitting(false);
     }
   };
@@ -160,14 +161,6 @@ export function OnboardingFlow({
           )}
 
           {step.id === "review" && <ReviewStep draft={draft} />}
-
-          {error && (
-            <Alert variant="destructive">
-              <AlertTriangle aria-hidden="true" />
-              <AlertTitle>Setup could not be saved</AlertTitle>
-              <AlertDescription>{error}</AlertDescription>
-            </Alert>
-          )}
         </CardContent>
 
         <CardFooter className="justify-between gap-3 border-t border-border/60 bg-transparent">

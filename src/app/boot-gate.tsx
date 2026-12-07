@@ -15,6 +15,7 @@ import {
   CardHeader,
 } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
+import { toast } from "@/components/ui/toast";
 import { setLaunchAtLogin } from "@/lib/desktop";
 import { describeError, errorCode } from "@/lib/errors";
 import { freshDraft, type OnboardingDraft } from "@/lib/onboarding";
@@ -188,16 +189,19 @@ function RecoveryScreen({
   onReset: () => Promise<void>;
 }) {
   const [resetting, setResetting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   const handleReset = async () => {
     setResetting(true);
-    setError(null);
 
     try {
       await onReset();
     } catch (resetError) {
-      setError(describeError(resetError));
+      toast.add({
+        id: "recovery-feedback",
+        title: "Settings could not be reset",
+        description: describeError(resetError),
+        type: "error",
+      });
       setResetting(false);
     }
   };
@@ -223,12 +227,6 @@ function RecoveryScreen({
             <AlertTitle>What happened</AlertTitle>
             <AlertDescription>{message}</AlertDescription>
           </Alert>
-
-          {error && (
-            <p role="alert" className="text-sm text-destructive">
-              {error}
-            </p>
-          )}
 
           <Button onClick={handleReset} disabled={resetting}>
             {resetting ? "Resetting…" : "Reset settings and continue"}

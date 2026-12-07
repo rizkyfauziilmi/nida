@@ -8,11 +8,10 @@ import {
   SlidersHorizontal,
   Sun,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSettings } from "@/app/settings-context";
 import { CalculationFields } from "@/components/calculation-fields";
 import { useTheme } from "@/components/theme-provider";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -42,6 +41,7 @@ import {
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
+import { toast } from "@/components/ui/toast";
 import { getLaunchAtLogin, setLaunchAtLogin } from "@/lib/desktop";
 import { describeError } from "@/lib/errors";
 import type {
@@ -59,36 +59,87 @@ const THEMES = [
 ] as const;
 
 const PRE_REMINDER_MINUTES: ReminderMinutes[] = [5, 10, 15, 30];
+type SettingsGroup = "location" | "calculation" | "notifications" | "startup";
+const SETTINGS_GROUP_LABELS: Record<SettingsGroup, string> = {
+  location: "Location",
+  calculation: "Calculation settings",
+  notifications: "Notification settings",
+  startup: "Startup settings",
+};
 
 export function SettingsRoute() {
   const { settings, save, reset } = useSettings();
   const { theme, setTheme } = useTheme();
   const [draft, setDraft] = useState(settings);
-  const [calculationFieldsKey, setCalculationFieldsKey] = useState(0);
-  const [saveError, setSaveError] = useState<string | null>(null);
-  const [resetError, setResetError] = useState<string | null>(null);
+  const draftRef = useRef(draft);
+  const savedRef = useRef(settings);
+  const lastAttemptedRef = useRef<string | null>(null);
+  const saveQueueRef = useRef<Promise<void>>(Promise.resolve());
   const [resetting, setResetting] = useState(false);
   const [launchAtLogin, setLaunchAtLoginState] = useState<boolean | null>(null);
-  const [startupError, setStartupError] = useState<string | null>(null);
   const [savingStartup, setSavingStartup] = useState(false);
-  const [saving, setSaving] = useState(false);
 
-  const dirty = JSON.stringify(draft) !== JSON.stringify(settings);
+  const updateSettings = (
+    group: SettingsGroup,
+    update: (current: typeof settings) => typeof settings,
+  ) => {
+    const next = update(draftRef.current);
+    draftRef.current = next;
+    setDraft(next);
+    saveQueueRef.current = saveQueueRef.current.then(async () => {
+      const latest = draftRef.current;
+      const incompleteCustomAngles =
+        latest.calculation.method === "other" &&
+        latest.calculation.customAngles === null;
+      const next = incompleteCustomAngles
+        ? { ...latest, calculation: savedRef.current.calculation }
+        : latest;
+      const snapshot = JSON.stringify(next);
+      if (
+        snapshot === lastAttemptedRef.current ||
+        snapshot === JSON.stringify(savedRef.current)
+      ) {
+        return;
+      }
+
+      lastAttemptedRef.current = snapshot;
+      try {
+        const saved = await save(next);
+        savedRef.current = saved;
+        if (draftRef.current === latest && !incompleteCustomAngles) {
+          draftRef.current = saved;
+          setDraft(saved);
+        }
+        toast.add({
+          id: `settings-${group}-feedback`,
+          title: incompleteCustomAngles
+            ? "Other settings saved"
+            : `${SETTINGS_GROUP_LABELS[group]} saved`,
+          type: "success",
+        });
+      } catch (error) {
+        toast.add({
+          id: `settings-${group}-feedback`,
+          title: `${SETTINGS_GROUP_LABELS[group]} could not be saved`,
+          description: describeError(error),
+          type: "error",
+        });
+      }
+    });
+  };
 
   const updateNotifications = (update: Partial<NotificationPreferences>) => {
-    setDraft((current) => ({
+    updateSettings("notifications", (current) => ({
       ...current,
       notifications: { ...current.notifications, ...update },
     }));
-    setSaveError(null);
   };
 
   const updateDesktop = (update: Partial<DesktopPreferences>) => {
-    setDraft((current) => ({
+    updateSettings("startup", (current) => ({
       ...current,
       desktop: { ...current.desktop, ...update },
     }));
-    setSaveError(null);
   };
 
   useEffect(() => {
@@ -102,7 +153,12 @@ export function SettingsRoute() {
       })
       .catch((error) => {
         if (!cancelled) {
-          setStartupError(describeError(error));
+          toast.add({
+            id: "settings-startup-feedback",
+            title: "Startup setting could not be loaded",
+            description: describeError(error),
+            type: "error",
+          });
         }
       });
 
@@ -111,46 +167,27 @@ export function SettingsRoute() {
     };
   }, []);
 
-  const handleSave = async () => {
-    setSaveError(null);
-    if (
-      draft.calculation.method === "other" &&
-      draft.calculation.customAngles === null
-    ) {
-      setSaveError("Enter both Fajr and Isha angles between 0 and 30 degrees.");
-      return;
-    }
-
-    setSaving(true);
-    try {
-      const saved = await save(draft);
-      setDraft(saved);
-      setCalculationFieldsKey((key) => key + 1);
-    } catch (error) {
-      setSaveError(describeError(error));
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const handleDiscard = () => {
-    setDraft(settings);
-    setCalculationFieldsKey((key) => key + 1);
-    setSaveError(null);
-  };
-
   const handleLaunchAtLogin = async (next: boolean) => {
     if (launchAtLogin === null) {
       return;
     }
 
     setSavingStartup(true);
-    setStartupError(null);
 
     try {
       setLaunchAtLoginState(await setLaunchAtLogin(next));
+      toast.add({
+        id: "settings-startup-feedback",
+        title: "Startup preference saved",
+        type: "success",
+      });
     } catch (error) {
-      setStartupError(describeError(error));
+      toast.add({
+        id: "settings-startup-feedback",
+        title: "Startup preference could not be saved",
+        description: describeError(error),
+        type: "error",
+      });
     } finally {
       setSavingStartup(false);
     }
@@ -158,12 +195,22 @@ export function SettingsRoute() {
 
   const handleReset = async () => {
     setResetting(true);
-    setResetError(null);
 
     try {
+      await saveQueueRef.current;
       await reset();
+      toast.add({
+        id: "reset-feedback",
+        title: "Settings reset",
+        type: "success",
+      });
     } catch (error) {
-      setResetError(describeError(error));
+      toast.add({
+        id: "reset-feedback",
+        title: "Settings could not be reset",
+        description: describeError(error),
+        type: "error",
+      });
       setResetting(false);
     }
   };
@@ -178,18 +225,6 @@ export function SettingsRoute() {
         </p>
       </header>
 
-      {(saveError || resetError) && (
-        <Alert variant="destructive">
-          <ShieldCheck aria-hidden="true" />
-          <AlertTitle>
-            {saveError
-              ? "Settings could not be saved"
-              : "Settings could not be reset"}
-          </AlertTitle>
-          <AlertDescription>{saveError ?? resetError}</AlertDescription>
-        </Alert>
-      )}
-
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
@@ -202,7 +237,10 @@ export function SettingsRoute() {
           <LocationStep
             value={draft.location}
             onChange={(location: LocationSelection) =>
-              setDraft((current) => ({ ...current, location }))
+              updateSettings("location", (current) => ({
+                ...current,
+                location,
+              }))
             }
           />
         </CardContent>
@@ -220,13 +258,14 @@ export function SettingsRoute() {
         </CardHeader>
         <CardContent>
           <CalculationFields
-            key={calculationFieldsKey}
             idPrefix="settings-calculation"
             value={draft.calculation}
-            onChange={(calculation) => {
-              setDraft((current) => ({ ...current, calculation }));
-              setSaveError(null);
-            }}
+            onChange={(calculation) =>
+              updateSettings("calculation", (current) => ({
+                ...current,
+                calculation,
+              }))
+            }
           />
         </CardContent>
       </Card>
@@ -255,7 +294,6 @@ export function SettingsRoute() {
               id="notifications-enabled"
               checked={draft.notifications.enabled}
               onCheckedChange={(enabled) => updateNotifications({ enabled })}
-              disabled={saving}
               aria-labelledby="notifications-enabled-label"
             />
           </div>
@@ -278,7 +316,7 @@ export function SettingsRoute() {
               onCheckedChange={(preReminderEnabled) =>
                 updateNotifications({ preReminderEnabled })
               }
-              disabled={!draft.notifications.enabled || saving}
+              disabled={!draft.notifications.enabled}
               aria-labelledby="pre-reminder-enabled-label"
             />
           </div>
@@ -310,8 +348,7 @@ export function SettingsRoute() {
                 className="w-full"
                 disabled={
                   !draft.notifications.enabled ||
-                  !draft.notifications.preReminderEnabled ||
-                  saving
+                  !draft.notifications.preReminderEnabled
                 }
               >
                 <SelectValue />
@@ -387,7 +424,6 @@ export function SettingsRoute() {
               onCheckedChange={handleLaunchAtLogin}
               disabled={launchAtLogin === null || savingStartup}
               aria-labelledby="launch-at-login-label"
-              aria-invalid={startupError ? true : undefined}
             />
           </div>
           <div className="flex items-center justify-between gap-4">
@@ -403,7 +439,6 @@ export function SettingsRoute() {
               id="start-hidden"
               checked={draft.desktop.startHidden}
               onCheckedChange={(startHidden) => updateDesktop({ startHidden })}
-              disabled={saving}
               aria-labelledby="start-hidden-label"
             />
           </div>
@@ -425,11 +460,7 @@ export function SettingsRoute() {
                 }
               }}
             >
-              <SelectTrigger
-                id="close-behavior"
-                className="w-full"
-                disabled={saving}
-              >
+              <SelectTrigger id="close-behavior" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -440,27 +471,7 @@ export function SettingsRoute() {
               </SelectContent>
             </Select>
           </div>
-          {startupError && (
-            <p className="text-xs text-destructive">{startupError}</p>
-          )}
         </CardContent>
-        <CardFooter className="justify-end gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={handleDiscard}
-            disabled={!dirty || saving}
-          >
-            Discard changes
-          </Button>
-          <Button
-            type="button"
-            onClick={handleSave}
-            disabled={!dirty || saving}
-          >
-            {saving ? "Saving…" : "Save changes"}
-          </Button>
-        </CardFooter>
       </Card>
 
       <Card>
