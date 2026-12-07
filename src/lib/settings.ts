@@ -37,10 +37,18 @@ export type NotificationPreferences = {
   preReminderMinutes: ReminderMinutes;
 };
 
+export type WindowCloseBehavior = "minimizeToTray" | "quitApplication";
+
+export type DesktopPreferences = {
+  startHidden: boolean;
+  closeBehavior: WindowCloseBehavior;
+};
+
 export type AppSettings = {
   location: LocationSelection;
   calculation: CalculationPreferences;
   notifications: NotificationPreferences;
+  desktop: DesktopPreferences;
 };
 
 export type SettingsErrorCode =
@@ -82,6 +90,13 @@ export function defaultNotifications(): NotificationPreferences {
     enabled: true,
     preReminderEnabled: true,
     preReminderMinutes: 10,
+  };
+}
+
+export function defaultDesktop(): DesktopPreferences {
+  return {
+    startHidden: true,
+    closeBehavior: "minimizeToTray",
   };
 }
 

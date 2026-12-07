@@ -12,7 +12,10 @@ mod storage;
 mod validate;
 
 pub use error::{SettingsError, SettingsErrorCode};
-pub use model::{AppSettings, CalculationPreferences, LocationSelection, NotificationPreferences};
+pub use model::{
+    AppSettings, CalculationPreferences, DesktopPreferences, LocationSelection,
+    NotificationPreferences, WindowCloseBehavior,
+};
 
 use tauri::{AppHandle, Runtime};
 

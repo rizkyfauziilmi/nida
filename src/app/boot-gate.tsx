@@ -15,6 +15,7 @@ import {
   CardHeader,
 } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
+import { setLaunchAtLogin } from "@/lib/desktop";
 import { describeError, errorCode } from "@/lib/errors";
 import { freshDraft, type OnboardingDraft } from "@/lib/onboarding";
 import {
@@ -79,7 +80,11 @@ export function BootGate() {
   }, [load]);
 
   const persistSettings = async (settings: AppSettings) => {
+    const initialSetup = state.status === "onboarding";
     const saved = await saveSettings(settings);
+    if (initialSetup) {
+      await setLaunchAtLogin(true);
+    }
     setState({ status: "ready", settings: saved });
     return saved;
   };

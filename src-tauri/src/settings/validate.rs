@@ -141,6 +141,7 @@ mod tests {
             },
             calculation: CalculationPreferences::default(),
             notifications: Default::default(),
+            desktop: Default::default(),
         }
     }
 

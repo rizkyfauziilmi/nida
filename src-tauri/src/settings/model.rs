@@ -19,6 +19,33 @@ pub struct AppSettings {
     pub calculation: CalculationPreferences,
     #[serde(default)]
     pub notifications: NotificationPreferences,
+    #[serde(default)]
+    pub desktop: DesktopPreferences,
+}
+
+/// Desktop startup and window-close preferences.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DesktopPreferences {
+    pub start_hidden: bool,
+    pub close_behavior: WindowCloseBehavior,
+}
+
+impl Default for DesktopPreferences {
+    fn default() -> Self {
+        Self {
+            start_hidden: true,
+            close_behavior: WindowCloseBehavior::MinimizeToTray,
+        }
+    }
+}
+
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum WindowCloseBehavior {
+    #[default]
+    MinimizeToTray,
+    QuitApplication,
 }
 
 /// Native prayer notification preferences.
@@ -114,6 +141,7 @@ mod tests {
             })
         );
         assert_eq!(settings.notifications, NotificationPreferences::default());
+        assert_eq!(settings.desktop, DesktopPreferences::default());
     }
 
     #[test]

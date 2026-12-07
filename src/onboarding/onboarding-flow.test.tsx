@@ -92,6 +92,10 @@ describe("OnboardingFlow", () => {
         preReminderEnabled: true,
         preReminderMinutes: 10,
       },
+      desktop: {
+        startHidden: true,
+        closeBehavior: "minimizeToTray",
+      },
     });
   });
 

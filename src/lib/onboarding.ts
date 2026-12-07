@@ -3,6 +3,7 @@ import {
   type AppSettings,
   type CalculationPreferences,
   defaultCalculation,
+  defaultDesktop,
   defaultNotifications,
   type LocationSelection,
 } from "./settings";
@@ -25,6 +26,7 @@ export function draftToSettings(draft: OnboardingDraft): AppSettings | null {
     location: draft.location,
     calculation: draft.calculation,
     notifications: defaultNotifications(),
+    desktop: defaultDesktop(),
   };
 }
 

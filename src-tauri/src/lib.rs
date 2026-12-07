@@ -30,9 +30,8 @@ pub fn run() {
                 }
             };
 
-            // Autostart passes `--hidden`, but a window must never stay hidden
-            // when the tray is unavailable.
-            if !desktop::started_hidden() || !tray_ready {
+            // Keep the window visible if startup settings or tray setup fail.
+            if !desktop::started_hidden(app.handle()) || !tray_ready {
                 desktop::show_main_window(app.handle());
             }
 

@@ -35,6 +35,10 @@ const settings: AppSettings = {
     preReminderEnabled: true,
     preReminderMinutes: 10,
   },
+  desktop: {
+    startHidden: true,
+    closeBehavior: "minimizeToTray",
+  },
 };
 
 const nowMs = Date.parse("2026-12-06T00:00:00Z");

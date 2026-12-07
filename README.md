@@ -51,9 +51,9 @@ Prayer times are calculated **locally on your machine**, so Nida works offline a
 
 The goal for **v0.1** is a quiet, dependable core: accurate times, a clear next-prayer view, and notifications that work even when the window is closed.
 
-Closing the main window hides it to the tray instead of quitting. The tray menu shows today's five prayers and counts down to the next one; the countdown refreshes within half a minute. Use **Show Nida** to bring the window back and **Quit** to stop the app. If the tray cannot start on your desktop, closing the window exits as usual.
+Closing the main window minimizes Nida to the tray by default, so prayer reminders keep running. Choose **Quit Application** in Settings to make closing the window exit Nida. The tray menu also has **Show Nida** and **Quit**. If the tray cannot start on your desktop, closing the window exits as usual.
 
-Launch at login is off by default. When enabled in Settings, Nida starts hidden in the tray at sign-in; turn it off there to stop the OS entry.
+New setups enable launch at login after onboarding; existing installations keep their current OS startup choice. Nida starts hidden in the tray by default. Change either behavior in Settings, or turn off **Launch at login** to remove the OS startup entry.
 
 When enabled, native notifications announce each prayer at its time. An optional pre-reminder can be set to 5, 10, 15, or 30 minutes. Notifications work while Nida runs in the tray, even with the window closed. A reminder missed while the computer was suspended is skipped instead of replayed.
 
@@ -254,7 +254,9 @@ data directory; nothing is uploaded.
 | Per-prayer adjustment | 0 minutes | Editable in Settings for each prayer, from -60 to +60 minutes |
 | Notifications | On | Toggle prayer-time notifications and optional pre-reminders in Settings |
 | Pre-reminder | On, 10 minutes | Disable it or choose 5, 10, 15, or 30 minutes before prayer |
-| Launch at login | Off | Managed by the OS from Settings; Nida starts hidden in the tray |
+| Launch at login | On for new setups | Managed by the OS from Settings; existing installations keep their current state |
+| Start hidden in the system tray | On | Applies to automatic startup; manual launches show the window |
+| When closing the window | Minimize to tray | Choose **Quit Application** to exit instead |
 
 Launch at login is not stored in `settings.json`; the operating system entry is
 the source of truth. In development the entry points at the current build, so

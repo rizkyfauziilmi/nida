@@ -254,8 +254,19 @@ pub fn on_window_event<R: Runtime>(window: &Window<R>, event: &WindowEvent) {
         return;
     };
 
-    if !window
-        .app_handle()
+    let app = window.app_handle();
+    let close_behavior = settings::load_current(app)
+        .ok()
+        .flatten()
+        .map(|settings| settings.desktop.close_behavior)
+        .unwrap_or_default();
+
+    if close_behavior == settings::WindowCloseBehavior::QuitApplication {
+        app.exit(0);
+        return;
+    }
+
+    if !app
         .state::<DesktopState>()
         .tray_ready
         .load(Ordering::Relaxed)
@@ -267,10 +278,13 @@ pub fn on_window_event<R: Runtime>(window: &Window<R>, event: &WindowEvent) {
     let _ = window.hide();
 }
 
-/// Autostart launches the app with `--hidden`, so signing in does not open the
-/// window over the user's desktop.
-pub fn started_hidden() -> bool {
+/// Hide only autostart launches when the saved preference requests it.
+pub fn started_hidden<R: Runtime>(app: &AppHandle<R>) -> bool {
     std::env::args_os().any(|arg| arg.to_str() == Some("--hidden"))
+        && settings::load_current(app)
+            .ok()
+            .flatten()
+            .is_some_and(|settings| settings.desktop.start_hidden)
 }
 
 pub fn show_main_window<R: Runtime>(app: &AppHandle<R>) {

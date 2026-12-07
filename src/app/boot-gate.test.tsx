@@ -35,6 +35,10 @@ const settings: AppSettings = {
     preReminderEnabled: true,
     preReminderMinutes: 10,
   },
+  desktop: {
+    startHidden: true,
+    closeBehavior: "minimizeToTray",
+  },
 };
 
 const emptyPrayerTimes = {
@@ -113,6 +117,54 @@ describe("BootGate", () => {
       await screen.findByRole("heading", { name: "Jakarta, Indonesia" }),
     ).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Settings" })).toBeInTheDocument();
+  });
+
+  test("enables launch at login after first setup", async () => {
+    const user = userEvent.setup();
+    let launchAtLogin = false;
+    mockIPC((command, payload) => {
+      if (command === "get_settings") return null;
+      if (command === "search_cities") {
+        return {
+          cities: [
+            {
+              id: 1_642_911,
+              name: "Jakarta",
+              asciiname: "Jakarta",
+              countryCode: "ID",
+              countryName: "Indonesia",
+              admin1: "Jakarta",
+              latitude: -6.21462,
+              longitude: 106.84513,
+              timezone: "Asia/Jakarta",
+              population: 8_540_121,
+              capital: true,
+            },
+          ],
+          total: 1,
+        };
+      }
+      if (command === "list_timezones") return ["Asia/Jakarta", "UTC"];
+      if (command === "save_settings") return settings;
+      if (command === "set_launch_at_login") {
+        launchAtLogin = (payload as { enabled: boolean }).enabled;
+        return launchAtLogin;
+      }
+      return undefined;
+    });
+
+    renderBootGate();
+
+    const citySearch = await screen.findByRole("combobox", {
+      name: "Search city",
+    });
+    await user.click(citySearch);
+    await user.click(await screen.findByRole("option", { name: /Jakarta/ }));
+    await user.click(screen.getByRole("button", { name: /continue/i }));
+    await user.click(screen.getByRole("button", { name: /continue/i }));
+    await user.click(screen.getByRole("button", { name: "Start Nida" }));
+
+    expect(launchAtLogin).toBe(true);
   });
 
   test("only returns to onboarding after Reset Nida", async () => {

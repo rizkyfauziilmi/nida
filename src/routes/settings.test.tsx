@@ -36,6 +36,10 @@ const settings: AppSettings = {
     preReminderEnabled: true,
     preReminderMinutes: 10,
   },
+  desktop: {
+    startHidden: true,
+    closeBehavior: "minimizeToTray",
+  },
 };
 
 function renderSettings(overrides?: {
@@ -263,6 +267,37 @@ describe("SettingsRoute", () => {
     expect(screen.getByRole("spinbutton", { name: "Fajr (min)" })).toHaveValue(
       4,
     );
+  });
+
+  test("saves startup and close behavior preferences", async () => {
+    const user = userEvent.setup();
+    const { save } = renderSettings();
+
+    const startHidden = screen.getByRole("switch", {
+      name: "Start hidden in the system tray",
+    });
+    expect(startHidden).toHaveAttribute("aria-checked", "true");
+    await user.click(startHidden);
+
+    const closeBehavior = screen.getByRole("combobox", {
+      name: "When closing the window",
+    });
+    expect(closeBehavior).toHaveTextContent("Minimize to tray");
+    await user.click(closeBehavior);
+    await user.click(
+      await screen.findByRole("option", { name: "Quit Application" }),
+    );
+    await user.click(screen.getByRole("button", { name: "Save changes" }));
+
+    await waitFor(() => {
+      expect(save).toHaveBeenCalledWith({
+        ...settings,
+        desktop: {
+          startHidden: false,
+          closeBehavior: "quitApplication",
+        },
+      });
+    });
   });
 
   test("toggles launch at login", async () => {

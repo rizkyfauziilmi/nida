@@ -45,6 +45,7 @@ import { Switch } from "@/components/ui/switch";
 import { getLaunchAtLogin, setLaunchAtLogin } from "@/lib/desktop";
 import { describeError } from "@/lib/errors";
 import type {
+  DesktopPreferences,
   LocationSelection,
   NotificationPreferences,
   ReminderMinutes,
@@ -78,6 +79,14 @@ export function SettingsRoute() {
     setDraft((current) => ({
       ...current,
       notifications: { ...current.notifications, ...update },
+    }));
+    setSaveError(null);
+  };
+
+  const updateDesktop = (update: Partial<DesktopPreferences>) => {
+    setDraft((current) => ({
+      ...current,
+      desktop: { ...current.desktop, ...update },
     }));
     setSaveError(null);
   };
@@ -317,23 +326,6 @@ export function SettingsRoute() {
             </Select>
           </div>
         </CardContent>
-        <CardFooter className="justify-end gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={handleDiscard}
-            disabled={!dirty || saving}
-          >
-            Discard changes
-          </Button>
-          <Button
-            type="button"
-            onClick={handleSave}
-            disabled={!dirty || saving}
-          >
-            {saving ? "Saving…" : "Save changes"}
-          </Button>
-        </CardFooter>
       </Card>
 
       <Card>
@@ -386,8 +378,7 @@ export function SettingsRoute() {
                 Launch at login
               </span>
               <span className="text-xs text-muted-foreground">
-                Starts hidden in the tray. Turn it off to stop starting with the
-                system.
+                Keeps prayer reminders running after you sign in.
               </span>
             </div>
             <Switch
@@ -399,10 +390,77 @@ export function SettingsRoute() {
               aria-invalid={startupError ? true : undefined}
             />
           </div>
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex flex-col gap-1">
+              <span id="start-hidden-label" className="text-sm font-medium">
+                Start hidden in the system tray
+              </span>
+              <span className="text-xs text-muted-foreground">
+                Hide the window when Nida starts at login.
+              </span>
+            </div>
+            <Switch
+              id="start-hidden"
+              checked={draft.desktop.startHidden}
+              onCheckedChange={(startHidden) => updateDesktop({ startHidden })}
+              disabled={saving}
+              aria-labelledby="start-hidden-label"
+            />
+          </div>
+          <div className="flex flex-col gap-2">
+            <label htmlFor="close-behavior" className="text-sm font-medium">
+              When closing the window
+            </label>
+            <Select
+              items={[
+                { value: "minimizeToTray", label: "Minimize to tray" },
+                { value: "quitApplication", label: "Quit Application" },
+              ]}
+              value={draft.desktop.closeBehavior}
+              onValueChange={(next) => {
+                if (next === "minimizeToTray" || next === "quitApplication") {
+                  updateDesktop({
+                    closeBehavior: next,
+                  });
+                }
+              }}
+            >
+              <SelectTrigger
+                id="close-behavior"
+                className="w-full"
+                disabled={saving}
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="minimizeToTray">Minimize to tray</SelectItem>
+                <SelectItem value="quitApplication">
+                  Quit Application
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
           {startupError && (
             <p className="text-xs text-destructive">{startupError}</p>
           )}
         </CardContent>
+        <CardFooter className="justify-end gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={handleDiscard}
+            disabled={!dirty || saving}
+          >
+            Discard changes
+          </Button>
+          <Button
+            type="button"
+            onClick={handleSave}
+            disabled={!dirty || saving}
+          >
+            {saving ? "Saving…" : "Save changes"}
+          </Button>
+        </CardFooter>
       </Card>
 
       <Card>
@@ -436,8 +494,9 @@ export function SettingsRoute() {
               <AlertDialogHeader>
                 <AlertDialogTitle>Reset Nida?</AlertDialogTitle>
                 <AlertDialogDescription>
-                  This removes your saved location and calculation choices from
-                  this device. You will return to onboarding.
+                  This removes your saved location, calculation, notification,
+                  and tray preferences. You will return to onboarding. Launch at
+                  login will turn on again when setup completes.
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
