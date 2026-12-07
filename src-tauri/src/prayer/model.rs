@@ -82,6 +82,18 @@ impl Prayer {
         Self::Maghrib,
         Self::Isha,
     ];
+
+    /// Human-readable name for the tray and other non-IPC contexts.
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Fajr => "Fajr",
+            Self::Sunrise => "Sunrise",
+            Self::Dhuhr => "Dhuhr",
+            Self::Asr => "Asr",
+            Self::Maghrib => "Maghrib",
+            Self::Isha => "Isha",
+        }
+    }
 }
 
 impl From<Prayer> for mawaqit::Prayer {

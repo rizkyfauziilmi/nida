@@ -1,4 +1,4 @@
-//! Desktop lifecycle: the tray icon and close-to-tray behavior.
+//! Desktop lifecycle: the tray icon, its prayer schedule, and close-to-tray.
 //!
 //! Closing the main window hides it instead of exiting, so the app can keep
 //! running in the background. The tray menu is the only way back to the window
@@ -10,14 +10,27 @@
 
 pub(crate) mod commands;
 mod error;
+mod schedule;
 
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::{
+    sync::atomic::{AtomicBool, Ordering},
+    time::Duration,
+};
 
+use chrono::{NaiveDate, Utc};
+use chrono_tz::Tz;
 use tauri::{
     App, AppHandle, Manager, Runtime, Window, WindowEvent,
-    menu::{MenuBuilder, MenuItemBuilder},
+    menu::{MenuBuilder, MenuItem, MenuItemBuilder, PredefinedMenuItem},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
 };
+
+use crate::{
+    prayer::{self, PrayerTimesRequest},
+    settings::{self, AppSettings},
+};
+
+use schedule::{TRAY_PRAYERS, TraySchedule};
 
 /// Set after the tray icon is created, so the close handler knows the app can
 /// stay alive without a visible window.
@@ -26,12 +39,44 @@ pub struct DesktopState {
     tray_ready: AtomicBool,
 }
 
+struct TrayScheduleItems<R: Runtime> {
+    headline: MenuItem<R>,
+    prayers: Vec<MenuItem<R>>,
+}
+
 pub fn setup<R: Runtime>(app: &App<R>) -> Result<(), Box<dyn std::error::Error>> {
     app.manage(DesktopState::default());
 
+    let headline = MenuItemBuilder::with_id("next", "Next prayer")
+        .enabled(false)
+        .build(app)?;
+    let prayers = TRAY_PRAYERS
+        .iter()
+        .map(|prayer| {
+            let id = format!("tray-{}", prayer.label().to_lowercase());
+
+            MenuItemBuilder::with_id(id, format!("{} · --:--", prayer.label()))
+                .enabled(false)
+                .build(app)
+        })
+        .collect::<tauri::Result<Vec<_>>>()?;
+    let separator_before = PredefinedMenuItem::separator(app)?;
+    let separator_after = PredefinedMenuItem::separator(app)?;
     let show = MenuItemBuilder::with_id("show", "Show Nida").build(app)?;
     let quit = MenuItemBuilder::with_id("quit", "Quit").build(app)?;
-    let menu = MenuBuilder::new(app).items(&[&show, &quit]).build()?;
+
+    let mut menu = MenuBuilder::new(app)
+        .item(&headline)
+        .item(&separator_before);
+    for item in &prayers {
+        menu = menu.item(item);
+    }
+    let menu = menu
+        .item(&separator_after)
+        .item(&show)
+        .item(&quit)
+        .build()?;
+
     let icon = app
         .default_window_icon()
         .cloned()
@@ -62,7 +107,93 @@ pub fn setup<R: Runtime>(app: &App<R>) -> Result<(), Box<dyn std::error::Error>>
         .tray_ready
         .store(true, Ordering::Relaxed);
 
+    spawn_schedule_updates(
+        app.handle().clone(),
+        TrayScheduleItems { headline, prayers },
+    );
+
     Ok(())
+}
+
+fn spawn_schedule_updates<R: Runtime>(app: AppHandle<R>, items: TrayScheduleItems<R>) {
+    let spawned = std::thread::Builder::new()
+        .name("tray-schedule".to_string())
+        .spawn(move || {
+            let mut last: Option<TraySchedule> = None;
+
+            loop {
+                let current = current_schedule(&app);
+
+                if last.as_ref() != Some(&current) {
+                    apply_schedule(&app, &items, &current);
+                    last = Some(current);
+                }
+
+                std::thread::sleep(Duration::from_secs(30));
+            }
+        });
+
+    if let Err(error) = spawned {
+        eprintln!("tray schedule updates unavailable: {error}");
+    }
+}
+
+fn current_schedule<R: Runtime>(app: &AppHandle<R>) -> TraySchedule {
+    let settings = match settings::load_current(app) {
+        Ok(Some(settings)) => settings,
+        Ok(None) => return TraySchedule::unavailable("Set up Nida to see prayer times"),
+        Err(_) => return TraySchedule::unavailable("Prayer times unavailable"),
+    };
+
+    let Ok(timezone) = settings.location.timezone.parse::<Tz>() else {
+        return TraySchedule::unavailable("Prayer times unavailable");
+    };
+
+    let now = Utc::now();
+    let today = now.with_timezone(&timezone).date_naive();
+    let Some(tomorrow) = today.succ_opt() else {
+        return TraySchedule::unavailable("Prayer times unavailable");
+    };
+
+    match (
+        prayer::calculate(request(&settings, today)),
+        prayer::calculate(request(&settings, tomorrow)),
+    ) {
+        (Ok(today), Ok(tomorrow)) => schedule::build(&today, &tomorrow, now.timestamp_millis()),
+        _ => TraySchedule::unavailable("Prayer times unavailable"),
+    }
+}
+
+fn request(settings: &AppSettings, date: NaiveDate) -> PrayerTimesRequest {
+    PrayerTimesRequest {
+        date: date.format("%Y-%m-%d").to_string(),
+        latitude: settings.location.latitude,
+        longitude: settings.location.longitude,
+        timezone: settings.location.timezone.clone(),
+        method: settings.calculation.method,
+        madhab: settings.calculation.madhab,
+        high_latitude_rule: settings.calculation.high_latitude_rule,
+        polar_estimation: settings.calculation.polar_estimation,
+        rounding: settings.calculation.rounding,
+        adjustments_minutes: settings.calculation.adjustments_minutes,
+        custom_angles: settings.calculation.custom_angles,
+    }
+}
+
+fn apply_schedule<R: Runtime>(
+    app: &AppHandle<R>,
+    items: &TrayScheduleItems<R>,
+    schedule: &TraySchedule,
+) {
+    let _ = items.headline.set_text(&schedule.headline);
+
+    for (item, row) in items.prayers.iter().zip(schedule.rows.iter()) {
+        let _ = item.set_text(row);
+    }
+
+    if let Some(tray) = app.tray_by_id("main") {
+        let _ = tray.set_tooltip(Some(format!("Nida · {}", schedule.headline)));
+    }
 }
 
 pub fn on_window_event<R: Runtime>(window: &Window<R>, event: &WindowEvent) {

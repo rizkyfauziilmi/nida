@@ -91,9 +91,11 @@ of inventing a workaround.
   must come from an upstream implementation or authority, not from Nida itself.
 - `src-tauri/src/lib.rs` — Tauri builder and command registration. The
   single-instance plugin must stay first.
-- `src-tauri/src/desktop/` — tray icon, close-to-tray lifecycle, and launch at
-  login. `mod.rs` owns the tray and window behavior, `commands.rs` exposes the
-  autostart toggle, and `error.rs` holds the typed command error. The OS is the
+- `src-tauri/src/desktop/` — tray icon, prayer schedule and countdown,
+  close-to-tray lifecycle, and launch at login. `mod.rs` owns the tray, window
+  behavior, and the 30-second updater; `schedule.rs` is the pure display model
+  and must not calculate prayer times itself; `commands.rs` exposes the
+  autostart toggle; `error.rs` holds the typed command error. The OS is the
   source of truth for autostart; do not duplicate it in `AppSettings`.
 - `src-tauri/capabilities/default.json` — permissions for the main window. Add
   only the permissions a feature actually needs.

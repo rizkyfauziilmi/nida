@@ -13,3 +13,12 @@ mod validate;
 
 pub use error::{SettingsError, SettingsErrorCode};
 pub use model::{AppSettings, CalculationPreferences, LocationSelection};
+
+use tauri::{AppHandle, Runtime};
+
+/// Load persisted settings from a background task such as the tray updater.
+pub(crate) fn load_current<R: Runtime>(
+    app: &AppHandle<R>,
+) -> Result<Option<AppSettings>, SettingsError> {
+    storage::load_from(&storage::StoreBackend::new(app.clone()))
+}

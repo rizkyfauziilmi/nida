@@ -24,7 +24,7 @@ Prayer times are calculated **locally on your machine**, so Nida works offline a
 ## Status
 
 > [!IMPORTANT]
-> **Nida is in early development.** The desktop shell, local prayer-time engine, first-run onboarding with offline city search, local settings persistence, today view, settings page, system tray, and launch at login are in place. Native notifications and the tray countdown are being built next. Interfaces and behavior may change.
+> **Nida is in early development.** The desktop shell, local prayer-time engine, first-run onboarding with offline city search, local settings persistence, today view, settings page, system tray, and launch at login are in place. The tray now shows today's prayer times and the countdown to the next prayer. Native notifications are being built next. Interfaces and behavior may change.
 
 ## Features
 
@@ -40,9 +40,9 @@ Prayer times are calculated **locally on your machine**, so Nida works offline a
 | Persisted settings with reset and corrupt-file recovery | ✅ Available |
 | Today view with the next prayer and a countdown | ✅ Available |
 | System tray (show window, quit) | ✅ Available |
+| Tray prayer schedule with next-prayer countdown | ✅ Available |
 | Launch at login | ✅ Available |
 | Native desktop notifications with pre-reminder | 🗓️ Planned for v0.1 |
-| Next-prayer countdown in the tray | 🗓️ Planned for v0.1 |
 | Adhan audio, per-prayer mute, and volume | 💡 Roadmap |
 | Qibla direction | 💡 Roadmap |
 | Hijri calendar | 💡 Roadmap |
@@ -51,7 +51,7 @@ Prayer times are calculated **locally on your machine**, so Nida works offline a
 
 The goal for **v0.1** is a quiet, dependable core: accurate times, a clear next-prayer view, and notifications that work even when the window is closed.
 
-Closing the main window hides it to the tray instead of quitting. Use **Show Nida** to bring it back and **Quit** to stop the app. If the tray cannot start on your desktop, closing the window exits as usual.
+Closing the main window hides it to the tray instead of quitting. The tray menu shows today's five prayers and counts down to the next one; the countdown refreshes within half a minute. Use **Show Nida** to bring the window back and **Quit** to stop the app. If the tray cannot start on your desktop, closing the window exits as usual.
 
 Launch at login is off by default. When enabled in Settings, Nida starts hidden in the tray at sign-in; turn it off there to stop the OS entry.
 
@@ -293,7 +293,7 @@ Nida is a reminder tool, not a replacement for your local prayer schedule. When 
 - [ ] Rounding and per-prayer adjustment controls
 - [ ] Desktop notifications and pre-reminders
 - [x] System tray menu (show window, quit)
-- [ ] Next-prayer countdown in the tray
+- [x] Tray prayer schedule and next-prayer countdown
 - [x] Launch at login
 - [ ] Optional automatic location detection
 - [ ] Adhan audio, volume, and per-prayer mute
