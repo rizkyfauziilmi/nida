@@ -28,6 +28,9 @@ pub enum CalculationMethod {
     Turkey,
     France,
     Algeria,
+    /// Indonesian Ministry of Religious Affairs (Kemenag RI): Fajr 20°,
+    /// Isha 18°, with a two-minute ihtiyati safety margin.
+    Kemenag,
     /// Custom method. Requires [`CustomAngles`] on the request.
     Other,
 }
@@ -49,6 +52,9 @@ impl From<CalculationMethod> for mawaqit::Method {
             CalculationMethod::Turkey => Self::Turkey,
             CalculationMethod::France => Self::France,
             CalculationMethod::Algeria => Self::Algeria,
+            // Kemenag is built from custom angles in `config`, not a named
+            // upstream preset.
+            CalculationMethod::Kemenag => Self::Other,
             CalculationMethod::Other => Self::Other,
         }
     }
@@ -213,7 +219,7 @@ pub struct Adjustments {
 }
 
 /// Fajr and Isha twilight angles for [`CalculationMethod::Other`].
-#[derive(Debug, Clone, Copy, PartialEq, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CustomAngles {
     pub fajr: f64,

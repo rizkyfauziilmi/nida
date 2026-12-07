@@ -59,6 +59,16 @@ of inventing a workaround.
 
 - `src/` — React frontend. Components in `src/components`, shared helpers in
   `src/lib`, shadcn primitives in `src/components/ui`.
+- `src/app/` — app lifecycle. `boot-gate.tsx` owns the loading, onboarding,
+  ready, recovery, and error states; `router.tsx` holds the memory router and
+  app shell; `settings-context.tsx` exposes the active settings and actions.
+- `src/onboarding/` — the three-step first-run wizard (location, calculation,
+  review). Keep pure draft logic in `src/lib/onboarding.ts`.
+- `src/routes/` — routed pages (`today`, `settings`). Pages read settings from
+  the context and call typed wrappers from `src/lib`, never `invoke` directly.
+- `src/lib/` — typed IPC wrappers (`settings.ts`, `locations.ts`, `prayer.ts`)
+  plus pure helpers (`datetime.ts`, `calculation.ts`, `onboarding.ts`). Import
+  everything with the `@/` alias.
 - `src-tauri/src/` — Rust backend. Keep pure domain logic in its own modules,
   separate from Tauri command handlers, so it can be unit-tested without a
   running app.
@@ -67,12 +77,25 @@ of inventing a workaround.
   `commands.rs` is the thin Tauri wrapper, and `error.rs` holds typed errors.
   Keep the calculation crate behind this module; do not leak its types into the
   IPC schema.
+- `src-tauri/src/locations/` — offline city search and timezone listing. The
+  dataset is compiled into the binary with `include_str!`; do not fetch city
+  data at runtime.
+- `src-tauri/src/settings/` — settings model, validation, and JSON persistence.
+  Persistence goes through the `SettingsBackend` trait so round-trip and
+  migration behavior can be tested without touching the real app data directory.
+- `src-tauri/data/` — bundled GeoNames subset and its provenance. Regenerate
+  `cities.tsv` with `pnpm dataset:cities`; review the diff before committing.
+- `scripts/build-city-dataset.mjs` — downloads the GeoNames exports and applies
+  the filter. It is the only script allowed to need the network.
 - `src-tauri/tests/fixtures/` — golden prayer-time fixtures. Reference values
   must come from an upstream implementation or authority, not from Nida itself.
-- `src-tauri/src/lib.rs` — Tauri builder and command registration.
+- `src-tauri/src/lib.rs` — Tauri builder and command registration. The
+  single-instance plugin must stay first.
 - `src-tauri/capabilities/default.json` — permissions for the main window. Add
   only the permissions a feature actually needs.
-- `src-tauri/tauri.conf.json` — window, bundle, and security configuration.
+- `src-tauri/tauri.conf.json` — window, bundle, and security configuration. Keep
+  the production `csp` restrictive; `devCsp` exists only to let Vite serve the
+  dev bundle.
 - `src-tauri/gen/` — generated files. Do not edit by hand.
 
 When adding a backend feature:
@@ -131,6 +154,21 @@ Do not silently change rounding or method defaults. Document assumptions and
 cover them with tests. When behavior differs from a reference implementation,
 add a fixture and explain the difference in the pull request.
 
+### Settings and onboarding
+
+- Settings are versioned and validated on the Rust side before they are saved.
+  Keep `AppSettings` serializable and reject unsupported versions explicitly.
+- Location settings store a display label, coordinates, and an IANA timezone.
+  Never rely on the host timezone.
+- Onboarding is a state machine outside the router. Keep the draft model pure
+  (`src/lib/onboarding.ts`) so the flow can be tested without Tauri.
+- Preserve the user's existing settings when a reconfigure is cancelled, and
+  restore them if saving fails.
+- Add a migration when the on-disk shape changes; never silently discard
+  settings.
+- The bundled city dataset must stay offline. Record its source, license, and
+  regeneration steps in `src-tauri/data/README.md`.
+
 ## Testing
 
 ### Rust
@@ -151,9 +189,10 @@ add a fixture and explain the difference in the pull request.
   test.
 - Use Testing Library for behavior, not snapshots alone.
 - Mock Tauri IPC with `mockIPC` from `@tauri-apps/api/mocks`. Never call a real
-  backend from a unit test.
+  backend from a unit test. Reset mocks with `clearMocks` after each test.
 - Tests must be deterministic: no network, no real clock, no real filesystem,
-  no dependence on the host timezone.
+  no dependence on the host timezone. `src/test/setup.ts` provides the jsdom
+  polyfills the shell needs, such as `matchMedia`.
 
 ### Change policy
 
@@ -215,7 +254,9 @@ Update documentation in the same change, not later:
 - Keep Tauri capabilities least-privilege. Do not add `shell`, filesystem, or
   HTTP permissions unless the feature requires them.
 - Validate all IPC input on the Rust side; never trust the webview.
-- Keep the production CSP restrictive. Do not disable it to work around a bug.
+- Keep the production CSP restrictive. Do not disable it to work around a bug;
+  widen `devCsp` only for the Vite dev server if necessary.
+- Any bundled data must record its source and license next to the file.
 - Ask before handling credentials, tokens, or personal data.
 
 ## When unsure

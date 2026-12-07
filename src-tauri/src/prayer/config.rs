@@ -13,8 +13,8 @@ use super::model::{
 
 const MIN_YEAR: i32 = 1900;
 const MAX_YEAR: i32 = 2100;
-const MAX_ADJUSTMENT_MINUTES: i64 = 60;
-const MAX_TWILIGHT_ANGLE: f64 = 30.0;
+pub(crate) const MAX_ADJUSTMENT_MINUTES: i64 = 60;
+pub(crate) const MAX_TWILIGHT_ANGLE: f64 = 30.0;
 
 /// Input accepted by `get_prayer_times`.
 ///
@@ -72,6 +72,18 @@ pub(crate) fn validate(request: &PrayerTimesRequest) -> Result<ValidatedRequest,
                 ErrorCode::InvalidCustomAngles,
                 "method \"other\" requires customAngles with fajr and isha angles",
             ));
+        }
+        // Kemenag RI: Fajr 20°, Isha 18°, with a two-minute ihtiyati margin
+        // added to every prayer and subtracted from sunrise.
+        (CalculationMethod::Kemenag, None) => {
+            Configuration::new(20.0, 18.0).method_adjustments(TimeAdjustment {
+                fajr: 2,
+                sunrise: -2,
+                dhuhr: 2,
+                asr: 2,
+                maghrib: 2,
+                isha: 2,
+            })
         }
         (_, Some(_)) => {
             return Err(CommandError::new(
@@ -264,6 +276,24 @@ mod tests {
         let validated = validate(&input).expect("request should be valid");
 
         assert_eq!(validated.parameters.rounding(), mawaqit::Rounding::Nearest);
+    }
+
+    #[test]
+    fn kemenag_uses_authority_angles_and_ihtiyati() {
+        let mut input = request();
+        input.method = CalculationMethod::Kemenag;
+
+        let validated = validate(&input).expect("kemenag should be valid");
+        let adjustments = validated.parameters.method_adjustments();
+
+        assert_eq!(validated.parameters.fajr_angle(), 20.0);
+        assert_eq!(validated.parameters.isha_angle(), 18.0);
+        assert_eq!(adjustments.fajr, 2);
+        assert_eq!(adjustments.sunrise, -2);
+        assert_eq!(adjustments.dhuhr, 2);
+        assert_eq!(adjustments.asr, 2);
+        assert_eq!(adjustments.maghrib, 2);
+        assert_eq!(adjustments.isha, 2);
     }
 
     #[test]

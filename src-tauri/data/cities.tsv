@@ -1,0 +1,1135 @@
+geonameid	name	asciiname	country_code	country_name	admin1	latitude	longitude	timezone	population	capital
+3041563	Andorra la Vella	Andorra la Vella	AD	Andorra	Andorra la Vella	42.50779	1.52109	Europe/Andorra	20430	1
+292223	Dubai	Dubai	AE	United Arab Emirates	Dubai	25.07725	55.30927	Asia/Dubai	3790000	0
+292968	Abu Dhabi	Abu Dhabi	AE	United Arab Emirates	Abu Dhabi	24.45118	54.39696	Asia/Dubai	1807000	1
+292672	Sharjah	Sharjah	AE	United Arab Emirates	Sharjah	25.3342	55.41221	Asia/Dubai	1800000	0
+1138958	Kabul	Kabul	AF	Afghanistan	Kabul	34.52813	69.17233	Asia/Kabul	4434550	1
+3573374	The Valley	The Valley	AI	Anguilla	The Valley	18.21704	-63.05783	America/Anguilla	2035	1
+3183875	Tirana	Tirana	AL	Albania	Tirana	41.32744	19.81866	Europe/Tirane	418495	1
+616052	Yerevan	Yerevan	AM	Armenia	Yerevan	40.17765	44.5126	Asia/Yerevan	1144700	1
+2240449	Luanda	Luanda	AO	Angola	Luanda	-8.83682	13.23432	Africa/Luanda	2776168	1
+3435910	Buenos Aires	Buenos Aires	AR	Argentina	Buenos Aires F.D.	-34.61315	-58.37723	America/Argentina/Buenos_Aires	2891082	1
+3860259	Córdoba	Cordoba	AR	Argentina	Cordoba	-31.40648	-64.18853	America/Argentina/Cordoba	2106734	0
+5881576	Pago Pago	Pago Pago	AS	American Samoa	Eastern District	-14.27806	-170.7025	Pacific/Pago_Pago	11500	1
+2761369	Vienna	Vienna	AT	Austria	Vienna	48.20849	16.37208	Europe/Vienna	1691468	1
+2147714	Sydney	Sydney	AU	Australia	New South Wales	-33.86785	151.20732	Australia/Sydney	5638830	0
+2158177	Melbourne	Melbourne	AU	Australia	Victoria	-37.814	144.96332	Australia/Melbourne	5435590	0
+2174003	Brisbane	Brisbane	AU	Australia	Queensland	-27.46794	153.02809	Australia/Brisbane	2780063	0
+2063523	Perth	Perth	AU	Australia	Western Australia	-31.95224	115.8614	Australia/Perth	2384371	0
+2078025	Adelaide	Adelaide	AU	Australia	South Australia	-34.92866	138.59863	Australia/Adelaide	1469163	0
+2172517	Canberra	Canberra	AU	Australia	Australian Capital Territory	-35.28346	149.12807	Australia/Sydney	367752	1
+3577154	Oranjestad	Oranjestad	AW	Aruba		12.52398	-70.02703	America/Aruba	29998	1
+3041732	Mariehamn	Mariehamn	AX	Aland Islands	Mariehamn	60.09726	19.93481	Europe/Mariehamn	10682	1
+587084	Baku	Baku	AZ	Azerbaijan	Baki	40.37767	49.89201	Asia/Baku	2351300	1
+3191281	Sarajevo	Sarajevo	BA	Bosnia and Herzegovina	Federation of B&H	43.84864	18.35644	Europe/Sarajevo	696731	1
+3374036	Bridgetown	Bridgetown	BB	Barbados	Saint Michael	13.10732	-59.62021	America/Barbados	98511	1
+1185241	Dhaka	Dhaka	BD	Bangladesh	Dhaka Division	23.7104	90.40744	Asia/Dhaka	10356500	1
+1205733	Chattogram	Chattogram	BD	Bangladesh	Chittagong	22.3384	91.83168	Asia/Dhaka	3920222	0
+1200109	Gazipur	Gazipur	BD	Bangladesh	Dhaka Division	23.99844	90.42234	Asia/Dhaka	2674697	0
+1336135	Khulna	Khulna	BD	Bangladesh	Khulna Division	22.80979	89.56439	Asia/Dhaka	1500689	0
+1185188	Rangpur	Rangpur	BD	Bangladesh	Rangpur Division	25.74664	89.25166	Asia/Dhaka	1031388	0
+2800866	Brussels	Brussels	BE	Belgium	Brussels Capital	50.85045	4.34878	Europe/Brussels	1019022	1
+2357048	Ouagadougou	Ouagadougou	BF	Burkina Faso	Centre	12.36566	-1.53388	Africa/Ouagadougou	2415266	1
+727011	Sofia	Sofia	BG	Bulgaria	Sofia-Capital	42.69751	23.32415	Europe/Sofia	1152556	1
+290340	Manama	Manama	BH	Bahrain	Manama	26.22787	50.58565	Asia/Bahrain	147074	1
+426272	Gitega	Gitega	BI	Burundi	Gitega	-3.42708	29.92463	Africa/Bujumbura	64904	1
+2392087	Porto-Novo	Porto-Novo	BJ	Benin	Ouémé	6.49646	2.60359	Africa/Porto-Novo	264320	1
+3579132	Gustavia	Gustavia	BL	Saint Barthelemy		17.895	-62.851	America/St_Barthelemy	5988	1
+3573197	Hamilton	Hamilton	BM	Bermuda	Hamilton city	32.2949	-64.78303	Atlantic/Bermuda	902	1
+1820906	Bandar Seri Begawan	Bandar Seri Begawan	BN	Brunei	Brunei-Muara District	4.89035	114.94006	Asia/Brunei	64409	1
+3911925	La Paz	La Paz	BO	Bolivia	La Paz Department	-16.5	-68.15	America/La_Paz	2004652	0
+3904906	Santa Cruz de la Sierra	Santa Cruz de la Sierra	BO	Bolivia	Santa Cruz Department	-17.78629	-63.18117	America/La_Paz	1831434	0
+3903987	Sucre	Sucre	BO	Bolivia	Chuquisaca Department	-19.03332	-65.26274	America/La_Paz	224838	1
+3448439	São Paulo	Sao Paulo	BR	Brazil	São Paulo	-23.5475	-46.63611	America/Sao_Paulo	12400232	0
+3451190	Rio de Janeiro	Rio de Janeiro	BR	Brazil	Rio de Janeiro	-22.90642	-43.18223	America/Sao_Paulo	6747815	0
+3470127	Belo Horizonte	Belo Horizonte	BR	Brazil	Minas Gerais	-19.92083	-43.93778	America/Sao_Paulo	2721564	0
+3450554	Salvador	Salvador	BR	Brazil	Bahia	-12.97563	-38.49096	America/Bahia	2711840	0
+3399415	Fortaleza	Fortaleza	BR	Brazil	Ceará	-3.71722	-38.54306	America/Fortaleza	2400000	0
+3663517	Manaus	Manaus	BR	Brazil	Amazonas	-3.10194	-60.025	America/Manaus	2219580	0
+3469058	Brasília	Brasilia	BR	Brazil	Federal District	-15.77972	-47.92972	America/Sao_Paulo	2207718	0
+3464975	Curitiba	Curitiba	BR	Brazil	Paraná	-25.42778	-49.27306	America/Sao_Paulo	1948626	0
+3390760	Recife	Recife	BR	Brazil	Pernambuco	-8.05389	-34.88111	America/Recife	1653461	0
+3462377	Goiânia	Goiania	BR	Brazil	Goiás	-16.67861	-49.25389	America/Sao_Paulo	1536097	0
+3405870	Belém	Belem	BR	Brazil	Pará	-1.45583	-48.50444	America/Belem	1499641	0
+3452925	Porto Alegre	Porto Alegre	BR	Brazil	Rio Grande do Sul	-30.03283	-51.23019	America/Sao_Paulo	1488252	0
+3461786	Guarulhos	Guarulhos	BR	Brazil	São Paulo	-23.46278	-46.53333	America/Sao_Paulo	1345364	0
+3395981	Maceió	Maceio	BR	Brazil	Alagoas	-9.66583	-35.73528	America/Maceio	1031597	0
+3467865	Campinas	Campinas	BR	Brazil	São Paulo	-22.90556	-47.06083	America/Sao_Paulo	1031554	0
+3571824	Nassau	Nassau	BS	Bahamas	New Providence	25.05823	-77.34306	America/Nassau	227940	1
+1252416	Thimphu	Thimphu	BT	Bhutan	Thimphu District	27.46609	89.64191	Asia/Thimphu	98676	1
+933773	Gaborone	Gaborone	BW	Botswana	Gaborone	-24.65451	25.90859	Africa/Gaborone	246325	1
+625144	Minsk	Minsk	BY	Belarus	Minsk City	53.90019	27.56653	Europe/Minsk	1742124	1
+3582672	Belmopan	Belmopan	BZ	Belize	Cayo District	17.25376	-88.76401	America/Belize	13381	1
+6167865	Toronto	Toronto	CA	Canada	Ontario	43.65333	-79.38389	America/Toronto	2794356	0
+6077243	Montréal	Montreal	CA	Canada	Quebec	45.50884	-73.58781	America/Toronto	1762949	0
+5913490	Calgary	Calgary	CA	Canada	Alberta	51.05011	-114.08529	America/Edmonton	1306784	0
+6094817	Ottawa	Ottawa	CA	Canada	Ontario	45.41117	-75.69812	America/Toronto	1017449	1
+5946768	Edmonton	Edmonton	CA	Canada	Alberta	53.55014	-113.46871	America/Edmonton	1010899	0
+7304591	West Island	West Island	CC	Cocos Islands		-12.15681	96.82251	Indian/Cocos	120	1
+2314302	Kinshasa	Kinshasa	CD	Democratic Republic of the Congo	Kinshasa	-4.32758	15.31357	Africa/Kinshasa	16000000	1
+922704	Lubumbashi	Lubumbashi	CD	Democratic Republic of the Congo	Haut-Katanga	-11.66089	27.47938	Africa/Lubumbashi	2221925	0
+209228	Mbuji-Mayi	Mbuji-Mayi	CD	Democratic Republic of the Congo	East Kasai	-6.13603	23.58979	Africa/Lubumbashi	2101332	0
+212730	Kisangani	Kisangani	CD	Democratic Republic of the Congo	Tshopo	0.51528	25.19099	Africa/Lubumbashi	1602144	0
+214481	Kananga	Kananga	CD	Democratic Republic of the Congo	Kasai-Central	-5.89624	22.41659	Africa/Lubumbashi	1271704	0
+2389853	Bangui	Bangui	CF	Central African Republic	Bangui	4.36122	18.55496	Africa/Bangui	812407	1
+2260535	Brazzaville	Brazzaville	CG	Republic of the Congo	Brazzaville	-4.26613	15.28318	Africa/Brazzaville	1982000	1
+2255414	Pointe-Noire	Pointe-Noire	CG	Republic of the Congo	Pointe-Noire	-4.77609	11.86352	Africa/Brazzaville	1032000	0
+2661552	Bern	Bern	CH	Switzerland	Bern	46.94809	7.44744	Europe/Zurich	121631	1
+2293538	Abidjan	Abidjan	CI	Ivory Coast	Abidjan Autonomous District	5.35444	-4.00167	Africa/Abidjan	6321017	0
+2293521	Abobo	Abobo	CI	Ivory Coast	Abidjan Autonomous District	5.41613	-4.0159	Africa/Abidjan	1340083	0
+2279755	Yamoussoukro	Yamoussoukro	CI	Ivory Coast	Lacs District	6.82055	-5.27674	Africa/Abidjan	275686	1
+4035715	Avarua	Avarua	CK	Cook Islands	Rarotonga	-21.2075	-159.77546	Pacific/Rarotonga	13373	1
+3871336	Santiago	Santiago	CL	Chile	Santiago Metropolitan	-33.45694	-70.64827	America/Santiago	4837295	1
+2232593	Douala	Douala	CM	Cameroon	Littoral	4.04827	9.70428	Africa/Douala	1338082	0
+2220957	Yaoundé	Yaounde	CM	Cameroon	Centre	3.86667	11.51667	Africa/Douala	1299369	0
+1796236	Shanghai	Shanghai	CN	China	Shanghai	31.22222	121.45806	Asia/Shanghai	24874500	0
+1814906	Chongqing	Chongqing	CN	China	Chongqing	29.56026	106.55771	Asia/Shanghai	22000000	0
+1815286	Chengdu	Chengdu	CN	China	Sichuan	30.66667	104.06667	Asia/Shanghai	20937757	0
+1816670	Beijing	Beijing	CN	China	Beijing	39.9075	116.39723	Asia/Shanghai	18960744	1
+1809858	Guangzhou	Guangzhou	CN	China	Guangdong	23.11667	113.25	Asia/Shanghai	18676605	0
+1795565	Shenzhen	Shenzhen	CN	China	Guangdong	22.54554	114.0683	Asia/Shanghai	17494398	0
+1792947	Tianjin	Tianjin	CN	China	Tianjin	39.14222	117.17667	Asia/Shanghai	13866009	0
+1791247	Wuhan	Wuhan	CN	China	Hubei	30.58333	114.26667	Asia/Shanghai	13739000	0
+1790630	Xi’an	Xi'an	CN	China	Shaanxi	34.25833	108.92861	Asia/Shanghai	12952907	0
+1808926	Hangzhou	Hangzhou	CN	China	Zhejiang	30.29365	120.16142	Asia/Shanghai	11936010	0
+2037013	Harbin	Harbin	CN	China	Heilongjiang	45.75	126.65	Asia/Shanghai	10009854	0
+1812545	Dongguan	Dongguan	CN	China	Guangdong	23.01797	113.74866	Asia/Shanghai	9644871	0
+1808722	Hefei	Hefei	CN	China	Anhui	31.86389	117.28083	Asia/Shanghai	9465881	0
+1791681	Weifang	Weifang	CN	China	Shandong	36.71	119.10194	Asia/Shanghai	9386705	0
+1799962	Nanjing	Nanjing	CN	China	Jiangsu	32.06167	118.77778	Asia/Shanghai	9314685	0
+2034937	Shenyang	Shenyang	CN	China	Liaoning	41.79222	123.43278	Asia/Shanghai	9070093	0
+1811103	Foshan	Foshan	CN	China	Guangdong	23.02677	113.13148	Asia/Shanghai	9042509	0
+1805753	Jinan	Jinan	CN	China	Shandong	36.66833	116.99722	Asia/Shanghai	8352574	0
+1814087	Dalian	Dalian	CN	China	Liaoning	38.91222	121.60222	Asia/Shanghai	7450785	0
+1790842	Wuzhong	Wuzhong	CN	China	Ningxia	37.9867	106.201	Asia/Shanghai	7202654	0
+1797929	Qingdao	Qingdao	CN	China	Shandong	36.06488	120.38042	Asia/Shanghai	7172451	0
+1787093	Yantai	Yantai	CN	China	Shandong	37.47649	121.44081	Asia/Shanghai	7102100	0
+1886760	Suzhou	Suzhou	CN	China	Jiangsu	31.30408	120.59538	Asia/Shanghai	6715559	0
+11072148	Puxi	Puxi	CN	China	Shanghai	31.24414	121.46592	Asia/Shanghai	6683712	0
+1784658	Zhengzhou	Zhengzhou	CN	China	Henan	34.75778	113.64861	Asia/Shanghai	6650532	0
+1799869	Nanning	Nanning	CN	China	Guangxi	22.81667	108.31667	Asia/Shanghai	5977185	0
+1804651	Kunming	Kunming	CN	China	Yunnan	25.03889	102.71833	Asia/Shanghai	5950578	0
+1795270	Shijiazhuang	Shijiazhuang	CN	China	Hebei	38.04139	114.47861	Asia/Shanghai	5758403	0
+2038180	Changchun	Changchun	CN	China	Jilin	43.88	125.32278	Asia/Shanghai	5691024	0
+1798524	Pudong	Pudong	CN	China	Shanghai	31.23995	121.50094	Asia/Shanghai	5681512	0
+1793511	Taiyuan	Taiyuan	CN	China	Shanxi	37.86944	112.56028	Asia/Shanghai	5305061	0
+1785286	Zibo	Zibo	CN	China	Shandong	36.79056	118.06333	Asia/Shanghai	4704138	0
+1790645	Xiamen	Xiamen	CN	China	Fujian	24.47979	118.08187	Asia/Shanghai	4617251	0
+1787227	Yangzhou	Yangzhou	CN	China	Jiangsu	32.39722	119.43583	Asia/Shanghai	4559797	0
+1797873	Huai'an	Huai'an	CN	China	Jiangsu	33.58861	119.01917	Asia/Shanghai	4556230	0
+1809461	Guiyang	Guiyang	CN	China	Guizhou	26.58333	106.71667	Asia/Shanghai	4506134	0
+13308620	Bao'an	Bao'an	CN	China	Guangdong	22.55213	113.88288	Asia/Shanghai	4476554	0
+1790923	Wuxi	Wuxi	CN	China	Jiangsu	31.56887	120.28857	Asia/Shanghai	4396835	0
+1804430	Lanzhou	Lanzhou	CN	China	Gansu	36.05701	103.83987	Asia/Shanghai	4359446	0
+1810821	Fuzhou	Fuzhou	CN	China	Fujian	26.06139	119.30611	Asia/Shanghai	4094491	0
+1529102	Ürümqi	UEruemqi	CN	China	Xinjiang	43.80096	87.60046	Asia/Urumqi	4054000	0
+1785453	Zaozhuang	Zaozhuang	CN	China	Shandong	34.86472	117.55417	Asia/Shanghai	3855601	0
+6986104	Zhongshan	Zhongshan	CN	China	Guangdong	22.52306	113.37912	Asia/Shanghai	3841873	0
+1795940	Shantou	Shantou	CN	China	Guangdong	23.35489	116.67876	Asia/Shanghai	3838900	0
+1799397	Ningbo	Ningbo	CN	China	Zhejiang	29.87819	121.54945	Asia/Shanghai	3731203	0
+1912214	Nanhai	Nanhai	CN	China	Guangdong	23.02193	113.14278	Asia/Shanghai	3667247	0
+1798425	Puyang	Puyang	CN	China	Zhejiang	29.45679	119.88872	Asia/Shanghai	3590000	0
+1794903	Shiyan	Shiyan	CN	China	Hubei	32.6475	110.77806	Asia/Shanghai	3460000	0
+2036892	Hohhot	Hohhot	CN	China	Inner Mongolia	40.81056	111.65222	Asia/Shanghai	3446100	0
+1793346	Tangshan	Tangshan	CN	China	Hebei	39.64381	118.18319	Asia/Shanghai	3372102	0
+13512505	Lüliang	Lueliang	CN	China	Shanxi	37.5192	111.14436	Asia/Shanghai	3346500	0
+2038632	Anshan	Anshan	CN	China	Liaoning	41.12361	122.99	Asia/Shanghai	3325372	0
+1815456	Changzhou	Changzhou	CN	China	Jiangsu	31.77359	119.95401	Asia/Shanghai	3290918	0
+2037799	Datong	Datong	CN	China	Shanxi	40.09361	113.29139	Asia/Shanghai	3105591	0
+1815577	Changsha	Changsha	CN	China	Hunan	28.19874	112.97087	Asia/Shanghai	3093980	0
+1807681	Huainan	Huainan	CN	China	Anhui	32.62639	116.99694	Asia/Shanghai	3033528	0
+1809078	Haikou	Haikou	CN	China	Hainan	20.03421	110.34651	Asia/Shanghai	3001600	0
+1806776	Huizhou	Huizhou	CN	China	Guangdong	23.11147	114.41523	Asia/Shanghai	2900113	0
+1786657	Yinchuan	Yinchuan	CN	China	Ningxia	38.46806	106.27306	Asia/Shanghai	2859074	0
+2038432	Baotou	Baotou	CN	China	Inner Mongolia	40.6516	109.84389	Asia/Shanghai	2761700	0
+1803318	Linyi	Linyi	CN	China	Shandong	35.06306	118.34278	Asia/Shanghai	2743843	0
+1816971	Baoding	Baoding	CN	China	Hebei	38.87288	115.46246	Asia/Shanghai	2739887	0
+1800480	Minhang	Minhang	CN	China	Shanghai	31.10881	121.37471	Asia/Shanghai	2716600	0
+11995100	Bazhong	Bazhong	CN	China	Sichuan	31.8694	106.74432	Asia/Shanghai	2712894	0
+1791388	Wenzhou	Wenzhou	CN	China	Zhejiang	27.99942	120.66682	Asia/Shanghai	2650000	0
+1785725	Yunfu	Yunfu	CN	China	Guangdong	22.92787	112.03809	Asia/Shanghai	2612800	0
+1788852	Xining	Xining	CN	China	Qinghai	36.62554	101.75739	Asia/Shanghai	2467965	0
+1800163	Nanchang	Nanchang	CN	China	Jiangxi	28.68396	115.85306	Asia/Shanghai	2357839	0
+1795855	Shaoxing	Shaoxing	CN	China	Zhejiang	30.00237	120.57864	Asia/Shanghai	2300000	0
+1799722	Nantong	Nantong	CN	China	Jiangsu	32.03028	120.87472	Asia/Shanghai	2273326	0
+1816917	Baoshan	Baoshan	CN	China	Shanghai	31.40845	121.48956	Asia/Shanghai	2265900	0
+1790437	Zhuhai	Zhuhai	CN	China	Guangdong	22.27694	113.56778	Asia/Shanghai	2207090	0
+8347664	Ordos	Ordos	CN	China	Inner Mongolia	39.6086	109.78157	Asia/Shanghai	2153638	0
+12359313	Qingyang	Qingyang	CN	China	Gansu	35.70976	107.64455	Asia/Shanghai	2125400	0
+1785623	Kunshan	Kunshan	CN	China	Jiangsu	31.37762	120.95431	Asia/Shanghai	2092496	0
+1783621	Zunyi	Zunyi	CN	China	Guizhou	27.68667	106.90722	Asia/Shanghai	2037775	0
+10859300	Lianyungang	Lianyungang	CN	China	Jiangsu	34.59845	119.21556	Asia/Shanghai	2001009	0
+1802940	Puning	Puning	CN	China	Guangdong	23.31072	116.16869	Asia/Shanghai	1998619	0
+1810638	Ganzhou	Ganzhou	CN	China	Jiangxi	25.84664	114.9326	Asia/Shanghai	1977253	0
+1794035	Songjiang	Songjiang	CN	China	Shanghai	31.03443	121.22326	Asia/Shanghai	1973500	0
+1797121	Jieyang	Jieyang	CN	China	Guangdong	23.5418	116.36581	Asia/Shanghai	1899394	0
+2036502	Jilin	Jilin	CN	China	Jilin	43.84652	126.5608	Asia/Shanghai	1895865	0
+1806508	Jiading	Jiading	CN	China	Shanghai	31.38575	121.24465	Asia/Shanghai	1886100	0
+1796134	Shangqiu	Shangqiu	CN	China	Henan	34.4143	115.65613	Asia/Shanghai	1859723	0
+1800146	Nanchong	Nanchong	CN	China	Sichuan	30.79508	106.08473	Asia/Shanghai	1858875	0
+1799629	Nanyang	Nanyang	CN	China	Henan	33.00524	112.54659	Asia/Shanghai	1811812	0
+1806299	Jiangmen	Jiangmen	CN	China	Guangdong	22.58333	113.08333	Asia/Shanghai	1795459	0
+1815251	Jiangyin	Jiangyin	CN	China	Jiangsu	31.91102	120.26302	Asia/Shanghai	1779515	0
+1810845	Fuyang	Fuyang	CN	China	Anhui	32.9	115.81667	Asia/Shanghai	1768947	0
+11838258	Bayan Nur	Bayan Nur	CN	China	Inner Mongolia	40.74143	107.38599	Asia/Shanghai	1760000	0
+1793036	Chengtangcun	Chengtangcun	CN	China	Shandong	35.08357	117.19071	Asia/Shanghai	1756300	0
+1815395	Chaozhou	Chaozhou	CN	China	Guangdong	23.65396	116.62262	Asia/Shanghai	1750945	0
+1797945	Qingyuan	Qingyuan	CN	China	Guangdong	23.7	113.03333	Asia/Shanghai	1738424	0
+1793724	Tai’an	Tai'an	CN	China	Shandong	36.18528	117.12	Asia/Shanghai	1735425	0
+7283386	Changshu	Changshu	CN	China	Jiangsu	31.64615	120.74221	Asia/Shanghai	1677050	0
+1793743	Suzhou	Suzhou	CN	China	Anhui	33.63611	116.97889	Asia/Shanghai	1647642	0
+1802206	Lu’an	Lu'an	CN	China	Anhui	31.73561	116.51688	Asia/Shanghai	1644344	0
+1787746	Yancheng	Yancheng	CN	China	Jiangsu	33.3575	120.1573	Asia/Shanghai	1615717	0
+1793505	Taizhou	Taizhou	CN	China	Jiangsu	32.49069	119.90812	Asia/Shanghai	1607108	0
+2037860	Daqing	Daqing	CN	China	Heilongjiang	46.58333	125	Asia/Shanghai	1604027	0
+1791236	Wuhu	Wuhu	CN	China	Anhui	31.35259	118.42947	Asia/Shanghai	1598165	0
+1813325	Dazhou	Dazhou	CN	China	Sichuan	31.2106	107.46308	Asia/Shanghai	1589435	0
+1809498	Guilin	Guilin	CN	China	Guangxi	25.28022	110.29639	Asia/Shanghai	1572300	0
+1784853	Zhaoqing	Zhaoqing	CN	China	Guangdong	23.04893	112.46091	Asia/Shanghai	1553109	0
+1800627	Mianyang	Mianyang	CN	China	Sichuan	31.46784	104.68168	Asia/Shanghai	1550000	0
+12358576	Wanzhou	Wanzhou	CN	China	Chongqing	30.76451	108.39586	Asia/Shanghai	1545900	0
+1798449	Putian	Putian	CN	China	Fujian	25.43944	119.01028	Asia/Shanghai	1539389	0
+2036427	Jinzhou	Jinzhou	CN	China	Liaoning	41.10778	121.14167	Asia/Shanghai	1524362	0
+8400694	Taizhou	Taizhou	CN	China	Zhejiang	28.66266	121.43312	Asia/Shanghai	1485502	0
+1814870	Yiwu	Yiwu	CN	China	Zhejiang	29.31506	120.07676	Asia/Shanghai	1481384	0
+1797353	Quanzhou	Quanzhou	CN	China	Fujian	24.91389	118.58583	Asia/Shanghai	1469157	0
+1805528	Jinhua	Jinhua	CN	China	Zhejiang	29.10678	119.64421	Asia/Shanghai	1463990	0
+1806602	Cixi	Cixi	CN	China	Zhejiang	30.1764	121.2457	Asia/Shanghai	1457510	0
+1791121	Changde	Changde	CN	China	Hunan	29.03205	111.69844	Asia/Shanghai	1457419	0
+1804879	Kaifeng	Kaifeng	CN	China	Henan	34.7986	114.30742	Asia/Shanghai	1451741	0
+10942359	Baoji	Baoji	CN	China	Shaanxi	34.36775	107.23705	Asia/Shanghai	1437802	0
+1793771	Suqian	Suqian	CN	China	Jiangsu	33.94917	118.29583	Asia/Shanghai	1437685	0
+1803300	Liuzhou	Liuzhou	CN	China	Guangxi	24.32405	109.40698	Asia/Shanghai	1436599	0
+1787331	Zhangjiagang	Zhangjiagang	CN	China	Jiangsu	31.865	120.53889	Asia/Shanghai	1432044	0
+1788534	Xinyang	Xinyang	CN	China	Henan	32.12278	114.06556	Asia/Shanghai	1416800	0
+1797658	Jinjiang	Jinjiang	CN	China	Fujian	24.81978	118.57415	Asia/Shanghai	1416151	0
+1816234	Bozhou	Bozhou	CN	China	Anhui	33.87722	115.77028	Asia/Shanghai	1409436	0
+1797318	Qujing	Qujing	CN	China	Yunnan	25.48333	103.78333	Asia/Shanghai	1408500	0
+1784990	Zhanjiang	Zhanjiang	CN	China	Guangdong	21.23391	110.38749	Asia/Shanghai	1400709	0
+2037355	Fushun	Fushun	CN	China	Liaoning	41.88669	123.94363	Asia/Shanghai	1400646	0
+1801792	Luoyang	Luoyang	CN	China	Henan	34.67345	112.43684	Asia/Shanghai	1390581	0
+1802875	Guankou	Guankou	CN	China	Hunan	28.15861	113.62709	Asia/Shanghai	1380000	0
+1804120	Lianjiang	Lianjiang	CN	China	Guangdong	21.64673	110.28172	Asia/Shanghai	1363470	0
+1808963	Handan	Handan	CN	China	Hebei	36.60999	114.48764	Asia/Shanghai	1358318	0
+1786764	Yichang	Yichang	CN	China	Hubei	30.71444	111.28472	Asia/Shanghai	1350150	0
+1808198	Heze	Heze	CN	China	Shandong	35.23929	115.47358	Asia/Shanghai	1346717	0
+8533133	Liupanshui	Liupanshui	CN	China	Guizhou	26.59444	104.83333	Asia/Shanghai	1320825	0
+1801180	Maoming	Maoming	CN	China	Guangdong	21.66625	110.91364	Asia/Shanghai	1307802	0
+1797551	Qinzhou	Qinzhou	CN	China	Guangxi	21.98247	108.65061	Asia/Shanghai	1296300	0
+1801934	Luohe	Luohe	CN	China	Henan	33.57424	114.03261	Asia/Shanghai	1294974	0
+1790587	Xiangyang	Xiangyang	CN	China	Hubei	32.0422	112.14479	Asia/Shanghai	1294733	0
+1806408	Yangjiang	Yangjiang	CN	China	Guangdong	21.85563	111.96272	Asia/Shanghai	1292987	0
+1786760	Yixing	Yixing	CN	China	Jiangsu	31.36059	119.82016	Asia/Shanghai	1285785	0
+1797798	Qingpu	Qingpu	CN	China	Shanghai	31.15394	121.11408	Asia/Shanghai	1271424	0
+1788046	Xuchang	Xuchang	CN	China	Henan	34.03189	113.86299	Asia/Shanghai	1265536	0
+1783745	Zigong	Zigong	CN	China	Sichuan	29.34162	104.77689	Asia/Shanghai	1262064	0
+10630003	Xuzhou	Xuzhou	CN	China	Jiangsu	34.20442	117.28386	Asia/Shanghai	1253991	0
+1799491	Neijiang	Neijiang	CN	China	Sichuan	29.58354	105.06216	Asia/Shanghai	1251095	0
+1808316	Heshan	Heshan	CN	China	Hunan	28.56938	112.34733	Asia/Shanghai	1249807	0
+1805518	Jining	Jining	CN	China	Shandong	35.405	116.58139	Asia/Shanghai	1241012	0
+1798439	Putuo	Putuo	CN	China	Shanghai	31.251	121.3897	Asia/Shanghai	1239100	0
+1803834	Liaocheng	Liaocheng	CN	China	Shandong	36.45064	116.00247	Asia/Shanghai	1229768	0
+10942283	Jinzhong	Jinzhong	CN	China	Shanxi	37.68403	112.75471	Asia/Shanghai	1226617	0
+1808956	Changzhi	Changzhi	CN	China	Shanxi	36.18389	113.10528	Asia/Shanghai	1214940	0
+1792892	Tianshui	Tianshui	CN	China	Gansu	34.57952	105.74238	Asia/Shanghai	1212791	0
+1787375	Yangpu	Yangpu	CN	China	Shanghai	31.26193	121.51904	Asia/Shanghai	1210800	0
+1791636	Weinan	Weinan	CN	China	Shaanxi	34.50355	109.50891	Asia/Shanghai	1199290	0
+1805953	Jiaxing	Jiaxing	CN	China	Zhejiang	30.7522	120.75	Asia/Shanghai	1180000	0
+1784285	Zhongwei	Zhongwei	CN	China	Ningxia	37.51129	105.19067	Asia/Shanghai	1174600	0
+10794003	Panjin	Panjin	CN	China	Liaoning	41.121	122.0739	Asia/Shanghai	1166481	0
+1805179	Jiujiang	Jiujiang	CN	China	Jiangxi	29.70475	116.00206	Asia/Shanghai	1164268	0
+1785294	Anyang	Anyang	CN	China	Henan	36.096	114.38278	Asia/Shanghai	1146839	0
+13405906	Luohu District	Luohu District	CN	China	Guangdong	22.54721	114.13149	Asia/Shanghai	1143801	0
+13608002	Fengxiang	Fengxiang	CN	China	Shanghai	30.85841	121.46779	Asia/Shanghai	1140872	0
+1816373	Bijie	Bijie	CN	China	Guizhou	27.30193	105.28627	Asia/Shanghai	1137383	0
+1783763	Zhuzhou	Zhuzhou	CN	China	Hunan	27.83333	113.15	Asia/Shanghai	1129687	0
+1797063	Rui’an	Rui'an	CN	China	Zhejiang	27.77605	120.65859	Asia/Shanghai	1125000	0
+1783633	Zoucheng	Zoucheng	CN	China	Shandong	35.40056	116.96556	Asia/Shanghai	1116692	0
+1787858	Shangrao	Shangrao	CN	China	Jiangxi	28.45179	117.94287	Asia/Shanghai	1116486	0
+1807700	Huaibei	Huaibei	CN	China	Anhui	33.97444	116.79167	Asia/Shanghai	1113321	0
+1787957	Xuhui	Xuhui	CN	China	Shanghai	31.19594	121.44709	Asia/Shanghai	1109800	0
+1800818	Meishan	Meishan	CN	China	Sichuan	30.04392	103.83696	Asia/Shanghai	1107742	0
+1791351	Wuchang	Wuchang	CN	China	Hubei	30.54314	114.30068	Asia/Shanghai	1102188	0
+1810820	Fuzhou	Fuzhou	CN	China	Jiangxi	27.95999	116.33333	Asia/Shanghai	1089888	0
+1809532	Guigang	Guigang	CN	China	Guangxi	23.11603	109.59472	Asia/Shanghai	1086327	0
+1808370	Hengyang	Hengyang	CN	China	Hunan	26.88946	112.61888	Asia/Shanghai	1075516	0
+1785781	Yulin	Yulin	CN	China	Guangxi	22.6305	110.14686	Asia/Shanghai	1056743	0
+1805540	Jingzhou	Jingzhou	CN	China	Hubei	30.35028	112.19028	Asia/Shanghai	1052282	0
+1788572	Xinxiang	Xinxiang	CN	China	Henan	35.19033	113.80151	Asia/Shanghai	1047088	0
+1786746	Yichun	Yichun	CN	China	Jiangxi	27.83333	114.4	Asia/Shanghai	1045952	0
+1790353	Xianyang	Xianyang	CN	China	Shaanxi	34.33778	108.70261	Asia/Shanghai	1034081	0
+1796556	Sanya	Sanya	CN	China	Hainan	18.25435	109.50947	Asia/Shanghai	1031396	0
+1795874	Shaoguan	Shaoguan	CN	China	Guangdong	24.8	113.58333	Asia/Shanghai	1028460	0
+1802276	Longyan	Longyan	CN	China	Fujian	25.07485	117.01775	Asia/Shanghai	1025087	0
+1786217	Yongzhou	Yongzhou	CN	China	Hunan	26.42389	111.61306	Asia/Shanghai	1020715	0
+1806535	Huzhou	Huzhou	CN	China	Zhejiang	30.8703	120.0933	Asia/Shanghai	1015937	0
+1812057	Xinyi	Xinyi	CN	China	Guangdong	22.37303	110.94746	Asia/Shanghai	1014577	0
+1803936	Wuwei	Wuwei	CN	China	Gansu	37.92672	102.63202	Asia/Shanghai	1010295	0
+1786455	Yishui	Yishui	CN	China	Shandong	35.78472	118.62806	Asia/Shanghai	1007100	0
+1808857	Hanzhong	Hanzhong	CN	China	Shaanxi	33.07507	107.02214	Asia/Shanghai	1006557	0
+7576887	Hezhou	Hezhou	CN	China	Guangxi	24.40357	111.56675	Asia/Shanghai	1005490	0
+7602670	Zhu Cheng City	Zhu Cheng City	CN	China	Shandong	35.99502	119.40259	Asia/Shanghai	1000000	0
+3688689	Bogotá	Bogota	CO	Colombia	Bogota D.C.	4.60971	-74.08175	America/Bogota	7674366	0
+3687925	Cali	Cali	CO	Colombia	Valle del Cauca Department	3.43054	-76.5199	America/Bogota	2392877	0
+3674962	Medellín	Medellin	CO	Colombia	Antioquia	6.245	-75.57151	America/Bogota	1999979	0
+3689147	Barranquilla	Barranquilla	CO	Colombia	Atlántico	10.96854	-74.78132	America/Bogota	1206319	0
+3553478	Havana	Havana	CU	Cuba	Havana	23.13302	-82.38304	America/Havana	2163824	1
+3374333	Praia	Praia	CV	Cabo Verde	Praia	14.93152	-23.51254	Atlantic/Cape_Verde	137868	1
+3513090	Willemstad	Willemstad	CW	Curacao		12.12246	-68.88641	America/Curacao	125000	1
+2078127	Flying Fish Cove	Flying Fish Cove	CX	Christmas Island		-10.42172	105.67912	Indian/Christmas	1355	1
+146268	Nicosia	Nicosia	CY	Cyprus	Nicosia	35.17284	33.35397	Asia/Nicosia	200452	1
+3067696	Prague	Prague	CZ	Czechia	Prague	50.08804	14.42076	Europe/Prague	1165581	1
+2950159	Berlin	Berlin	DE	Germany	State of Berlin	52.52437	13.41053	Europe/Berlin	3426354	1
+2911298	Hamburg	Hamburg	DE	Germany	Hamburg	53.55073	9.99302	Europe/Berlin	1973896	0
+2867714	Munich	Munich	DE	Germany	Bavaria	48.13743	11.57549	Europe/Berlin	1505005	0
+2886242	Köln	Koeln	DE	Germany	North Rhine-Westphalia	50.93333	6.95	Europe/Berlin	1024621	0
+223817	Djibouti	Djibouti	DJ	Djibouti	Djibouti	11.58901	43.14503	Africa/Djibouti	626512	1
+2618425	Copenhagen	Copenhagen	DK	Denmark	Capital Region	55.67594	12.56553	Europe/Copenhagen	1153615	1
+3575635	Roseau	Roseau	DM	Dominica	Saint George Parish	15.30174	-61.38808	America/Dominica	16571	1
+3492908	Santo Domingo	Santo Domingo	DO	Dominican Republic	Nacional	18.47186	-69.89232	America/Santo_Domingo	2201941	1
+3492914	Santiago de los Caballeros	Santiago de los Caballeros	DO	Dominican Republic	Santiago Province	19.45036	-70.69085	America/Santo_Domingo	1200000	0
+2507480	Algiers	Algiers	DZ	Algeria	Algiers	36.73225	3.08746	Africa/Algiers	2364230	1
+3652462	Quito	Quito	EC	Ecuador	Pichincha	-0.22985	-78.52495	America/Guayaquil	2781641	1
+3657509	Guayaquil	Guayaquil	EC	Ecuador	Guayas	-2.19616	-79.88621	America/Guayaquil	2723665	0
+588409	Tallinn	Tallinn	EE	Estonia	Harjumaa	59.43696	24.75353	Europe/Tallinn	394024	1
+360630	Cairo	Cairo	EG	Egypt	Cairo	30.06263	31.24967	Africa/Cairo	9606916	1
+361058	Alexandria	Alexandria	EG	Egypt	Alexandria	31.20176	29.91582	Africa/Cairo	5263542	0
+360995	Giza	Giza	EG	Egypt	Giza	30.00944	31.20861	Africa/Cairo	4367343	0
+349076	Shubrā al Khaymah	Shubra al Khaymah	EG	Egypt	Qalyubia	30.12511	31.25053	Africa/Cairo	1240289	0
+343300	Asmara	Asmara	ER	Eritrea	Maekel	15.33805	38.93184	Africa/Asmara	563930	1
+3117735	Madrid	Madrid	ES	Spain	Madrid	40.4165	-3.70256	Europe/Madrid	3255944	1
+3128760	Barcelona	Barcelona	ES	Spain	Catalonia	41.38879	2.15899	Europe/Madrid	1686208	0
+344979	Addis Ababa	Addis Ababa	ET	Ethiopia	Addis Ababa	9.02497	38.74689	Africa/Addis_Ababa	3860000	1
+658225	Helsinki	Helsinki	FI	Finland	Uusimaa	60.16952	24.93545	Europe/Helsinki	658864	1
+2198148	Suva	Suva	FJ	Fiji	Central	-18.13683	178.42531	Pacific/Fiji	77366	1
+3426691	Stanley	Stanley	FK	Falkland Islands		-51.69382	-57.85701	Atlantic/Stanley	2213	1
+2081986	Palikir	Palikir	FM	Micronesia	Pohnpei State	6.92477	158.16109	Pacific/Pohnpei	6942	1
+2988507	Paris	Paris	FR	France	Île-de-France	48.85341	2.3488	Europe/Paris	2138551	1
+2399697	Libreville	Libreville	GA	Gabon	Estuaire	0.39241	9.45356	Africa/Libreville	846090	1
+2643743	London	London	GB	United Kingdom	England	51.50853	-0.12574	Europe/London	8961989	1
+2655603	Birmingham	Birmingham	GB	United Kingdom	England	52.48142	-1.89983	Europe/London	1157603	0
+611717	Tbilisi	Tbilisi	GE	Georgia	Tbilisi	41.69143	44.83412	Asia/Tbilisi	1331485	1
+3382160	Cayenne	Cayenne	GF	French Guiana	Guyane	4.9381	-52.33455	America/Cayenne	61550	1
+2298890	Kumasi	Kumasi	GH	Ghana	Ashanti	6.68848	-1.62443	Africa/Accra	2544530	0
+2306104	Accra	Accra	GH	Ghana	Greater Accra	5.55602	-0.1969	Africa/Accra	1963264	1
+2411585	Gibraltar	Gibraltar	GI	Gibraltar		36.14474	-5.35257	Europe/Gibraltar	26544	1
+3421319	Nuuk	Nuuk	GL	Greenland	Sermersooq	64.18347	-51.72157	America/Nuuk	14798	1
+2413876	Banjul	Banjul	GM	Gambia	Banjul	13.45274	-16.57803	Africa/Banjul	37274	1
+2422465	Conakry	Conakry	GN	Guinea	Conakry	9.53795	-13.67729	Africa/Conakry	1928389	1
+2422488	Camayenne	Camayenne	GN	Guinea	Conakry	9.535	-13.68778	Africa/Conakry	1871242	0
+3579732	Basse-Terre	Basse-Terre	GP	Guadeloupe	Guadeloupe	15.99714	-61.73214	America/Guadeloupe	11472	1
+12226438	Ciudad de la Paz	Ciudad de la Paz	GQ	Equatorial Guinea	Djibloho	1.5925	10.82361	Africa/Malabo	2000	1
+264371	Athens	Athens	GR	Greece	Attica	37.98376	23.72784	Europe/Athens	664046	1
+3426466	Grytviken	Grytviken	GS	South Georgia and the South Sandwich Islands		-54.28111	-36.5092	Atlantic/South_Georgia	2	1
+3598132	Guatemala City	Guatemala City	GT	Guatemala	Guatemala	14.64072	-90.51327	America/Guatemala	994938	1
+2374775	Bissau	Bissau	GW	Guinea-Bissau	Bissau	11.86357	-15.59767	Africa/Bissau	439704	1
+3378644	Georgetown	Georgetown	GY	Guyana	Demerara-Mahaica	6.80448	-58.15527	America/Guyana	235017	1
+1819729	Hong Kong	Hong Kong	HK	Hong Kong		22.27832	114.17469	Asia/Hong_Kong	7396076	1
+12747063	New Territories	New Territories	HK	Hong Kong		22.42441	114.11095	Asia/Hong_Kong	3984077	0
+1819609	Kowloon	Kowloon	HK	Hong Kong		22.31667	114.18333	Asia/Hong_Kong	2232339	0
+12747064	Hong Kong Island	Hong Kong Island	HK	Hong Kong		22.26302	114.18419	Asia/Hong_Kong	1195529	0
+3600949	Tegucigalpa	Tegucigalpa	HN	Honduras	Francisco Morazán Department	14.0818	-87.20681	America/Tegucigalpa	850848	1
+3186886	Zagreb	Zagreb	HR	Croatia	Zagreb	45.81444	15.97798	Europe/Zagreb	663592	1
+3718426	Port-au-Prince	Port-au-Prince	HT	Haiti	Ouest	18.54349	-72.33881	America/Port-au-Prince	1234742	1
+3054643	Budapest	Budapest	HU	Hungary	Budapest	47.49835	19.04045	Europe/Budapest	1741041	1
+3046446	Pest	Pest	HU	Hungary	Budapest	47.5	19.08333	Europe/Budapest	1001748	0
+1642911	Jakarta	Jakarta	ID	Indonesia	Jakarta	-6.21462	106.84513	Asia/Jakarta	8540121	1
+1625822	Surabaya	Surabaya	ID	Indonesia	East Java	-7.24917	112.75083	Asia/Jakarta	3018022	0
+1649378	Bekasi	Bekasi	ID	Indonesia	West Java	-6.2349	106.9896	Asia/Jakarta	2648272	0
+1650357	Bandung	Bandung	ID	Indonesia	West Java	-6.92222	107.60694	Asia/Jakarta	2528163	0
+1214520	Medan	Medan	ID	Indonesia	North Sumatra	3.58333	98.66667	Asia/Jakarta	2486283	0
+1645524	Depok	Depok	ID	Indonesia	West Java	-6.4	106.81861	Asia/Jakarta	2163635	0
+1625084	Tangerang	Tangerang	ID	Indonesia	Banten	-6.17806	106.63	Asia/Jakarta	1927815	0
+1633070	Palembang	Palembang	ID	Indonesia	South Sumatra	-2.91673	104.7458	Asia/Jakarta	1801367	0
+1627896	Semarang	Semarang	ID	Indonesia	Central Java	-6.99306	110.42083	Asia/Jakarta	1694740	0
+1622786	Makassar	Makassar	ID	Indonesia	South Sulawesi	-5.14861	119.43194	Asia/Makassar	1474393	0
+8581443	South Tangerang	South Tangerang	ID	Indonesia	Banten	-6.28862	106.71789	Asia/Jakarta	1429529	0
+6295587	Batam	Batam	ID	Indonesia	Riau	1.14937	104.02491	Asia/Jakarta	1296960	0
+1642548	Jepara	Jepara	ID	Indonesia	Central Java	-6.5924	110.671	Asia/Jakarta	1257912	0
+1631761	Pekanbaru	Pekanbaru	ID	Indonesia	Riau	0.51667	101.44167	Asia/Jakarta	1167599	0
+1624917	Bandar Lampung	Bandar Lampung	ID	Indonesia	Lampung	-5.42917	105.26111	Asia/Jakarta	1088200	0
+1648473	Bogor	Bogor	ID	Indonesia	West Java	-6.59444	106.78917	Asia/Jakarta	1078351	0
+1633419	Padang	Padang	ID	Indonesia	West Sumatra	-0.94924	100.35427	Asia/Jakarta	942938	0
+1636722	Malang	Malang	ID	Indonesia	East Java	-7.9797	112.6304	Asia/Jakarta	889359	0
+1629001	Samarinda	Samarinda	ID	Indonesia	East Kalimantan	-0.49167	117.14583	Asia/Makassar	865306	0
+1624647	Tasikmalaya	Tasikmalaya	ID	Indonesia	West Java	-7.3274	108.2207	Asia/Jakarta	770839	0
+1627549	Serang	Serang	ID	Indonesia	Banten	-6.11528	106.15417	Asia/Jakarta	735651	0
+1650527	Balikpapan	Balikpapan	ID	Indonesia	East Kalimantan	-1.26753	116.82887	Asia/Makassar	695287	0
+1630789	Pontianak	Pontianak	ID	Indonesia	West Kalimantan	-0.03194	109.325	Asia/Pontianak	686019	0
+1626801	Situbondo	Situbondo	ID	Indonesia	East Java	-7.70623	114.00976	Asia/Jakarta	685967	0
+1645528	Denpasar	Denpasar	ID	Indonesia	Bali	-8.65	115.21667	Asia/Makassar	670210	0
+1650213	Banjarmasin	Banjarmasin	ID	Indonesia	South Kalimantan	-3.31987	114.59075	Asia/Makassar	657663	0
+1642858	Jambi City	Jambi City	ID	Indonesia	Jambi	-1.6	103.61667	Asia/Jakarta	635101	0
+1646448	Cimahi	Cimahi	ID	Indonesia	West Java	-6.87222	107.5425	Asia/Jakarta	581994	0
+1625812	Surakarta	Surakarta	ID	Indonesia	Central Java	-7.55611	110.83167	Asia/Jakarta	526870	0
+2057087	Kupang	Kupang	ID	Indonesia	East Nusa Tenggara	-10.17083	123.60694	Asia/Makassar	474801	0
+1646511	Cilegon	Cilegon	ID	Indonesia	Banten	-6.0144	106.0542	Asia/Jakarta	470378	0
+1636544	Manado	Manado	ID	Indonesia	North Sulawesi	1.48218	124.84892	Asia/Makassar	458582	0
+1635882	Mataram	Mataram	ID	Indonesia	West Nusa Tenggara	-8.58333	116.11667	Asia/Makassar	441147	0
+2082600	Jayapura	Jayapura	ID	Indonesia	Papua	-2.53371	140.71813	Asia/Jayapura	410852	0
+1649150	Bengkulu	Bengkulu	ID	Indonesia	Bengkulu	-3.80044	102.26554	Asia/Jakarta	397321	0
+1633034	Palu	Palu	ID	Indonesia	Central Sulawesi	-0.90833	119.87083	Asia/Makassar	389959	0
+1621177	Yogyakarta	Yogyakarta	ID	Indonesia	Yogyakarta	-7.80139	110.36472	Asia/Jakarta	375699	0
+1626381	Sukabumi	Sukabumi	ID	Indonesia	West Java	-6.91806	106.92667	Asia/Jakarta	365735	0
+1647003	Cibinong	Cibinong	ID	Indonesia	West Java	-6.48167	106.85417	Asia/Jakarta	363424	0
+1640344	Kendari	Kendari	ID	Indonesia	Southeast Sulawesi	-3.9778	122.51507	Asia/Makassar	351085	0
+1645133	Dumai	Dumai	ID	Indonesia	Riau	1.66711	101.44316	Asia/Jakarta	349389	0
+1651531	Ambon	Ambon	ID	Indonesia	Maluku	-3.69583	128.18333	Asia/Jayapura	347288	0
+1646170	Cirebon	Cirebon	ID	Indonesia	West Java	-6.7063	108.557	Asia/Jakarta	344851	0
+1631766	Pekalongan	Pekalongan	ID	Indonesia	Central Java	-6.8886	109.6753	Asia/Jakarta	324564	0
+1633118	Palangkaraya	Palangkaraya	ID	Indonesia	Central Kalimantan	-2.20833	113.91667	Asia/Pontianak	318247	0
+1214189	Percut	Percut	ID	Indonesia	North Sumatra	3.6253	98.864	Asia/Jakarta	311063	0
+1641134	Karawang	Karawang	ID	Indonesia	West Java	-6.30525	107.3197	Asia/Jakarta	307880	0
+1640660	Kediri	Kediri	ID	Indonesia	East Java	-7.81667	112.01667	Asia/Jakarta	301424	0
+1642588	Jember	Jember	ID	Indonesia	East Java	-8.17211	113.69953	Asia/Jakarta	298585	0
+1624494	Tegal	Tegal	ID	Indonesia	Central Java	-6.8694	109.1402	Asia/Jakarta	297173	0
+1650217	Banjarbaru	Banjarbaru	ID	Indonesia	South Kalimantan	-3.4406	114.8365	Asia/Makassar	293332	0
+1646494	Cileungsir	Cileungsir	ID	Indonesia	West Java	-6.39472	106.95917	Asia/Jakarta	289833	0
+1215355	Binjai	Binjai	ID	Indonesia	North Sumatra	3.6001	98.4854	Asia/Jakarta	279302	0
+1214204	Pematangsiantar	Pematangsiantar	ID	Indonesia	North Sumatra	2.9595	99.0687	Asia/Jakarta	279198	0
+1215502	Banda Aceh	Banda Aceh	ID	Indonesia	Aceh	5.54167	95.33333	Asia/Jakarta	267962	0
+1632228	Pasarkemis	Pasarkemis	ID	Indonesia	West Java	-6.17028	106.53028	Asia/Jakarta	263289	0
+1646559	Cilacap	Cilacap	ID	Indonesia	Central Java	-7.72639	109.00944	Asia/Jakarta	256996	0
+1624725	Tarakan	Tarakan	ID	Indonesia	North Kalimantan	3.31332	117.59152	Asia/Makassar	255310	0
+1626916	Singkawang	Singkawang	ID	Indonesia	West Kalimantan	0.90925	108.98463	Asia/Pontianak	253812	0
+1214369	Padangsidempuan	Padangsidempuan	ID	Indonesia	North Sumatra	1.37952	99.27146	Asia/Jakarta	243843	0
+1630634	Probolinggo	Probolinggo	ID	Indonesia	East Java	-7.7543	113.2159	Asia/Jakarta	243746	0
+1623502	Toli-Toli	Toli-Toli	ID	Indonesia	Central Sulawesi	1.04018	120.81764	Asia/Makassar	242783	0
+1637158	Lubuklinggau	Lubuklinggau	ID	Indonesia	South Sumatra	-3.2945	102.8614	Asia/Jakarta	234166	0
+1630328	Purwokerto	Purwokerto	ID	Indonesia	Central Java	-7.42139	109.23444	Asia/Jakarta	230235	0
+1624863	Tanjung Pinang	Tanjung Pinang	ID	Indonesia	Riau Islands	0.91667	104.45833	Asia/Jakarta	227663	0
+1632654	Pangkalpinang	Pangkalpinang	ID	Indonesia	Bangka–Belitung Islands	-2.12914	106.11377	Asia/Jakarta	226297	0
+1649824	Batu	Batu	ID	Indonesia	East Java	-7.87	112.52833	Asia/Jakarta	225408	0
+1648637	Bitung	Bitung	ID	Indonesia	North Sulawesi	1.44059	125.12824	Asia/Makassar	225134	0
+1639850	Klungkung	Klungkung	ID	Indonesia	Bali	-8.53333	115.4	Asia/Makassar	223720	0
+1626542	Sorong	Sorong	ID	Indonesia	Southwest Papua	-0.87956	131.26104	Asia/Jayapura	219958	0
+1646034	Citeureup	Citeureup	ID	Indonesia	West Java	-6.48556	106.88194	Asia/Jakarta	214668	0
+1632033	Pasuruan	Pasuruan	ID	Indonesia	East Java	-7.6453	112.9075	Asia/Jakarta	213469	0
+1637510	Loa Janan	Loa Janan	ID	Indonesia	East Kalimantan	-0.58295	117.09503	Asia/Makassar	212816	0
+1624041	Ternate	Ternate	ID	Indonesia	North Maluku	0.79065	127.38424	Asia/Jayapura	210836	0
+1650234	Banjar	Banjar	ID	Indonesia	West Java	-7.1955	107.4313	Asia/Jakarta	209791	0
+1646194	Ciputat	Ciputat	ID	Indonesia	West Java	-6.2375	106.69556	Asia/Jakarta	207858	0
+1647383	Ciampea	Ciampea	ID	Indonesia	West Java	-6.55472	106.70083	Asia/Jakarta	207212	0
+1643837	Gorontalo	Gorontalo	ID	Indonesia	Gorontalo	0.5375	123.0625	Asia/Makassar	205390	0
+1636930	Madiun	Madiun	ID	Indonesia	East Java	-7.6298	111.5239	Asia/Jakarta	202544	0
+1629710	Rengasdengklok	Rengasdengklok	ID	Indonesia	West Java	-6.15917	107.29806	Asia/Jakarta	201463	0
+1214658	Lhokseumawe	Lhokseumawe	ID	Indonesia	Aceh	5.1801	97.1507	Asia/Jakarta	200876	0
+1626103	Sumedang	Sumedang	ID	Indonesia	West Java	-6.85861	107.91639	Asia/Jakarta	200000	0
+1629131	Salatiga	Salatiga	ID	Indonesia	Central Java	-7.33194	110.49278	Asia/Jakarta	198971	0
+1628453	Sawangan	Sawangan	ID	Indonesia	West Java	-6.40278	106.77444	Asia/Jakarta	197170	0
+1648186	Bontang	Bontang	ID	Indonesia	East Kalimantan	0.1324	117.4854	Asia/Makassar	194606	0
+1963770	Padalarang	Padalarang	ID	Indonesia	West Java	-6.83778	107.47278	Asia/Jakarta	193114	0
+1645895	Curug	Curug	ID	Indonesia	Banten	-6.26583	106.55639	Asia/Jakarta	191406	0
+1213547	Tanjungbalai	Tanjungbalai	ID	Indonesia	North Sumatra	2.96667	99.8	Asia/Jakarta	190935	0
+1638868	Labuan Bajo	Labuan Bajo	ID	Indonesia	East Nusa Tenggara	-8.4964	119.8877	Asia/Makassar	188724	0
+1633037	Palopo	Palopo	ID	Indonesia	South Sulawesi	-2.9925	120.19694	Asia/Makassar	184961	0
+1631648	Pemalang	Pemalang	ID	Indonesia	Central Java	-6.89193	109.38263	Asia/Jakarta	184149	0
+1214724	Langsa	Langsa	ID	Indonesia	Aceh	4.4683	97.9683	Asia/Jakarta	184016	0
+1638063	Lembang	Lembang	ID	Indonesia	West Java	-6.81167	107.6175	Asia/Jakarta	183130	0
+1626899	Singosari	Singosari	ID	Indonesia	East Java	-7.8924	112.6658	Asia/Jakarta	182656	0
+1635283	Metro	Metro	ID	Indonesia	Lampung	-5.11306	105.30667	Asia/Jakarta	182293	0
+1630341	Purwakarta	Purwakarta	ID	Indonesia	West Java	-6.55694	107.44333	Asia/Jakarta	179233	0
+1990589	Teluknaga	Teluknaga	ID	Indonesia	West Java	-6.09889	106.63806	Asia/Jakarta	175155	0
+1647142	Cianjur	Cianjur	ID	Indonesia	West Java	-6.82222	107.13944	Asia/Jakarta	174587	0
+1632937	Pamulang	Pamulang	ID	Indonesia	West Java	-6.34278	106.73833	Asia/Jakarta	174557	0
+1985663	Cikupa	Cikupa	ID	Indonesia	West Java	-6.23639	106.50833	Asia/Jakarta	174041	0
+1622636	Ungaran	Ungaran	ID	Indonesia	Central Java	-7.13972	110.405	Asia/Jakarta	171378	0
+1630997	Plumbon	Plumbon	ID	Indonesia	West Java	-6.705	108.47278	Asia/Jakarta	167105	0
+1628884	Sampit	Sampit	ID	Indonesia	Central Kalimantan	-2.5315	112.9496	Asia/Pontianak	166773	0
+1648759	Bima	Bima	ID	Indonesia	West Nusa Tenggara	-8.46006	118.72667	Asia/Makassar	165113	0
+1650227	Banjaran	Banjaran	ID	Indonesia	West Java	-7.04528	107.58778	Asia/Jakarta	164952	0
+1649541	Baubau	Baubau	ID	Indonesia	Southeast Sulawesi	-5.4633	122.6024	Asia/Makassar	161280	0
+1648580	Blitar	Blitar	ID	Indonesia	East Java	-8.0983	112.1681	Asia/Jakarta	161204	0
+1632353	Parepare	Parepare	ID	Indonesia	South Sulawesi	-4.0135	119.6255	Asia/Makassar	160309	0
+1213614	Sunggal	Sunggal	ID	Indonesia	North Sumatra	3.5765	98.6151	Asia/Jakarta	157914	0
+1214191	Perbaungan	Perbaungan	ID	Indonesia	North Sumatra	3.5679	98.956	Asia/Jakarta	157174	0
+1621884	Watampone	Watampone	ID	Indonesia	South Sulawesi	-4.5386	120.3279	Asia/Makassar	149336	0
+1651112	Astanajapura	Astanajapura	ID	Indonesia	West Java	-6.8017	108.6311	Asia/Jakarta	148047	0
+13680164	Nusantara	Nusantara	ID	Indonesia	East Kalimantan	-0.97306	116.70861	Asia/Makassar	147430	0
+1623834	Timika	Timika	ID	Indonesia	Central Papua	-4.61407	136.67679	Asia/Jayapura	142909	0
+1214882	Kisaran	Kisaran	ID	Indonesia	North Sumatra	2.9845	99.6158	Asia/Jakarta	141915	0
+1635111	Mojokerto	Mojokerto	ID	Indonesia	East Java	-7.4664	112.4338	Asia/Jakarta	141785	0
+1631905	Payakumbuh	Payakumbuh	ID	Indonesia	West Sumatra	-0.2159	100.6334	Asia/Jakarta	139576	0
+1649881	Batang	Batang	ID	Indonesia	Central Java	-6.4846	110.7083	Asia/Jakarta	139492	0
+1630333	Purwodadi	Purwodadi	ID	Indonesia	Central Java	-7.0868	110.9158	Asia/Jakarta	139387	0
+1627253	Sidoarjo	Sidoarjo	ID	Indonesia	East Java	-7.4478	112.7183	Asia/Jakarta	139189	0
+1621613	Weru	Weru	ID	Indonesia	West Java	-6.711	108.5037	Asia/Jakarta	139004	0
+1626444	Subang	Subang	ID	Indonesia	West Java	-6.57	107.75667	Asia/Jakarta	137234	0
+1630058	Rangkasbitung	Rangkasbitung	ID	Indonesia	Banten	-6.3591	106.2494	Asia/Jakarta	137041	0
+1215102	Gunungsitoli	Gunungsitoli	ID	Indonesia	North Sumatra	1.2888	97.6143	Asia/Jakarta	136707	0
+1649593	Baturaja	Baturaja	ID	Indonesia	South Sumatra	-4.12891	104.16695	Asia/Jakarta	134759	0
+1651887	Adiwerna	Adiwerna	ID	Indonesia	Central Java	-6.9375	109.1325	Asia/Jakarta	134188	0
+1626932	Singaraja	Singaraja	ID	Indonesia	Bali	-8.112	115.08818	Asia/Makassar	133784	0
+1636308	Manokwari	Manokwari	ID	Indonesia	West Papua	-0.86291	134.06402	Asia/Jayapura	132300	0
+1644409	Garut	Garut	ID	Indonesia	West Java	-7.245	107.921	Asia/Jakarta	131809	0
+1636022	Martapura	Martapura	ID	Indonesia	South Kalimantan	-3.4109	114.8642	Asia/Makassar	131449	0
+1632276	Parung	Parung	ID	Indonesia	West Java	-6.42139	106.73306	Asia/Jakarta	128905	0
+1636884	Magelang	Magelang	ID	Indonesia	Central Java	-7.47056	110.21778	Asia/Jakarta	128709	0
+1646698	Cikampek	Cikampek	ID	Indonesia	West Java	-6.41972	107.45583	Asia/Jakarta	127173	0
+1639900	Klaten	Klaten	ID	Indonesia	Central Java	-7.70583	110.60639	Asia/Jakarta	126831	0
+1642414	Jombang	Jombang	ID	Indonesia	East Java	-7.54595	112.23307	Asia/Jakarta	126465	0
+1632197	Paseh	Paseh	ID	Indonesia	West Java	-7.068	107.794	Asia/Jakarta	126181	0
+7334948	Sukawati	Sukawati	ID	Indonesia	Bali	-8.4913	115.0459	Asia/Makassar	125470	0
+1637090	Lumajang	Lumajang	ID	Indonesia	East Java	-8.1335	113.2248	Asia/Jakarta	123626	0
+1643078	Indramayu	Indramayu	ID	Indonesia	West Java	-6.32639	108.32	Asia/Jakarta	123263	0
+1639500	Kotamobagu	Kotamobagu	ID	Indonesia	North Sulawesi	0.74194	124.31208	Asia/Makassar	121756	0
+1647866	Bukittinggi	Bukittinggi	ID	Indonesia	West Sumatra	-0.30907	100.37055	Asia/Jakarta	121028	0
+1627610	Sepatan	Sepatan	ID	Indonesia	West Java	-6.11889	106.575	Asia/Jakarta	118439	0
+1650077	Banyuwangi	Banyuwangi	ID	Indonesia	East Java	-8.2325	114.35755	Asia/Jakarta	117558	0
+1213500	Tebingtinggi	Tebingtinggi	ID	Indonesia	North Sumatra	3.3285	99.1625	Asia/Jakarta	117530	0
+1640581	Kedungwuni	Kedungwuni	ID	Indonesia	Central Java	-6.97038	109.64794	Asia/Jakarta	117249	0
+2082539	Merauke	Merauke	ID	Indonesia	South Papua	-8.49958	140.40613	Asia/Jayapura	116864	0
+1626560	Soreang	Soreang	ID	Indonesia	West Java	-7.03306	107.51833	Asia/Jakarta	116780	0
+1632998	Pamanukan	Pamanukan	ID	Indonesia	West Java	-6.28417	107.81056	Asia/Jakarta	114290	0
+1638284	Lawang	Lawang	ID	Indonesia	East Java	-7.8353	112.6947	Asia/Jakarta	112540	0
+1639094	Kuningan	Kuningan	ID	Indonesia	West Java	-6.97583	108.48306	Asia/Jakarta	111742	0
+1646492	Cileunyi	Cileunyi	ID	Indonesia	West Java	-6.93889	107.75278	Asia/Jakarta	111476	0
+1639362	Kresek	Kresek	ID	Indonesia	West Java	-6.13139	106.37972	Asia/Jakarta	110182	0
+1647149	Ciamis	Ciamis	ID	Indonesia	West Java	-7.3257	108.3534	Asia/Jakarta	109839	0
+1631733	Pelabuhanratu	Pelabuhanratu	ID	Indonesia	West Java	-6.9875	106.55139	Asia/Jakarta	109523	0
+1632694	Pangkalanbuun	Pangkalanbuun	ID	Indonesia	Central Kalimantan	-2.6832	111.6259	Asia/Pontianak	108814	0
+1631992	Pati	Pati	ID	Indonesia	Central Java	-6.7559	111.038	Asia/Jakarta	107028	0
+1646678	Cikarang	Cikarang	ID	Indonesia	West Java	-6.26111	107.15278	Asia/Jakarta	106479	0
+1632358	Pare	Pare	ID	Indonesia	East Java	-7.7679	112.198	Asia/Jakarta	106007	0
+1651226	Arjawinangun	Arjawinangun	ID	Indonesia	West Java	-6.64528	108.41028	Asia/Jakarta	105845	0
+6713355	Subulussalam	Subulussalam	ID	Indonesia	Aceh	2.662	97.8827	Asia/Jakarta	105553	0
+1645518	Depok	Depok	ID	Indonesia	Yogyakarta	-7.7625	110.43167	Asia/Jakarta	104527	0
+1631393	Prabumulih	Prabumulih	ID	Indonesia	South Sumatra	-3.43447	104.23056	Asia/Jakarta	103470	0
+1624877	Tanjung Pandan	Tanjung Pandan	ID	Indonesia	Bangka–Belitung Islands	-2.73353	107.63477	Asia/Jakarta	103062	0
+1214073	Rantauprapat	Rantauprapat	ID	Indonesia	North Sumatra	2.1	99.83333	Asia/Jakarta	103009	0
+1215412	Belawan	Belawan	ID	Indonesia	North Sumatra	3.7755	98.6832	Asia/Jakarta	102707	0
+1625929	Sungai Penuh	Sungai Penuh	ID	Indonesia	Jambi	-2.0561	101.3913	Asia/Jakarta	102224	0
+1625958	Sungailiat	Sungailiat	ID	Indonesia	Bangka–Belitung Islands	-1.85442	106.12215	Asia/Jakarta	100750	0
+1643761	Grogol	Grogol	ID	Indonesia	Central Java	-7.60111	110.81861	Asia/Jakarta	100613	0
+1634266	Negara	Negara	ID	Indonesia	Bali	-8.35694	114.61694	Asia/Makassar	100074	0
+1626100	Sumedang Utara	Sumedang Utara	ID	Indonesia	West Java	-6.85	107.91667	Asia/Jakarta	100000	0
+1634614	Nabire	Nabire	ID	Indonesia	Central Papua	-3.35989	135.50074	Asia/Jayapura	99848	0
+1645154	Dukuhturi	Dukuhturi	ID	Indonesia	Central Java	-6.9	109.08333	Asia/Jakarta	98074	0
+1626183	Sumber	Sumber	ID	Indonesia	West Java	-6.76028	108.48306	Asia/Jakarta	96725	0
+1621395	Wonosobo	Wonosobo	ID	Indonesia	Central Java	-7.35889	109.90306	Asia/Jakarta	92990	0
+1633056	Palimanan	Palimanan	ID	Indonesia	West Java	-6.708	108.433	Asia/Jakarta	92600	0
+1627957	Selong	Selong	ID	Indonesia	West Nusa Tenggara	-8.6503	116.5318	Asia/Makassar	92464	0
+1632978	Pamekasan	Pamekasan	ID	Indonesia	East Java	-7.1568	113.4746	Asia/Jakarta	92447	0
+1632823	Pandeglang	Pandeglang	ID	Indonesia	Banten	-6.3084	106.1067	Asia/Jakarta	92316	0
+1213855	Sibolga	Sibolga	ID	Indonesia	North Sumatra	1.74016	98.78117	Asia/Jakarta	92244	0
+1632334	Pariaman	Pariaman	ID	Indonesia	West Sumatra	-0.61898	100.11997	Asia/Jakarta	92183	0
+1639215	Kudus	Kudus	ID	Indonesia	Central Java	-6.8048	110.8405	Asia/Jakarta	92156	0
+1647298	Caringin	Caringin	ID	Indonesia	West Java	-6.70611	106.82139	Asia/Jakarta	91845	0
+1623197	Tual	Tual	ID	Indonesia	Maluku	-5.62878	132.75229	Asia/Jayapura	90470	0
+1650232	Banjar	Banjar	ID	Indonesia	Bali	-8.19	114.9675	Asia/Makassar	89040	0
+1646893	Cicurug	Cicurug	ID	Indonesia	West Java	-6.78139	106.7825	Asia/Jakarta	88965	0
+2010985	Kartasura	Kartasura	ID	Indonesia	Central Java	-7.55194	110.73778	Asia/Jakarta	88927	0
+1639925	Klangenan	Klangenan	ID	Indonesia	West Java	-6.70944	108.44	Asia/Jakarta	88378	0
+1635815	Maumere	Maumere	ID	Indonesia	East Nusa Tenggara	-8.6199	122.2111	Asia/Makassar	87720	0
+1621399	Wonosari	Wonosari	ID	Indonesia	Yogyakarta	-7.96556	110.60361	Asia/Jakarta	87454	0
+1644932	Ende	Ende	ID	Indonesia	East Nusa Tenggara	-8.8432	121.6623	Asia/Makassar	87269	0
+1648451	Bojonegoro	Bojonegoro	ID	Indonesia	East Java	-7.1502	111.8817	Asia/Jakarta	86568	0
+1650298	Bangkalan	Bangkalan	ID	Indonesia	East Java	-7.0455	112.7351	Asia/Jakarta	86250	0
+2005237	Kasihan	Kasihan	ID	Indonesia	Yogyakarta	-7.82694	110.32917	Asia/Jakarta	86234	0
+1650319	Bangil	Bangil	ID	Indonesia	East Java	-7.59939	112.8186	Asia/Jakarta	85504	0
+1626887	Sintang	Sintang	ID	Indonesia	West Kalimantan	0.06667	111.5	Asia/Pontianak	85000	0
+1626099	Sumenep	Sumenep	ID	Indonesia	East Java	-7.01152	113.86042	Asia/Jakarta	84656	0
+1636125	Margahayukencana	Margahayukencana	ID	Indonesia	West Java	-6.97083	107.5675	Asia/Jakarta	83119	0
+1644605	Galesong	Galesong	ID	Indonesia	South Sulawesi	-5.3166	119.3661	Asia/Makassar	83050	0
+1651103	Atambua	Atambua	ID	Indonesia	East Nusa Tenggara	-9.10611	124.8925	Asia/Makassar	82196	0
+1634680	Muntilan	Muntilan	ID	Indonesia	Central Java	-7.58111	110.29278	Asia/Jakarta	81555	0
+1640585	Kedungwaru	Kedungwaru	ID	Indonesia	East Java	-8.06667	111.91667	Asia/Jakarta	80257	0
+1627459	Serpong	Serpong	ID	Indonesia	West Java	-6.31694	106.66417	Asia/Jakarta	80193	0
+1644178	Genteng	Genteng	ID	Indonesia	East Java	-8.36667	114.15	Asia/Jakarta	79652	0
+1644349	Gedangan	Gedangan	ID	Indonesia	East Java	-7.39083	112.72667	Asia/Jakarta	79230	0
+1630798	Ponorogo	Ponorogo	ID	Indonesia	East Java	-7.8685	111.462	Asia/Jakarta	79026	0
+1964032	Ciranjang-hilir	Ciranjang-hilir	ID	Indonesia	West Java	-6.82	107.25722	Asia/Jakarta	77758	0
+1623180	Tuban	Tuban	ID	Indonesia	East Java	-6.8976	112.0649	Asia/Jakarta	76242	0
+1640765	Kebomas	Kebomas	ID	Indonesia	East Java	-7.16667	112.6333	Asia/Jakarta	75982	0
+1641184	Karangsembung	Karangsembung	ID	Indonesia	West Java	-6.8487	108.6422	Asia/Jakarta	75856	0
+1624668	Tarub	Tarub	ID	Indonesia	Central Java	-6.93333	109.16667	Asia/Jakarta	75739	0
+1622846	Ubud	Ubud	ID	Indonesia	Bali	-8.5098	115.2654	Asia/Makassar	74800	0
+1636806	Majene	Majene	ID	Indonesia	West Sulawesi	-3.5403	118.9707	Asia/Makassar	73883	0
+1643776	Gresik	Gresik	ID	Indonesia	East Java	-7.15389	112.65611	Asia/Jakarta	73629	0
+1627357	Sewon	Sewon	ID	Indonesia	Yogyakarta	-7.87639	110.35889	Asia/Jakarta	73585	0
+1214965	Kabanjahe	Kabanjahe	ID	Indonesia	North Sumatra	3.1001	98.4908	Asia/Jakarta	73581	0
+1626649	Solok	Solok	ID	Indonesia	West Sumatra	-0.8006	100.6571	Asia/Jakarta	73438	0
+1636816	Majalengka	Majalengka	ID	Indonesia	West Java	-6.83611	108.22778	Asia/Jakarta	73052	0
+1642726	Jatibarang	Jatibarang	ID	Indonesia	West Java	-6.47472	108.31528	Asia/Jakarta	73010	0
+1626498	Sragen	Sragen	ID	Indonesia	Central Java	-7.42639	111.02222	Asia/Jakarta	71522	0
+1633308	Pagar Alam	Pagar Alam	ID	Indonesia	South Sumatra	-4.02506	103.24694	Asia/Jakarta	70386	0
+1630238	Raha	Raha	ID	Indonesia	Southeast Sulawesi	-4.838	122.7209	Asia/Makassar	69980	0
+1635342	Mertoyudan	Mertoyudan	ID	Indonesia	Central Java	-7.52	110.22639	Asia/Jakarta	69871	0
+1648266	Bondowoso	Bondowoso	ID	Indonesia	East Java	-7.91346	113.82145	Asia/Jakarta	69783	0
+1634131	Nganjuk	Nganjuk	ID	Indonesia	East Java	-7.6051	111.9035	Asia/Jakarta	69011	0
+1624827	Tanjung Selor	Tanjung Selor	ID	Indonesia	North Kalimantan	2.8375	117.36528	Asia/Makassar	67837	0
+1635660	Melati	Melati	ID	Indonesia	Yogyakarta	-7.73333	110.36667	Asia/Jakarta	67090	0
+1633811	Nunukan	Nunukan	ID	Indonesia	North Kalimantan	4.13841	117.6507	Asia/Makassar	67006	0
+1626312	Sokaraja	Sokaraja	ID	Indonesia	Central Java	-7.45806	109.28806	Asia/Jakarta	66482	0
+2005057	Gamping Lor	Gamping Lor	ID	Indonesia	Yogyakarta	-7.79556	110.32639	Asia/Jakarta	66110	0
+1622167	Wamena	Wamena	ID	Indonesia	Highland Papua	-4.09583	138.94806	Asia/Jayapura	66080	0
+1638775	Lahat	Lahat	ID	Indonesia	South Sumatra	-3.78514	103.54279	Asia/Jakarta	65906	0
+1630935	Polewali	Polewali	ID	Indonesia	West Sulawesi	-3.4324	119.3435	Asia/Makassar	65800	0
+1623080	Tulungagung	Tulungagung	ID	Indonesia	East Java	-8.0657	111.9025	Asia/Jakarta	65262	0
+1651555	Ambarawa	Ambarawa	ID	Indonesia	Central Java	-7.26333	110.3975	Asia/Jakarta	65096	0
+1214488	Meulaboh	Meulaboh	ID	Indonesia	Aceh	4.14402	96.12664	Asia/Jakarta	64646	0
+1634718	Muncar	Muncar	ID	Indonesia	East Java	-8.43333	114.33333	Asia/Jakarta	64537	0
+1650119	Bantul	Bantul	ID	Indonesia	Yogyakarta	-7.88806	110.32889	Asia/Jakarta	64360	0
+1623096	Tulangan Utara	Tulangan Utara	ID	Indonesia	East Java	-7.4737	112.6505	Asia/Jakarta	63889	0
+1643981	Godean	Godean	ID	Indonesia	Yogyakarta	-7.76972	110.29389	Asia/Jakarta	63164	0
+1626185	Sumbawa Besar	Sumbawa Besar	ID	Indonesia	West Nusa Tenggara	-8.49317	117.42024	Asia/Makassar	62753	0
+2082727	Abepura	Abepura	ID	Indonesia	Papua	-2.5964	140.6324	Asia/Jayapura	62248	0
+1626758	Slawi	Slawi	ID	Indonesia	Central Java	-6.9816	109.1407	Asia/Jakarta	61206	0
+1631851	Pecangaan	Pecangaan	ID	Indonesia	Central Java	-6.6978	110.7107	Asia/Jakarta	61046	0
+1640185	Kertosono	Kertosono	ID	Indonesia	East Java	-7.58333	112.1	Asia/Jakarta	60782	0
+1648084	Boyolali	Boyolali	ID	Indonesia	Central Java	-7.53306	110.59583	Asia/Jakarta	59851	0
+1626921	Sengkang	Sengkang	ID	Indonesia	South Sulawesi	-4.1279	120.0297	Asia/Makassar	59523	0
+1638562	Lamongan	Lamongan	ID	Indonesia	East Java	-7.11667	112.41667	Asia/Jakarta	59224	0
+1650670	Baki	Baki	ID	Indonesia	Central Java	-7.61278	110.78389	Asia/Jakarta	58909	0
+1633375	Padangpanjang	Padangpanjang	ID	Indonesia	West Sumatra	-0.45602	100.40521	Asia/Jakarta	58627	0
+1621655	Weleri	Weleri	ID	Indonesia	Central Java	-6.9713	110.0666	Asia/Jakarta	58448	0
+1642684	Jatiwangi	Jatiwangi	ID	Indonesia	West Java	-6.73361	108.26278	Asia/Jakarta	57973	0
+1650815	Baekrajan	Baekrajan	ID	Indonesia	Central Java	-6.7674	110.8541	Asia/Jakarta	57920	0
+13405902	Kota Sambas	Kota Sambas	ID	Indonesia	West Kalimantan	1.36259	109.30093	Asia/Ho_Chi_Minh	57295	0
+1630366	Purbalingga	Purbalingga	ID	Indonesia	Central Java	-7.38806	109.36389	Asia/Jakarta	56903	0
+1650600	Balai Pungut	Balai Pungut	ID	Indonesia	Riau	1.05949	101.29054	Asia/Jakarta	56452	0
+1636507	Mendaha	Mendaha	ID	Indonesia	Jambi	-1.0163	103.59331	Asia/Jakarta	56268	0
+1626754	Sleman	Sleman	ID	Indonesia	Yogyakarta	-7.71556	110.35556	Asia/Jakarta	56215	0
+1632861	Pandak	Pandak	ID	Indonesia	Yogyakarta	-7.91306	110.29361	Asia/Jakarta	56043	0
+1650064	Barabai	Barabai	ID	Indonesia	South Kalimantan	-2.58333	115.38333	Asia/Makassar	55956	0
+1651461	Amuntai	Amuntai	ID	Indonesia	South Kalimantan	-2.41773	115.24941	Asia/Makassar	55560	0
+1648918	Besuki	Besuki	ID	Indonesia	East Java	-7.73379	113.69785	Asia/Jakarta	55465	0
+1625420	Taliwang	Taliwang	ID	Indonesia	West Nusa Tenggara	-8.7449	116.8532	Asia/Makassar	55340	0
+1621678	Wedi	Wedi	ID	Indonesia	Central Java	-7.74306	110.57944	Asia/Jakarta	55300	0
+1647179	Cepu	Cepu	ID	Indonesia	Central Java	-7.1475	111.5906	Asia/Jakarta	55055	0
+1645343	Dompu	Dompu	ID	Indonesia	West Nusa Tenggara	-8.5365	118.4634	Asia/Makassar	54987	0
+1631637	Pemangkat	Pemangkat	ID	Indonesia	West Kalimantan	1.16667	108.96667	Asia/Pontianak	54259	0
+1628899	Sampang	Sampang	ID	Indonesia	East Java	-7.1872	113.2394	Asia/Jakarta	53269	0
+1624987	Tanjungagung	Tanjungagung	ID	Indonesia	South Sumatra	-3.93728	103.80465	Asia/Jakarta	53117	0
+1624058	Terbanggi Besar	Terbanggi Besar	ID	Indonesia	Lampung	-4.87898	105.21818	Asia/Jakarta	52566	0
+1645413	Dobo	Dobo	ID	Indonesia	Maluku	-5.76092	134.23405	Asia/Jayapura	52104	0
+1640296	Kepanjen	Kepanjen	ID	Indonesia	East Java	-8.1303	112.5727	Asia/Jakarta	51919	0
+1648568	Blora	Blora	ID	Indonesia	Central Java	-6.9698	111.4186	Asia/Jakarta	51811	0
+1645976	Comal	Comal	ID	Indonesia	Central Java	-6.9053	109.5347	Asia/Jakarta	51092	0
+1643920	Gombong	Gombong	ID	Indonesia	Central Java	-7.60722	109.51417	Asia/Jakarta	50950	0
+1213840	Sidikalang	Sidikalang	ID	Indonesia	North Sumatra	2.74899	98.3127	Asia/Jakarta	50671	0
+1628767	Sangkapura	Sangkapura	ID	Indonesia	East Java	-5.84525	112.65173	Asia/Jakarta	50612	0
+1640902	Kawalu	Kawalu	ID	Indonesia	West Java	-7.3817	108.2082	Asia/Jakarta	50541	0
+1651591	Amahai	Amahai	ID	Indonesia	Maluku	-3.33984	128.91975	Asia/Jayapura	50478	0
+1642692	Jatiroto	Jatiroto	ID	Indonesia	Central Java	-7.88333	111.11667	Asia/Jakarta	50059	0
+1214800	Labuhan Deli	Labuhan Deli	ID	Indonesia	North Sumatra	3.879	98.633	Asia/Jakarta	49668	0
+1644522	Gampengrejo	Gampengrejo	ID	Indonesia	East Java	-7.764	112.035	Asia/Jakarta	49118	0
+2011457	Gatak	Gatak	ID	Indonesia	Central Java	-7.59083	110.70444	Asia/Jakarta	48959	0
+1624974	Tanjung Balai	Tanjung Balai	ID	Indonesia	Riau Islands	1.00005	103.42186	Asia/Jakarta	48953	0
+1626936	Singaparna	Singaparna	ID	Indonesia	West Java	-7.3515	108.111	Asia/Jakarta	48882	0
+1650095	Banyumas	Banyumas	ID	Indonesia	Central Java	-7.51417	109.29417	Asia/Jakarta	48378	0
+1632974	Pameungpeuk	Pameungpeuk	ID	Indonesia	West Java	-7.01833	107.60389	Asia/Jakarta	48294	0
+1215395	Berastagi	Berastagi	ID	Indonesia	North Sumatra	3.19468	98.50889	Asia/Jakarta	48244	0
+1640576	Kefamenanu	Kefamenanu	ID	Indonesia	East Nusa Tenggara	-9.44667	124.47806	Asia/Makassar	48202	0
+1647936	Buduran	Buduran	ID	Indonesia	East Java	-7.4281	112.7234	Asia/Jakarta	48152	0
+1637001	Luwuk	Luwuk	ID	Indonesia	Central Sulawesi	-0.9516	122.7875	Asia/Makassar	47778	0
+1625908	Sungai Raya	Sungai Raya	ID	Indonesia	West Kalimantan	0.7	108.9	Asia/Pontianak	47735	0
+1215350	Bireun	Bireun	ID	Indonesia	Aceh	5.203	96.7009	Asia/Jakarta	47670	0
+1650460	Balung	Balung	ID	Indonesia	East Java	-7.73333	113.91667	Asia/Jakarta	47631	0
+1630723	Poso	Poso	ID	Indonesia	Central Sulawesi	-1.3959	120.7524	Asia/Makassar	47477	0
+1641333	Karanganom	Karanganom	ID	Indonesia	Central Java	-7.64889	110.625	Asia/Jakarta	47179	0
+1213713	Singkil	Singkil	ID	Indonesia	Aceh	2.2874	97.7884	Asia/Jakarta	46800	0
+1634788	Muara Teweh	Muara Teweh	ID	Indonesia	Central Kalimantan	-0.94734	114.8962	Asia/Pontianak	46652	0
+1645875	Curup	Curup	ID	Indonesia	Bengkulu	-3.4703	102.5207	Asia/Jakarta	46245	0
+1630681	Candi Prambanan	Candi Prambanan	ID	Indonesia	Central Java	-7.75	110.49417	Asia/Jakarta	44925	0
+2082460	Sentani	Sentani	ID	Indonesia	Papua	-2.5691	140.5127	Asia/Jayapura	44779	0
+1650434	Bambanglipuro	Bambanglipuro	ID	Indonesia	Yogyakarta	-7.95	110.28333	Asia/Jakarta	44713	0
+1640138	Ketanggungan	Ketanggungan	ID	Indonesia	Central Java	-6.9383	108.891	Asia/Jakarta	44288	0
+1629749	Rembangan	Rembangan	ID	Indonesia	Central Java	-6.7036	111.3416	Asia/Jakarta	44030	0
+1644360	Gebog	Gebog	ID	Indonesia	Central Java	-6.735	110.8444	Asia/Jakarta	43756	0
+1214026	Sabang	Sabang	ID	Indonesia	Aceh	5.88969	95.31644	Asia/Jakarta	43527	0
+1640354	Kencong	Kencong	ID	Indonesia	East Java	-8.28333	113.36667	Asia/Jakarta	43046	0
+1632566	Panji	Panji	ID	Indonesia	East Java	-7.72528	114.09954	Asia/Jakarta	42789	0
+1643089	Indralaya	Indralaya	ID	Indonesia	South Sumatra	-3.25249	104.67555	Asia/Jakarta	42498	0
+1649595	Baturaden	Baturaden	ID	Indonesia	Central Java	-7.3	109.21667	Asia/Jakarta	42394	0
+1639524	Kotabumi	Kotabumi	ID	Indonesia	Lampung	-4.82505	104.8817	Asia/Jakarta	42366	0
+1648844	Biak	Biak	ID	Indonesia	Papua	-1.1767	136.082	Asia/Jayapura	41731	0
+1645428	Diwek	Diwek	ID	Indonesia	East Java	-7.57897	112.23109	Asia/Jakarta	41719	0
+1629380	Ruteng	Ruteng	ID	Indonesia	East Nusa Tenggara	-8.61139	120.46444	Asia/Makassar	41533	0
+1626895	Sinjai	Sinjai	ID	Indonesia	South Sulawesi	-5.1241	120.253	Asia/Makassar	40797	0
+1629974	Rantepao	Rantepao	ID	Indonesia	South Sulawesi	-2.9701	119.8978	Asia/Makassar	40438	0
+1214055	Reuleuet	Reuleuet	ID	Indonesia	Aceh	5.21667	96.28333	Asia/Jakarta	40393	0
+1626703	Soe	Soe	ID	Indonesia	East Nusa Tenggara	-9.86071	124.28395	Asia/Makassar	40190	0
+1642317	Juwana	Juwana	ID	Indonesia	Central Java	-6.715	111.1514	Asia/Jakarta	40177	0
+8449493	Pekan Bahapal	Pekan Bahapal	ID	Indonesia	North Sumatra	3.11313	99.17352	Asia/Jakarta	40000	0
+1630200	Rajapolah	Rajapolah	ID	Indonesia	West Java	-7.221	108.1896	Asia/Jakarta	39840	0
+1649125	Benoa	Benoa	ID	Indonesia	Bali	-8.7548	115.2184	Asia/Makassar	39570	0
+1213504	Tarutung	Tarutung	ID	Indonesia	North Sumatra	2.01467	98.96548	Asia/Jakarta	39500	0
+1621520	Wiradesa	Wiradesa	ID	Indonesia	Central Java	-6.8922	109.619	Asia/Jakarta	39407	0
+1636426	Manggar	Manggar	ID	Indonesia	Bangka–Belitung Islands	-2.88333	108.26667	Asia/Jakarta	39135	0
+1636808	Majenang	Majenang	ID	Indonesia	Central Java	-7.2975	108.7642	Asia/Jakarta	38897	0
+1647991	Buaran	Buaran	ID	Indonesia	Central Java	-7.05	109.55	Asia/Jakarta	38770	0
+1639356	Krian	Krian	ID	Indonesia	East Java	-7.4104	112.5792	Asia/Jakarta	38603	0
+1621416	Wonopringgo	Wonopringgo	ID	Indonesia	Central Java	-6.98333	109.61667	Asia/Jakarta	38429	0
+1635984	Masamba	Masamba	ID	Indonesia	South Sulawesi	-2.5537	120.3279	Asia/Makassar	38024	0
+1634519	Namlea	Namlea	ID	Indonesia	Maluku	-3.26194	127.09292	Asia/Jayapura	37869	0
+1642628	Jekulo	Jekulo	ID	Indonesia	Central Java	-6.8057	110.9262	Asia/Jakarta	37521	0
+1999251	Karangnongko	Karangnongko	ID	Indonesia	Central Java	-7.79556	110.58667	Asia/Jakarta	37420	0
+1625014	Tanjung	Tanjung	ID	Indonesia	South Kalimantan	-2.1709	115.4077	Asia/Makassar	37291	0
+1627035	Simpang	Simpang	ID	Indonesia	Jambi	-1.26424	104.09701	Asia/Jakarta	36652	0
+8667930	Masohi	Masohi	ID	Indonesia	Maluku	-3.29833	128.96882	Asia/Jayapura	36433	0
+1626486	Srono	Srono	ID	Indonesia	East Java	-8.40003	114.26661	Asia/Jakarta	36260	0
+1622318	Waingapu	Waingapu	ID	Indonesia	East Nusa Tenggara	-9.6567	120.2641	Asia/Makassar	35932	0
+1634739	Mulia	Mulia	ID	Indonesia	Central Papua	-3.71472	137.98528	Asia/Jayapura	35884	0
+7336548	Tambolaka	Tambolaka	ID	Indonesia	East Nusa Tenggara	-9.4283	119.238	Asia/Makassar	35790	0
+1639304	Kualakapuas	Kualakapuas	ID	Indonesia	Central Kalimantan	-3.00913	114.38759	Asia/Jakarta	35632	0
+1622090	Wangon	Wangon	ID	Indonesia	Central Java	-7.51611	109.05389	Asia/Jakarta	35530	0
+1625585	Tahuna	Tahuna	ID	Indonesia	North Sulawesi	3.61099	125.4858	Asia/Makassar	35307	0
+1626134	Sumberpucung	Sumberpucung	ID	Indonesia	East Java	-8.15856	112.48292	Asia/Jakarta	35285	0
+1630662	Praya	Praya	ID	Indonesia	West Nusa Tenggara	-8.70536	116.27036	Asia/Makassar	35183	0
+1214294	Pangururan	Pangururan	ID	Indonesia	North Sumatra	2.6081	98.6961	Asia/Jakarta	34209	0
+1632859	Pandaan	Pandaan	ID	Indonesia	East Java	-7.65268	112.6875	Asia/Jakarta	34184	0
+1623651	Tobelo	Tobelo	ID	Indonesia	North Maluku	1.72837	128.00948	Asia/Jayapura	34150	0
+1639286	Kuala Tungkal	Kuala Tungkal	ID	Indonesia	Jambi	-0.81623	103.46111	Asia/Jakarta	33683	0
+1625708	Tabanan	Tabanan	ID	Indonesia	Bali	-8.5413	115.12522	Asia/Makassar	33667	0
+1638217	Lebaksiu	Lebaksiu	ID	Indonesia	Central Java	-7.0496	109.1441	Asia/Jakarta	33606	0
+1638870	Labuan	Labuan	ID	Indonesia	Banten	-6.3784	105.83	Asia/Jakarta	33576	0
+1635164	Mlonggo	Mlonggo	ID	Indonesia	Central Java	-6.53333	110.7	Asia/Jakarta	33542	0
+1649163	Bengkayang	Bengkayang	ID	Indonesia	West Kalimantan	0.83194	109.43589	Asia/Pontianak	33385	0
+1623424	Tondano	Tondano	ID	Indonesia	North Sulawesi	1.3054	124.91261	Asia/Makassar	33317	0
+1625067	Tanggulangin	Tanggulangin	ID	Indonesia	East Java	-7.49958	112.69992	Asia/Jakarta	32866	0
+1642754	Jaten	Jaten	ID	Indonesia	Central Java	-7.57722	110.8975	Asia/Jakarta	32378	0
+1648082	Boyolangu	Boyolangu	ID	Indonesia	East Java	-8.1181	111.8935	Asia/Jakarta	32287	0
+1640972	Katobu	Katobu	ID	Indonesia	Southeast Sulawesi	-4.8299	122.726	Asia/Makassar	31929	0
+1641301	Amlapura	Amlapura	ID	Indonesia	Bali	-8.45	115.61667	Asia/Makassar	31869	0
+11919949	Amlapura city	Amlapura city	ID	Indonesia	Bali	-8.44869	115.60621	Asia/Makassar	31869	0
+1651763	Airmadidi	Airmadidi	ID	Indonesia	North Sulawesi	1.42804	124.97774	Asia/Makassar	31446	0
+1215498	Bandar	Bandar	ID	Indonesia	North Sumatra	2.05	99.75	Asia/Jakarta	31442	0
+1638981	Kutoarjo	Kutoarjo	ID	Indonesia	Central Java	-7.71694	109.91278	Asia/Jakarta	31352	0
+1641342	Karangampel	Karangampel	ID	Indonesia	West Java	-6.46222	108.45194	Asia/Jakarta	31234	0
+1632903	Panarukan	Panarukan	ID	Indonesia	East Java	-7.70181	113.91844	Asia/Jakarta	30749	0
+1627267	Sidareja	Sidareja	ID	Indonesia	Central Java	-7.4846	108.7923	Asia/Jakarta	30313	0
+13645283	Dalung	Dalung	ID	Indonesia	Bali	-8.62553	115.17042	Asia/Makassar	30228	0
+1633182	Pakisaji	Pakisaji	ID	Indonesia	East Java	-8.0665	112.5981	Asia/Jakarta	30213	0
+1627969	Selogiri	Selogiri	ID	Indonesia	Central Java	-7.78333	110.86667	Asia/Jakarta	30180	0
+1637833	Lewoleba	Lewoleba	ID	Indonesia	East Nusa Tenggara	-8.3723	123.418	Asia/Makassar	30151	0
+1639002	Kuta	Kuta	ID	Indonesia	Bali	-8.72332	115.17234	Asia/Makassar	30012	0
+1636029	Maros	Maros	ID	Indonesia	South Sulawesi	-5.006	119.5727	Asia/Makassar	30000	0
+1628858	Sanana	Sanana	ID	Indonesia	North Maluku	-2.05853	125.97786	Asia/Jayapura	29716	0
+1640889	Kawasi	Kawasi	ID	Indonesia	North Maluku	-1.59122	127.40707	Asia/Jayapura	29642	0
+1626493	Srandakan	Srandakan	ID	Indonesia	Yogyakarta	-7.93861	110.25056	Asia/Jakarta	29529	0
+1626903	Singojuruh	Singojuruh	ID	Indonesia	East Java	-8.31667	114.23333	Asia/Jakarta	29418	0
+1621439	Wongsorejo	Wongsorejo	ID	Indonesia	East Java	-7.9908	114.4009	Asia/Jakarta	29193	0
+1623251	Trenggalek	Trenggalek	ID	Indonesia	East Java	-8.0764	111.70641	Asia/Jakarta	29083	0
+1638352	Lasem	Lasem	ID	Indonesia	Central Java	-6.6922	111.4527	Asia/Jakarta	28948	0
+1622552	Utan	Utan	ID	Indonesia	Jakarta	-6.17694	106.94667	Asia/Jakarta	28745	0
+1647187	Ceper	Ceper	ID	Indonesia	Central Java	-7.67417	110.67889	Asia/Jakarta	28646	0
+1630088	Randudongkal	Randudongkal	ID	Indonesia	Central Java	-7.0981	109.3243	Asia/Jakarta	28532	0
+1650572	Balapulang	Balapulang	ID	Indonesia	Central Java	-7.04858	109.10056	Asia/Jakarta	28483	0
+1639431	Kraksaan	Kraksaan	ID	Indonesia	East Java	-7.75845	113.39624	Asia/Jakarta	28248	0
+8224233	Batubulan	Batubulan	ID	Indonesia	Bali	-8.62379	115.26203	Asia/Makassar	28131	0
+1642437	Jogonalan	Jogonalan	ID	Indonesia	Central Java	-7.70361	110.53611	Asia/Jakarta	28114	0
+1634954	Mranggen	Mranggen	ID	Indonesia	Central Java	-7.0268	110.5158	Asia/Jakarta	28026	0
+1215199	Deli Tua	Deli Tua	ID	Indonesia	North Sumatra	3.5078	98.6839	Asia/Jakarta	27940	0
+1636121	Margasari	Margasari	ID	Indonesia	Central Java	-7.09484	109.025	Asia/Jakarta	27814	0
+1627185	Sijunjung	Sijunjung	ID	Indonesia	West Sumatra	-0.7005	100.9774	Asia/Jakarta	27786	0
+1623446	Tomohon	Tomohon	ID	Indonesia	North Sulawesi	1.31678	124.80379	Asia/Makassar	27624	0
+1626698	Sofifi	Sofifi	ID	Indonesia	North Maluku	0.73729	127.5588	Asia/Jayapura	27591	0
+1647834	Bulakamba	Bulakamba	ID	Indonesia	Central Java	-6.8748	108.9559	Asia/Jakarta	27367	0
+1645559	Demak	Demak	ID	Indonesia	Central Java	-6.8909	110.6396	Asia/Jakarta	27251	0
+1633442	Paciran	Paciran	ID	Indonesia	East Java	-6.87666	112.37606	Asia/Jakarta	27072	0
+1650888	Babat	Babat	ID	Indonesia	East Java	-7.11282	112.16354	Asia/Jakarta	27038	0
+1213655	Stabat	Stabat	ID	Indonesia	North Sumatra	3.73335	98.45025	Asia/Jakarta	26862	0
+1645220	Driyorejo	Driyorejo	ID	Indonesia	East Java	-7.3659	112.6219	Asia/Jakarta	26827	0
+1634678	Muntok	Muntok	ID	Indonesia	Bangka–Belitung Islands	-2.06719	105.16228	Asia/Jakarta	26709	0
+1624545	Tayu	Tayu	ID	Indonesia	Central Java	-6.5397	111.0518	Asia/Jakarta	26413	0
+1633986	Ngunut	Ngunut	ID	Indonesia	East Java	-8.1058	112.01591	Asia/Jakarta	26297	0
+1645978	Colomadu	Colomadu	ID	Indonesia	Central Java	-7.53333	110.75	Asia/Jakarta	26274	0
+1622138	Wanaraja	Wanaraja	ID	Indonesia	West Java	-7.1749	107.9808	Asia/Jakarta	26240	0
+1621659	Welahan	Welahan	ID	Indonesia	Central Java	-6.8	110.71667	Asia/Jakarta	26163	0
+1213495	Teluk Dalam	Teluk Dalam	ID	Indonesia	North Sumatra	0.5729	97.8034	Asia/Jakarta	25780	0
+1636657	Malinau	Malinau	ID	Indonesia	North Kalimantan	3.58855	116.62391	Asia/Makassar	25596	0
+1214302	Pangkalan Brandan	Pangkalan Brandan	ID	Indonesia	North Sumatra	4.0238	98.2782	Asia/Jakarta	25542	0
+1626673	Soko	Soko	ID	Indonesia	East Java	-7.48315	112.42704	Asia/Jakarta	25494	0
+1647638	Bungku	Bungku	ID	Indonesia	Central Sulawesi	-2.5471	121.972	Asia/Makassar	25477	0
+1213493	Teluk Nibung	Teluk Nibung	ID	Indonesia	North Sumatra	3.001	99.8164	Asia/Jakarta	25146	0
+1213530	Tanjungtiram	Tanjungtiram	ID	Indonesia	North Sumatra	4.0613	98.3699	Asia/Jakarta	25118	0
+7084521	Seririt	Seririt	ID	Indonesia	Bali	-8.1928	114.9388	Asia/Makassar	25000	0
+1648691	Bintuni	Bintuni	ID	Indonesia	West Papua	-2.10967	133.52461	Asia/Jayapura	24742	0
+1214776	Lahewa	Lahewa	ID	Indonesia	North Sumatra	1.3943	97.1675	Asia/Jakarta	24485	0
+1645565	Delanggu	Delanggu	ID	Indonesia	Central Java	-7.61667	110.68333	Asia/Jakarta	24440	0
+1630649	Prigen	Prigen	ID	Indonesia	East Java	-7.68333	112.61667	Asia/Jakarta	24164	0
+1215326	Blangpidie	Blangpidie	ID	Indonesia	Aceh	3.73956	96.83608	Asia/Jakarta	24085	0
+1630416	Pundong	Pundong	ID	Indonesia	Yogyakarta	-7.95222	110.34861	Asia/Jakarta	24081	0
+1641977	Kalianget	Kalianget	ID	Indonesia	East Java	-7.0537	113.94244	Asia/Jakarta	23897	0
+1651852	Agats	Agats	ID	Indonesia	South Papua	-5.54505	138.13522	Asia/Jayapura	23869	0
+2010971	Ngemplak	Ngemplak	ID	Indonesia	Central Java	-7.54972	110.71639	Asia/Jakarta	23750	0
+1623223	Trucuk	Trucuk	ID	Indonesia	Central Java	-7.71833	110.65889	Asia/Jakarta	23584	0
+1645663	Daruba	Daruba	ID	Indonesia	North Maluku	2.05049	128.29398	Asia/Jayapura	23566	0
+1635116	Mojoagung	Mojoagung	ID	Indonesia	East Java	-7.56667	112.35	Asia/Jakarta	23534	0
+1639337	Kroya	Kroya	ID	Indonesia	Central Java	-7.63306	109.24611	Asia/Jakarta	23255	0
+1645749	Dampit	Dampit	ID	Indonesia	East Java	-8.21162	112.74934	Asia/Jakarta	23094	0
+7529299	Tuban	Tuban	ID	Indonesia	Bali	-8.7427	115.1724	Asia/Makassar	22947	0
+1634010	Ngoro	Ngoro	ID	Indonesia	East Java	-7.68386	112.25804	Asia/Jakarta	22871	0
+1622293	Waisai	Waisai	ID	Indonesia	Southwest Papua	-0.2379	130.5072	Asia/Jayapura	22541	0
+1644557	Gambiran Satu	Gambiran Satu	ID	Indonesia	East Java	-8.3939	114.1464	Asia/Jakarta	22525	0
+1641792	Kamal	Kamal	ID	Indonesia	East Java	-7.16778	112.71917	Asia/Jakarta	22515	0
+1643898	Gongdanglegi Kulon	Gongdanglegi Kulon	ID	Indonesia	East Java	-8.17529	112.63594	Asia/Jakarta	22468	0
+1634098	Ngawi	Ngawi	ID	Indonesia	East Java	-7.4038	111.4461	Asia/Jakarta	22412	0
+1640755	Kebonarun	Kebonarun	ID	Indonesia	Central Java	-7.70028	110.56306	Asia/Jakarta	21745	0
+1634511	Namrole	Namrole	ID	Indonesia	Maluku	-3.84548	126.72619	Asia/Jayapura	21513	0
+1623772	Tiom	Tiom	ID	Indonesia	Highland Papua	-3.92361	138.45472	Asia/Jayapura	21324	0
+1634904	Muara Bungo	Muara Bungo	ID	Indonesia	Jambi	-1.49018	102.1149	Asia/Jakarta	21243	0
+7087175	Bedugul	Bedugul	ID	Indonesia	Bali	-8.4504	115.5925	Asia/Makassar	20000	0
+1624196	Teminabuan	Teminabuan	ID	Indonesia	Southwest Papua	-1.4416	132.01428	Asia/Jayapura	19491	0
+1642069	Kalabahi	Kalabahi	ID	Indonesia	East Nusa Tenggara	-8.2151	124.5458	Asia/Makassar	19210	0
+1644833	Fakfak	Fakfak	ID	Indonesia	Papua	-2.92481	132.29813	Asia/Jayapura	18900	0
+1636322	Manismata	Manismata	ID	Indonesia	West Kalimantan	-2.46667	111.03333	Asia/Pontianak	18888	0
+1215468	Barus	Barus	ID	Indonesia	North Sumatra	2.0106	98.3982	Asia/Jakarta	18346	0
+1213821	Sigli	Sigli	ID	Indonesia	Aceh	5.3848	95.9609	Asia/Jakarta	17504	0
+1630034	Ransiki	Ransiki	ID	Indonesia	West Papua	-1.5083	134.1708	Asia/Jayapura	16245	0
+1214256	Paropo	Paropo	ID	Indonesia	North Sumatra	2.8663	98.5211	Asia/Jakarta	16065	0
+1213442	Tongging	Tongging	ID	Indonesia	North Sumatra	2.8985	98.5231	Asia/Jakarta	16000	0
+1966184	Leuwiliang	Leuwiliang	ID	Indonesia	West Java	-7.11694	107.50194	Asia/Jakarta	15275	0
+2964574	Dublin	Dublin	IE	Ireland	Leinster	53.33306	-6.24889	Europe/Dublin	1024027	1
+3042237	Douglas	Douglas	IM	Isle of Man	Douglas	54.15	-4.48333	Europe/Isle_of_Man	26218	1
+1275339	Mumbai	Mumbai	IN	India	Maharashtra	19.07283	72.88261	Asia/Kolkata	12691836	0
+1273294	Delhi	Delhi	IN	India	Delhi	28.65195	77.23149	Asia/Kolkata	11034555	0
+1277333	Bengaluru	Bengaluru	IN	India	Karnataka	12.97194	77.59369	Asia/Kolkata	8495492	0
+1269843	Hyderabad	Hyderabad	IN	India	Telangana	17.38405	78.45636	Asia/Kolkata	6993262	0
+1279233	Ahmedabad	Ahmedabad	IN	India	Gujarat	23.02579	72.58727	Asia/Kolkata	6357693	0
+1264527	Chennai	Chennai	IN	India	Tamil Nadu	13.08784	80.27847	Asia/Kolkata	4681087	0
+1275004	Kolkata	Kolkata	IN	India	West Bengal	22.56263	88.36304	Asia/Kolkata	4631392	0
+1255364	Surat	Surat	IN	India	Gujarat	21.19594	72.83023	Asia/Kolkata	4591246	0
+1259229	Pune	Pune	IN	India	Maharashtra	18.51957	73.85535	Asia/Kolkata	3124458	0
+1269515	Jaipur	Jaipur	IN	India	Rajasthan	26.91962	75.78781	Asia/Kolkata	3046163	0
+1267995	Kanpur	Kanpur	IN	India	Uttar Pradesh	26.46523	80.34975	Asia/Kolkata	2823249	0
+6619347	Navi Mumbai	Navi Mumbai	IN	India	Maharashtra	19.03681	73.01582	Asia/Kolkata	2600000	0
+1264733	Lucknow	Lucknow	IN	India	Uttar Pradesh	26.83928	80.92313	Asia/Kolkata	2472011	0
+1262180	Nagpur	Nagpur	IN	India	Maharashtra	21.14631	79.08491	Asia/Kolkata	2405665	0
+1273865	Coimbatore	Coimbatore	IN	India	Tamil Nadu	11.00555	76.96612	Asia/Kolkata	2136916	0
+1269743	Indore	Indore	IN	India	Madhya Pradesh	22.71792	75.8333	Asia/Kolkata	1994397	0
+1254661	Thāne	Thane	IN	India	Maharashtra	19.19704	72.96355	Asia/Kolkata	1841488	0
+1253573	Vadodara	Vadodara	IN	India	Gujarat	22.29941	73.20812	Asia/Kolkata	1822221	0
+1275841	Bhopal	Bhopal	IN	India	Madhya Pradesh	23.25469	77.40289	Asia/Kolkata	1798218	0
+1258393	Rasapūdipalem	Rasapudipalem	IN	India	Andhra Pradesh	17.73308	83.31622	Asia/Kolkata	1728128	0
+7626690	Pimpri-Chinchwad	Pimpri-Chinchwad	IN	India	Maharashtra	18.61867	73.80375	Asia/Kolkata	1727692	0
+1260086	Patna	Patna	IN	India	Bihar	25.59408	85.13563	Asia/Kolkata	1684297	0
+12165956	Kallakurichi	Kallakurichi	IN	India	Tamil Nadu	11.73379	78.95925	Asia/Kolkata	1682687	0
+1264728	Ludhiana	Ludhiana	IN	India	Punjab	30.91204	75.85379	Asia/Kolkata	1618879	0
+1261731	Nashik	Nashik	IN	India	Maharashtra	19.99727	73.79096	Asia/Kolkata	1486053	0
+1264521	Madurai	Madurai	IN	India	Tamil Nadu	9.919	78.11953	Asia/Kolkata	1465625	0
+1254361	Tirunelveli	Tirunelveli	IN	India	Tamil Nadu	8.72742	77.6838	Asia/Kolkata	1435844	0
+1279259	Agra	Agra	IN	India	Uttar Pradesh	27.18333	78.01667	Asia/Kolkata	1430055	0
+1271951	Faridabad	Faridabad	IN	India	Haryana	28.41124	77.31316	Asia/Kolkata	1414050	0
+1258847	Rājkot	Rajkot	IN	India	Gujarat	22.29161	70.79322	Asia/Kolkata	1390640	0
+1262111	Najafgarh	Najafgarh	IN	India	Delhi	28.60922	76.97982	Asia/Kolkata	1365000	0
+1269300	Jamshedpur	Jamshedpur	IN	India	Jharkhand	22.80278	86.18545	Asia/Kolkata	1339438	0
+1259652	Pimpri	Pimpri	IN	India	Maharashtra	18.62292	73.80696	Asia/Kolkata	1284606	0
+1268295	Kalyān	Kalyan	IN	India	Maharashtra	19.2437	73.13554	Asia/Kolkata	1262255	0
+1272423	Dombivali	Dombivali	IN	India	Maharashtra	19.21667	73.08333	Asia/Kolkata	1247327	0
+1263214	Meerut	Meerut	IN	India	Uttar Pradesh	28.98002	77.70636	Asia/Kolkata	1223184	0
+1253133	Virār	Virar	IN	India	Maharashtra	19.45591	72.81136	Asia/Kolkata	1222390	0
+1261162	Nowrangapur	Nowrangapur	IN	India	Odisha	19.23114	82.54826	Asia/Kolkata	1220946	0
+1255634	Srinagar	Srinagar	IN	India	Jammu and Kashmir	34.08565	74.80555	Asia/Kolkata	1206419	0
+1271308	Ghāziābād	Ghaziabad	IN	India	Uttar Pradesh	28.66535	77.43915	Asia/Kolkata	1199191	0
+1272979	Dhanbad	Dhanbad	IN	India	Jharkhand	23.79759	86.42992	Asia/Kolkata	1196214	0
+1278149	Aurangabad	Aurangabad	IN	India	Maharashtra	19.87757	75.34226	Asia/Kolkata	1175116	0
+1253405	Varanasi	Varanasi	IN	India	Uttar Pradesh	25.31668	83.01041	Asia/Kolkata	1164404	0
+1278710	Amritsar	Amritsar	IN	India	Punjab	31.62234	74.87534	Asia/Kolkata	1159227	0
+1253184	Vijayawada	Vijayawada	IN	India	Andhra Pradesh	16.50745	80.6466	Asia/Kolkata	1143232	0
+1258526	Ranchi	Ranchi	IN	India	Jharkhand	23.34316	85.3094	Asia/Kolkata	1120374	0
+1269633	Jabalpur	Jabalpur	IN	India	Madhya Pradesh	23.16697	79.95006	Asia/Kolkata	1081677	0
+1278994	Prayagraj	Prayagraj	IN	India	Uttar Pradesh	25.44478	81.84322	Asia/Kolkata	1073438	0
+1253102	Visakhapatnam	Visakhapatnam	IN	India	Andhra Pradesh	17.68009	83.20161	Asia/Kolkata	1063178	0
+1268865	Jodhpur	Jodhpur	IN	India	Rajasthan	26.26841	73.00594	Asia/Kolkata	1056191	0
+1270583	Gwalior	Gwalior	IN	India	Madhya Pradesh	26.22983	78.17337	Asia/Kolkata	1054420	0
+1270396	Howrah	Howrah	IN	India	West Bengal	22.57688	88.31857	Asia/Kolkata	1027672	0
+1258980	Raipur	Raipur	IN	India	Chhattisgarh	21.23333	81.63333	Asia/Kolkata	1027264	0
+1254388	Tiruchirappalli	Tiruchirappalli	IN	India	Tamil Nadu	10.8155	78.69651	Asia/Kolkata	1022518	0
+1266049	Kota	Kota	IN	India	Rajasthan	25.18254	75.83907	Asia/Kolkata	1001694	0
+6943660	Shivaji Nagar	Shivaji Nagar	IN	India	Maharashtra	18.53017	73.85263	Asia/Kolkata	1000000	0
+1261481	New Delhi	New Delhi	IN	India	Delhi	28.62137	77.2148	Asia/Kolkata	317797	1
+98182	Baghdad	Baghdad	IQ	Iraq	Baghdad	33.34058	44.40088	Asia/Baghdad	7216000	1
+99071	Al Mawşil al Jadīdah	Al Mawsil al Jadidah	IQ	Iraq	Nineveh	36.33271	43.10555	Asia/Baghdad	2065597	0
+99072	Mosul	Mosul	IQ	Iraq	Nineveh	36.335	43.11889	Asia/Baghdad	1683000	0
+95446	Erbil	Erbil	IQ	Iraq	Erbil	36.19117	44.00943	Asia/Baghdad	1612700	0
+99532	Basrah	Basrah	IQ	Iraq	Basra	30.50852	47.7804	Asia/Baghdad	1326564	0
+94824	Karbala	Karbala	IQ	Iraq	Karbala	32.61603	44.02488	Asia/Baghdad	1218732	0
+7802746	Sadr City	Sadr City	IQ	Iraq	Baghdad	33.3889	44.4583	Asia/Baghdad	1211849	0
+94787	Kirkuk	Kirkuk	IQ	Iraq	Kirkuk	35.46806	44.39222	Asia/Baghdad	1031000	0
+112931	Tehran	Tehran	IR	Iran	Tehran	35.69439	51.42151	Asia/Tehran	7153309	1
+124665	Mashhad	Mashhad	IR	Iran	Razavi Khorasan	36.29807	59.60567	Asia/Tehran	2307177	0
+418863	Isfahan	Isfahan	IR	Iran	Isfahan	32.65246	51.67462	Asia/Tehran	1547164	0
+128747	Karaj	Karaj	IR	Iran	Alborz Province	35.83266	50.99155	Asia/Tehran	1448075	0
+113646	Tabriz	Tabriz	IR	Iran	East Azerbaijan	38.08	46.2919	Asia/Tehran	1424641	0
+115019	Shiraz	Shiraz	IR	Iran	Fars	29.61031	52.53113	Asia/Tehran	1249942	0
+3169070	Rome	Rome	IT	Italy	Lazio	41.89193	12.51133	Europe/Rome	2318895	1
+3173435	Milan	Milan	IT	Italy	Lombardy	45.46427	9.18951	Europe/Rome	1371498	0
+3042091	Saint Helier	Saint Helier	JE	Jersey	St Helier	49.18804	-2.10491	Europe/Jersey	28000	1
+3489854	Kingston	Kingston	JM	Jamaica	Kingston	17.99702	-76.79358	America/Jamaica	937700	1
+250441	Amman	Amman	JO	Jordan	Amman	31.95522	35.94503	Asia/Amman	1275857	1
+1850147	Tokyo	Tokyo	JP	Japan	Tokyo	35.6895	139.69171	Asia/Tokyo	9733276	1
+1848354	Yokohama	Yokohama	JP	Japan	Kanagawa	35.43333	139.65	Asia/Tokyo	3777491	0
+1853909	Osaka	Osaka	JP	Japan	Osaka	34.69379	135.50107	Asia/Tokyo	2753862	0
+1856057	Nagoya	Nagoya	JP	Japan	Aichi	35.18147	136.90641	Asia/Tokyo	2332176	0
+2128295	Sapporo	Sapporo	JP	Japan	Hokkaido	43.06667	141.35	Asia/Tokyo	1973832	0
+1863967	Fukuoka	Fukuoka	JP	Japan	Fukuoka	33.6	130.41667	Asia/Tokyo	1612392	0
+1859642	Kawasaki	Kawasaki	JP	Japan	Kanagawa	35.52056	139.71722	Asia/Tokyo	1538262	0
+1859171	Kobe	Kobe	JP	Japan	Hyōgo	34.6913	135.183	Asia/Tokyo	1525152	0
+1857910	Kyoto	Kyoto	JP	Japan	Kyoto	35.02107	135.75385	Asia/Tokyo	1463723	0
+6940394	Saitama	Saitama	JP	Japan	Saitama	35.90807	139.65657	Asia/Tokyo	1324854	0
+1862415	Hiroshima	Hiroshima	JP	Japan	Hiroshima	34.4	132.45	Asia/Tokyo	1200754	0
+2111149	Sendai	Sendai	JP	Japan	Miyagi	38.26667	140.86667	Asia/Tokyo	1096704	0
+184745	Nairobi	Nairobi	KE	Kenya	Nairobi County	-1.28333	36.81667	Africa/Nairobi	4397073	1
+195272	Kakamega	Kakamega	KE	Kenya	Kakamega County	0.28422	34.75229	Africa/Nairobi	1867579	0
+186301	Mombasa	Mombasa	KE	Kenya	Mombasa County	-4.05466	39.66359	Africa/Nairobi	1208333	0
+1528675	Bishkek	Bishkek	KG	Kyrgyzstan	Bishkek	42.87	74.59	Asia/Bishkek	900000	1
+1821306	Phnom Penh	Phnom Penh	KH	Cambodia	Phnom Penh	11.56245	104.91601	Asia/Phnom_Penh	1573544	1
+2110257	Tarawa	Tarawa	KI	Kiribati	Gilbert Islands	1.3278	172.97696	Pacific/Tarawa	40311	1
+921772	Moroni	Moroni	KM	Comoros	Grande Comore	-11.70216	43.25506	Indian/Comoro	74749	1
+3575551	Basseterre	Basseterre	KN	Saint Kitts and Nevis	Saint George Basseterre	17.2955	-62.72499	America/St_Kitts	12920	1
+1871859	Pyongyang	Pyongyang	KP	North Korea	Pyongyang	39.03385	125.75432	Asia/Pyongyang	3222000	1
+1835848	Seoul	Seoul	KR	South Korea	Seoul	37.566	126.9784	Asia/Seoul	10349312	1
+1838524	Busan	Busan	KR	South Korea	Busan	35.10168	129.03004	Asia/Seoul	3285147	0
+1843564	Incheon	Incheon	KR	South Korea	Incheon	37.45646	126.70515	Asia/Seoul	3015482	0
+1835329	Daegu	Daegu	KR	South Korea	Daegu	35.87102	128.60121	Asia/Seoul	2365523	0
+1835235	Daejeon	Daejeon	KR	South Korea	Daejeon	36.35022	127.3848	Asia/Seoul	1441203	0
+1841811	Gwangju	Gwangju	KR	South Korea	Gwangju	35.15472	126.91556	Asia/Seoul	1401235	0
+1835553	Suwon	Suwon	KR	South Korea	Gyeonggi-do	37.27818	127.03164	Asia/Seoul	1234582	0
+1833747	Ulsan	Ulsan	KR	South Korea	Ulsan	35.53917	129.31239	Asia/Seoul	1098421	0
+1842485	Goyang-si	Goyang-si	KR	South Korea	Gyeonggi-do	37.65639	126.835	Asia/Seoul	1061752	0
+1846326	Changwon	Changwon	KR	South Korea	Gyeongsangnam-do	35.22806	128.68111	Asia/Seoul	1025702	0
+285787	Kuwait City	Kuwait City	KW	Kuwait	Al Asimah	29.367	47.97429	Asia/Kuwait	60064	1
+3580661	George Town	George Town	KY	Cayman Islands	George Town	19.2866	-81.37436	America/Cayman	29370	1
+1526384	Almaty	Almaty	KZ	Kazakhstan	Almaty	43.25249	76.9115	Asia/Almaty	1977011	0
+1526273	Astana	Astana	KZ	Kazakhstan	Astana	51.1801	71.44598	Asia/Almaty	1544142	0
+1518980	Shymkent	Shymkent	KZ	Kazakhstan	Shymkent	42.30988	69.60042	Asia/Almaty	1200000	0
+1651944	Vientiane	Vientiane	LA	Laos	Vientiane Prefecture	17.96667	102.6	Asia/Vientiane	840940	1
+276781	Beirut	Beirut	LB	Lebanon	Beirut	33.89332	35.50157	Asia/Beirut	1916100	1
+268743	Ra’s Bayrūt	Ra's Bayrut	LB	Lebanon	Beirut	33.9	35.48333	Asia/Beirut	1251739	0
+3576812	Castries	Castries	LC	Saint Lucia	Castries	13.9957	-61.00614	America/St_Lucia	20000	1
+3042030	Vaduz	Vaduz	LI	Liechtenstein	Vaduz	47.14151	9.52154	Europe/Vaduz	5197	1
+1248991	Colombo	Colombo	LK	Sri Lanka	Western Province	6.93548	79.84868	Asia/Colombo	648034	1
+2274895	Monrovia	Monrovia	LR	Liberia	Montserrado County	6.30054	-10.7969	Africa/Monrovia	1542549	1
+932505	Maseru	Maseru	LS	Lesotho	Maseru District	-29.31667	27.48333	Africa/Maseru	359753	1
+593116	Vilnius	Vilnius	LT	Lithuania	Vilnius	54.68916	25.2798	Europe/Vilnius	542366	1
+2960316	Luxembourg	Luxembourg	LU	Luxembourg	Luxembourg	49.60982	6.13268	Europe/Luxembourg	76684	1
+456172	Riga	Riga	LV	Latvia	Riga	56.946	24.10589	Europe/Riga	742572	1
+2210247	Tripoli	Tripoli	LY	Libya	Tripoli	32.88743	13.18733	Africa/Tripoli	1302947	1
+2553604	Casablanca	Casablanca	MA	Morocco	Casablanca-Settat	33.58831	-7.61138	Africa/Casablanca	3665954	0
+2538475	Rabat	Rabat	MA	Morocco	Rabat-Salé-Kénitra	34.01325	-6.83255	Africa/Casablanca	1655753	1
+2548885	Fes	Fes	MA	Morocco	Fes-Meknes	34.03313	-5.00028	Africa/Casablanca	1191905	0
+2530335	Tangier	Tangier	MA	Morocco	Tanger-Tetouan-Al Hoceima	35.76727	-5.79975	Africa/Casablanca	1035141	0
+2993458	Monaco	Monaco	MC	Monaco	Municipality of Monaco	43.73718	7.42145	Europe/Monaco	32965	1
+618426	Chisinau	Chisinau	MD	Moldova	Chișinău Municipality	47.00902	28.85938	Europe/Chisinau	635994	1
+3193044	Podgorica	Podgorica	ME	Montenegro	Podgorica	42.44124	19.26309	Europe/Podgorica	236852	1
+3578851	Marigot	Marigot	MF	Saint Martin		18.06819	-63.08302	America/Marigot	5700	1
+1070940	Antananarivo	Antananarivo	MG	Madagascar	Analamanga	-18.91368	47.53613	Indian/Antananarivo	1349501	1
+2113779	Majuro	Majuro	MH	Marshall Islands	Majuro Atoll	7.08971	171.38027	Pacific/Majuro	25400	1
+785842	Skopje	Skopje	MK	North Macedonia	Grad Skopje	41.99646	21.43141	Europe/Skopje	474889	1
+2460596	Bamako	Bamako	ML	Mali	Bamako	12.60915	-7.97522	Africa/Bamako	4227569	1
+1298824	Yangon	Yangon	MM	Myanmar	Yangon	16.80528	96.15611	Asia/Yangon	4477638	0
+1311874	Mandalay	Mandalay	MM	Myanmar	Mandalay Region	21.97473	96.08359	Asia/Yangon	1208099	0
+6611854	Nay Pyi Taw	Nay Pyi Taw	MM	Myanmar	Nay Pyi Taw	19.745	96.12972	Asia/Yangon	925000	1
+7828758	Saipan	Saipan	MP	Northern Mariana Islands	Saipan	15.21233	145.7545	Pacific/Saipan	48220	1
+3570675	Fort-de-France	Fort-de-France	MQ	Martinique	Martinique	14.60365	-61.07418	America/Martinique	89995	1
+2377450	Nouakchott	Nouakchott	MR	Mauritania		18.08581	-15.9785	Africa/Nouakchott	1184530	1
+3578069	Plymouth	Plymouth	MS	Montserrat	Saint Anthony	16.70555	-62.21292	America/Montserrat	0	1
+2562305	Valletta	Valletta	MT	Malta	Valletta	35.89968	14.5148	Europe/Malta	6794	1
+934154	Port Louis	Port Louis	MU	Mauritius	Port Louis	-20.16194	57.49889	Indian/Mauritius	155226	1
+1282027	Male	Male	MV	Maldives	Kaafu Atoll	4.17521	73.50916	Indian/Maldives	103693	1
+927967	Lilongwe	Lilongwe	MW	Malawi	Central Region	-13.96692	33.78725	Africa/Blantyre	1115815	1
+3530597	Mexico City	Mexico City	MX	Mexico	Mexico City	19.42847	-99.12766	America/Mexico_City	12294193	1
+3981609	Tijuana	Tijuana	MX	Mexico	Baja California	32.5027	-117.00371	America/Tijuana	1922523	0
+3526683	Iztapalapa	Iztapalapa	MX	Mexico	Mexico City	19.35529	-99.06224	America/Mexico_City	1835486	0
+3521081	Puebla	Puebla	MX	Mexico	Puebla	19.04778	-98.20723	America/Mexico_City	1692181	0
+3529612	Ecatepec de Morelos	Ecatepec de Morelos	MX	Mexico	México	19.60006	-99.04855	America/Mexico_City	1645352	0
+3991164	Santiago de Querétaro	Santiago de Queretaro	MX	Mexico	Querétaro	20.58806	-100.38806	America/Mexico_City	1594212	0
+3998655	León de los Aldama	Leon de los Aldama	MX	Mexico	Guanajuato	21.12183	-101.68253	America/Mexico_City	1579803	0
+4013708	Ciudad Juárez	Ciudad Juarez	MX	Mexico	Chihuahua	31.72024	-106.46084	America/Ciudad_Juarez	1512450	0
+3979770	Zapopan	Zapopan	MX	Mexico	Jalisco	20.72111	-103.38742	America/Mexico_City	1476491	0
+4005539	Guadalajara	Guadalajara	MX	Mexico	Jalisco	20.67738	-103.34749	America/Mexico_City	1385629	0
+3523349	Mérida	Merida	MX	Mexico	Yucatán	20.967	-89.62318	America/Merida	1201000	0
+3514674	Gustavo Adolfo Madero	Gustavo Adolfo Madero	MX	Mexico	Mexico City	19.49392	-99.11075	America/Mexico_City	1185772	0
+3995465	Monterrey	Monterrey	MX	Mexico	Nuevo León	25.68435	-100.31721	America/Monterrey	1135512	0
+3530589	Ciudad Nezahualcoyotl	Ciudad Nezahualcoyotl	MX	Mexico	México	19.40061	-99.01483	America/Mexico_City	1077208	0
+3996069	Mexicali	Mexicali	MX	Mexico	Baja California	32.62781	-115.45446	America/Tijuana	1032686	0
+1735161	Kuala Lumpur	Kuala Lumpur	MY	Malaysia	Kuala Lumpur	3.1412	101.68653	Asia/Kuala_Lumpur	1453975	1
+1040652	Maputo	Maputo	MZ	Mozambique	Maputo City	-25.96553	32.58322	Africa/Maputo	1254837	1
+1039854	Matola	Matola	MZ	Mozambique	Maputo Province	-25.96222	32.45889	Africa/Maputo	1198988	0
+3352136	Windhoek	Windhoek	NA	Namibia	Khomas Region	-22.55941	17.08323	Africa/Windhoek	386219	1
+2440485	Niamey	Niamey	NE	Niger	Niamey	13.51366	2.1098	Africa/Niamey	1323691	1
+2161314	Kingston	Kingston	NF	Norfolk Island		-29.05459	167.96628	Pacific/Norfolk	880	1
+2332459	Lagos	Lagos	NG	Nigeria	Lagos	6.45407	3.39467	Africa/Lagos	15388000	0
+2335204	Kano	Kano	NG	Nigeria	Kano State	12.00012	8.51672	Africa/Lagos	4910000	0
+2339354	Ibadan	Ibadan	NG	Nigeria	Oyo State	7.37756	3.90591	Africa/Lagos	3649000	0
+2352778	Abuja	Abuja	NG	Nigeria	FCT	9.05785	7.49508	Africa/Lagos	2690000	1
+2324774	Port Harcourt	Port Harcourt	NG	Nigeria	Rivers State	4.77742	7.0134	Africa/Lagos	2120000	0
+2335727	Kaduna	Kaduna	NG	Nigeria	Kaduna State	10.52641	7.43879	Africa/Lagos	1850000	0
+2347283	Benin City	Benin City	NG	Nigeria	Edo State	6.33815	5.62575	Africa/Lagos	1782000	0
+2326016	Onitsha	Onitsha	NG	Nigeria	Anambra	6.14978	6.78569	Africa/Lagos	1553000	0
+2353151	Aba	Aba	NG	Nigeria	Abia State	5.10658	7.36667	Africa/Lagos	1160000	0
+2331447	Maiduguri	Maiduguri	NG	Nigeria	Borno State	11.84692	13.15712	Africa/Lagos	1110000	0
+2337639	Ilorin	Ilorin	NG	Nigeria	Kwara State	8.49664	4.54214	Africa/Lagos	1080000	0
+2335953	Jos	Jos	NG	Nigeria	Plateau State	9.92849	8.89212	Africa/Lagos	1040000	0
+2322911	Sokoto	Sokoto	NG	Nigeria	Sokoto	13.06269	5.24322	Africa/Lagos	1040000	0
+3617763	Managua	Managua	NI	Nicaragua	Managua Department	12.13282	-86.2504	America/Managua	973087	1
+2759794	Amsterdam	Amsterdam	NL	The Netherlands	North Holland	52.37403	4.88969	Europe/Amsterdam	741636	1
+3143244	Oslo	Oslo	NO	Norway	Oslo	59.91273	10.74609	Europe/Oslo	1082575	1
+1283240	Kathmandu	Kathmandu	NP	Nepal	Bagmati Province	27.70169	85.3206	Asia/Kathmandu	1442271	1
+7626461	Yaren	Yaren	NR	Nauru	Yaren District	-0.55085	166.9252	Pacific/Nauru	1100	1
+4036284	Alofi	Alofi	NU	Niue		-19.05294	-169.91957	Pacific/Niue	624	1
+2193733	Auckland	Auckland	NZ	New Zealand	Auckland	-36.84853	174.76349	Pacific/Auckland	1547200	0
+2179537	Wellington	Wellington	NZ	New Zealand	Wellington Region	-41.28664	174.77557	Pacific/Auckland	381900	1
+287286	Muscat	Muscat	OM	Oman	Muscat	23.58413	58.40778	Asia/Muscat	797000	1
+3703443	Panama City	Panama City	PA	Panama	Panamá	8.9936	-79.51973	America/Panama	408168	1
+3936456	Lima	Lima	PE	Peru	Lima Province	-12.04318	-77.02824	America/Lima	7737002	1
+3946083	Callao	Callao	PE	Peru	Callao	-12.05162	-77.13452	America/Lima	1226200	0
+3947322	Arequipa	Arequipa	PE	Peru	Arequipa	-16.39899	-71.53747	America/Lima	1195700	0
+3691175	Trujillo	Trujillo	PE	Peru	La Libertad	-8.11599	-79.02998	America/Lima	1067700	0
+4033936	Papeete	Papeete	PF	French Polynesia	Îles du Vent	-17.5347	-149.56843	Pacific/Tahiti	26357	1
+2088122	Port Moresby	Port Moresby	PG	Papua New Guinea	National Capital	-9.47723	147.15089	Pacific/Port_Moresby	283733	1
+1692192	Quezon City	Quezon City	PH	Philippines	National Capital Region	14.6488	121.0509	Asia/Manila	3084270	0
+1715348	Davao	Davao	PH	Philippines	Davao Region	7.07306	125.61278	Asia/Manila	1848947	0
+1720151	Caloocan	Caloocan	PH	Philippines	National Capital Region	14.64953	120.96788	Asia/Manila	1712945	0
+1701668	Manila	Manila	PH	Philippines	National Capital Region	14.6042	120.9822	Asia/Manila	1600000	1
+1684308	Taguig	Taguig	PH	Philippines	National Capital Region	14.5243	121.0792	Asia/Manila	1308085	0
+1723510	Budta	Budta	PH	Philippines	Autonomous Region in Muslim Mindanao	7.20417	124.43972	Asia/Manila	1273715	0
+1978681	Malingao	Malingao	PH	Philippines	Soccsksargen	7.16083	124.475	Asia/Manila	1121974	0
+1679432	Zamboanga	Zamboanga	PH	Philippines	Zamboanga Peninsula	6.91028	122.07389	Asia/Manila	1018849	0
+1172451	Lahore	Lahore	PK	Pakistan	Punjab	31.558	74.35071	Asia/Karachi	13004135	0
+1174872	Karachi	Karachi	PK	Pakistan	Sindh	24.8608	67.0104	Asia/Karachi	11624219	0
+1168197	Peshawar	Peshawar	PK	Pakistan	Khyber Pakhtunkhwa	34.008	71.57849	Asia/Karachi	4758762	0
+1179400	Faisalabad	Faisalabad	PK	Pakistan	Punjab	31.41554	73.08969	Asia/Karachi	3800193	0
+1166993	Rawalpindi	Rawalpindi	PK	Pakistan	Punjab	33.59733	73.0479	Asia/Karachi	3357612	0
+1177662	Gujranwala	Gujranwala	PK	Pakistan	Punjab	32.15567	74.18705	Asia/Karachi	2511118	0
+1169825	Multan	Multan	PK	Pakistan	Punjab	30.19679	71.47824	Asia/Karachi	2169915	0
+1176734	Hyderabad	Hyderabad	PK	Pakistan	Sindh	25.39689	68.37718	Asia/Karachi	1921275	0
+1167528	Quetta	Quetta	PK	Pakistan	Balochistan	30.18414	67.00141	Asia/Karachi	1565546	0
+1183460	Bannu	Bannu	PK	Pakistan	Khyber Pakhtunkhwa	32.98527	70.60403	Asia/Karachi	1357890	0
+1176615	Islamabad	Islamabad	PK	Pakistan	Islamabad	33.72148	73.04329	Asia/Karachi	601600	1
+756135	Warsaw	Warsaw	PL	Poland	Mazovia	52.22977	21.01178	Europe/Warsaw	1702139	1
+3424934	Saint-Pierre	Saint-Pierre	PM	Saint Pierre and Miquelon	Saint-Pierre	46.77914	-56.1773	America/Miquelon	6200	1
+4030723	Adamstown	Adamstown	PN	Pitcairn		-25.06597	-130.10147	Pacific/Pitcairn	46	1
+4568127	San Juan	San Juan	PR	Puerto Rico	San Juan	18.46633	-66.10572	America/Puerto_Rico	418140	1
+7303419	East Jerusalem	East Jerusalem	PS	Palestinian Territory	West Bank	31.78336	35.23388	Asia/Hebron	428304	1
+2267057	Lisbon	Lisbon	PT	Portugal	Lisbon	38.72509	-9.1498	Europe/Lisbon	517802	1
+3439389	Asunción	Asuncion	PY	Paraguay	Asuncion	-25.28646	-57.647	America/Asuncion	1482200	0
+290030	Doha	Doha	QA	Qatar	Baladiyat ad Dawhah	25.28545	51.53096	Asia/Qatar	344939	1
+935264	Saint-Denis	Saint-Denis	RE	Reunion	Reunion	-20.88231	55.4504	Indian/Reunion	154765	1
+683506	Bucharest	Bucharest	RO	Romania	Bucharest	44.43225	26.10626	Europe/Bucharest	1877155	1
+792680	Belgrade	Belgrade	RS	Serbia	Central Serbia	44.80401	20.46513	Europe/Belgrade	1273651	1
+524901	Moscow	Moscow	RU	Russia	Moscow	55.75204	37.61781	Europe/Moscow	10381222	1
+498817	Saint Petersburg	Saint Petersburg	RU	Russia	St. Petersburg	59.93863	30.31413	Europe/Moscow	5351935	0
+1496747	Novosibirsk	Novosibirsk	RU	Russia	Novosibirsk Oblast	55.02259	82.93175	Asia/Novosibirsk	1612833	0
+1486209	Yekaterinburg	Yekaterinburg	RU	Russia	Sverdlovsk Oblast	56.85733	60.61529	Asia/Yekaterinburg	1495066	0
+520555	Nizhniy Novgorod	Nizhniy Novgorod	RU	Russia	Nizhny Novgorod Oblast	56.32867	44.00205	Europe/Moscow	1259013	0
+551487	Kazan	Kazan	RU	Russia	Tatarstan Republic	55.78874	49.12214	Europe/Moscow	1243500	0
+1508291	Chelyabinsk	Chelyabinsk	RU	Russia	Chelyabinsk	55.1611	61.42877	Asia/Yekaterinburg	1202371	0
+1496153	Omsk	Omsk	RU	Russia	Omsk Oblast	54.99244	73.36859	Asia/Omsk	1172070	0
+499099	Samara	Samara	RU	Russia	Samara Oblast	53.20767	50.13553	Europe/Samara	1163399	0
+501175	Rostov-on-Don	Rostov-on-Don	RU	Russia	Rostov	47.21997	39.70769	Europe/Moscow	1130305	0
+479561	Ufa	Ufa	RU	Russia	Bashkortostan Republic	54.74306	55.96779	Asia/Yekaterinburg	1120547	0
+1502026	Krasnoyarsk	Krasnoyarsk	RU	Russia	Krasnoyarsk Krai	56.03742	92.93136	Asia/Krasnoyarsk	1090811	0
+472045	Voronezh	Voronezh	RU	Russia	Voronezh Oblast	51.66833	39.19204	Europe/Moscow	1047549	0
+472757	Volgograd	Volgograd	RU	Russia	Volgograd Oblast	48.71378	44.4976	Europe/Volgograd	1013533	0
+202061	Kigali	Kigali	RW	Rwanda	Kigali	-1.94995	30.05885	Africa/Kigali	1132686	1
+105343	Jeddah	Jeddah	SA	Saudi Arabia	Mecca Region	21.49012	39.18624	Asia/Riyadh	4697000	0
+108410	Riyadh	Riyadh	SA	Saudi Arabia	Riyadh Region	24.68773	46.72185	Asia/Riyadh	4205961	1
+104515	Makkah	Makkah	SA	Saudi Arabia	Mecca Region	21.42664	39.82563	Asia/Riyadh	1578722	0
+109223	Madinah	Madinah	SA	Saudi Arabia	Medina Region	24.46861	39.61417	Asia/Riyadh	1300000	0
+110336	Dammam	Dammam	SA	Saudi Arabia	Eastern Province	26.43442	50.10326	Asia/Riyadh	1252523	0
+2108502	Honiara	Honiara	SB	Solomon Islands	Honiara	-9.43333	159.95	Pacific/Guadalcanal	56298	1
+241131	Victoria	Victoria	SC	Seychelles	La Rivière Anglaise	-4.62001	55.45501	Indian/Mahe	22881	1
+379252	Khartoum	Khartoum	SD	Sudan	Khartoum	15.55177	32.53241	Africa/Khartoum	1974647	1
+365137	Omdurman	Omdurman	SD	Sudan	Khartoum	15.64453	32.47773	Africa/Khartoum	1849659	0
+379251	Khartoum North	Khartoum North	SD	Sudan	Khartoum	15.64925	32.53458	Africa/Khartoum	1012211	0
+2673730	Stockholm	Stockholm	SE	Sweden	Stockholm	59.32938	18.06871	Europe/Stockholm	1515017	1
+1880252	Singapore	Singapore	SG	Singapore		1.28967	103.85007	Asia/Singapore	5638700	1
+3370903	Jamestown	Jamestown	SH	Saint Helena	Saint Helena	-15.92488	-5.71816	Atlantic/St_Helena	637	1
+3196359	Ljubljana	Ljubljana	SI	Slovenia	Ljubljana	46.05108	14.50513	Europe/Ljubljana	272220	1
+2729907	Longyearbyen	Longyearbyen	SJ	Svalbard and Jan Mayen	Svalbard	78.22334	15.64689	Arctic/Longyearbyen	2368	1
+3060972	Bratislava	Bratislava	SK	Slovakia	Bratislava Region	48.14816	17.10674	Europe/Bratislava	423737	1
+2409306	Freetown	Freetown	SL	Sierra Leone	Western Area	8.48714	-13.2356	Africa/Freetown	802639	1
+3168070	San Marino	San Marino	SM	San Marino	San Marino	43.93667	12.44639	Europe/San_Marino	4500	1
+2253354	Dakar	Dakar	SN	Senegal	Dakar	14.6937	-17.44406	Africa/Dakar	2646503	1
+2246678	Pikine	Pikine	SN	Senegal	Dakar	14.76457	-17.39071	Africa/Dakar	1170791	0
+2244322	Touba	Touba	SN	Senegal	Diourbel Region	14.86229	-15.87532	Africa/Dakar	1120824	0
+53654	Mogadishu	Mogadishu	SO	Somalia	Banaadir	2.03711	45.34375	Africa/Mogadishu	2587183	1
+3383330	Paramaribo	Paramaribo	SR	Suriname	Paramaribo District	5.86638	-55.16682	America/Paramaribo	223757	1
+373303	Juba	Juba	SS	South Sudan	Central Equatoria	4.85165	31.58247	Africa/Juba	450000	1
+3583361	San Salvador	San Salvador	SV	El Salvador	San Salvador Department	13.68935	-89.18718	America/El_Salvador	525990	1
+3513392	Philipsburg	Philipsburg	SX	Sint Maarten		18.026	-63.04582	America/Lower_Princes	1400	1
+170063	Aleppo	Aleppo	SY	Syria	Aleppo	36.20124	37.16117	Asia/Damascus	2098210	0
+170654	Damascus	Damascus	SY	Syria	Damascus Governorate	33.5102	36.29128	Asia/Damascus	1569394	1
+934985	Mbabane	Mbabane	SZ	Eswatini	Hhohho Region	-26.31667	31.13333	Africa/Mbabane	76218	1
+3576994	Cockburn Town	Cockburn Town	TC	Turks and Caicos Islands		21.46122	-71.14188	America/Grand_Turk	3720	1
+2427123	N'Djamena	N'Djamena	TD	Chad	N’Djaména	12.10672	15.0444	Africa/Ndjamena	1359526	1
+2365267	Lomé	Lome	TG	Togo	Maritime	6.12874	1.22154	Africa/Lome	2188376	0
+1609350	Bangkok	Bangkok	TH	Thailand	Bangkok	13.75398	100.50144	Asia/Bangkok	5104476	1
+1221874	Dushanbe	Dushanbe	TJ	Tajikistan	Dushanbe	38.53575	68.77905	Asia/Dushanbe	679400	1
+1645457	Dili	Dili	TL	Timor Leste	Dili Municipality	-8.55861	125.57361	Asia/Dili	150000	1
+162183	Ashgabat	Ashgabat	TM	Turkmenistan	Ashgabat	37.95	58.38333	Asia/Ashgabat	1030063	1
+2464470	Tunis	Tunis	TN	Tunisia	Tunis Governorate	36.81897	10.16579	Africa/Tunis	693210	1
+745044	Istanbul	Istanbul	TR	Turkey	Istanbul	41.01384	28.94966	Europe/Istanbul	15701602	0
+323786	Ankara	Ankara	TR	Turkey	Ankara	39.91987	32.85427	Europe/Istanbul	3517182	1
+750269	Bursa	Bursa	TR	Turkey	Bursa Province	40.19559	29.06013	Europe/Istanbul	3101833	0
+311046	İzmir	Izmir	TR	Turkey	İzmir Province	38.41273	27.13838	Europe/Istanbul	2938292	0
+314830	Gaziantep	Gaziantep	TR	Turkey	Gaziantep	37.05944	37.3825	Europe/Istanbul	2222415	0
+316541	Diyarbakır	Diyarbakir	TR	Turkey	Diyarbakır Province	37.91363	40.21721	Europe/Istanbul	1833684	0
+325363	Adana	Adana	TR	Turkey	Adana	36.98615	35.32531	Europe/Istanbul	1816750	0
+308464	Kayseri	Kayseri	TR	Turkey	Kayseri	38.73222	35.48528	Europe/Istanbul	1452458	0
+306571	Konya	Konya	TR	Turkey	Konya	37.87135	32.48464	Europe/Istanbul	1433861	0
+323777	Antalya	Antalya	TR	Turkey	Antalya	36.90812	30.69556	Europe/Istanbul	1335002	0
+3573890	Port of Spain	Port of Spain	TT	Trinidad and Tobago	Port of Spain	10.66668	-61.51889	America/Port_of_Spain	49031	1
+2110394	Funafuti	Funafuti	TV	Tuvalu	Funafuti	-8.52425	179.19417	Pacific/Funafuti	6320	1
+1668341	Taipei	Taipei	TW	Taiwan	Taiwan	25.05306	121.52639	Asia/Taipei	7871900	1
+12908892	New Taipei City	New Taipei City	TW	Taiwan	Taipei	25.06199	121.45703	Asia/Taipei	4004367	0
+1668399	Taichung	Taichung	TW	Taiwan	Taiwan	24.1469	120.6839	Asia/Taipei	2850285	0
+1673820	Kaohsiung	Kaohsiung	TW	Taiwan	Takao	22.61626	120.31333	Asia/Taipei	2737660	0
+1668355	Tainan	Tainan	TW	Taiwan	Taiwan	22.99259	120.20507	Asia/Taipei	1856642	0
+160263	Dar es Salaam	Dar es Salaam	TZ	Tanzania	Dar es Salaam Region	-6.82349	39.26951	Africa/Dar_es_Salaam	5383728	0
+152224	Mwanza	Mwanza	TZ	Tanzania	Mwanza	-2.51667	32.9	Africa/Dar_es_Salaam	1104521	0
+160196	Dodoma	Dodoma	TZ	Tanzania	Dodoma	-6.17221	35.73947	Africa/Dar_es_Salaam	765179	1
+703448	Kyiv	Kyiv	UA	Ukraine	Kyiv City	50.45466	30.5238	Europe/Kyiv	2952301	1
+706483	Kharkiv	Kharkiv	UA	Ukraine	Kharkiv	49.98177	36.25475	Europe/Kyiv	1421125	0
+232422	Kampala	Kampala	UG	Uganda	Central Region	0.31628	32.58219	Africa/Kampala	1680600	1
+5128581	New York City	New York City	US	United States	New York	40.71427	-74.00597	America/New_York	8804190	0
+5368361	Los Angeles	Los Angeles	US	United States	California	34.05223	-118.24368	America/Los_Angeles	3820914	0
+5110302	Brooklyn	Brooklyn	US	United States	New York	40.6501	-73.94958	America/New_York	2736074	0
+4887398	Chicago	Chicago	US	United States	Illinois	41.85003	-87.65005	America/Chicago	2664452	0
+5133273	Queens	Queens	US	United States	New York	40.68149	-73.83652	America/New_York	2316841	0
+4699066	Houston	Houston	US	United States	Texas	29.76328	-95.36327	America/Chicago	2314157	0
+5308655	Phoenix	Phoenix	US	United States	Arizona	33.44838	-112.07404	America/Phoenix	1650070	0
+4560349	Philadelphia	Philadelphia	US	United States	Pennsylvania	39.95238	-75.16362	America/New_York	1573916	0
+4726206	San Antonio	San Antonio	US	United States	Texas	29.42412	-98.49363	America/Chicago	1526656	0
+5125771	Manhattan	Manhattan	US	United States	New York	40.78343	-73.96625	America/New_York	1487536	0
+5391811	San Diego	San Diego	US	United States	California	32.71571	-117.16472	America/Los_Angeles	1404452	0
+5110266	The Bronx	The Bronx	US	United States	New York	40.84985	-73.86641	America/New_York	1385108	0
+4684888	Dallas	Dallas	US	United States	Texas	32.78306	-96.80667	America/Chicago	1326087	0
+4160021	Jacksonville	Jacksonville	US	United States	Florida	30.33218	-81.65565	America/New_York	1009833	0
+4691930	Fort Worth	Fort Worth	US	United States	Texas	32.72541	-97.32085	America/Chicago	1008106	0
+4140963	Washington	Washington	US	United States	District of Columbia	38.89511	-77.03637	America/New_York	689545	1
+5549222	Washington	Washington	US	United States	Utah	37.13054	-113.50829	America/Denver	24299	1
+4915545	Washington	Washington	US	United States	Illinois	40.70365	-89.40731	America/Chicago	16664	1
+3441575	Montevideo	Montevideo	UY	Uruguay	Montevideo Department	-34.90328	-56.18816	America/Montevideo	1270737	1
+1512569	Tashkent	Tashkent	UZ	Uzbekistan	Tashkent	41.26465	69.21627	Asia/Tashkent	1978028	1
+6691831	Vatican City	Vatican City	VA	Vatican		41.90268	12.45414	Europe/Vatican	829	1
+3577887	Kingstown	Kingstown	VC	Saint Vincent and the Grenadines	Saint George Parish	13.15527	-61.22742	America/St_Vincent	24518	1
+3646738	Caracas	Caracas	VE	Venezuela	Distrito Federal	10.48801	-66.87919	America/Caracas	3000000	1
+3633009	Maracaibo	Maracaibo	VE	Venezuela	Zulia	10.64232	-71.61089	America/Caracas	1752602	0
+3625549	Valencia	Valencia	VE	Venezuela	Carabobo	10.16153	-68.00044	America/Caracas	1619470	0
+3648522	Barquisimeto	Barquisimeto	VE	Venezuela	Lara	10.0647	-69.35703	America/Caracas	1240714	0
+3577430	Road Town	Road Town	VG	British Virgin Islands		18.42693	-64.62079	America/Tortola	8449	1
+4795467	Charlotte Amalie	Charlotte Amalie	VI	U.S. Virgin Islands	Saint Thomas Island	18.3419	-64.9307	America/St_Thomas	20000	1
+1566083	Ho Chi Minh City	Ho Chi Minh City	VN	Vietnam	Ho Chi Minh City (HCMC)	10.82302	106.62965	Asia/Ho_Chi_Minh	14002598	0
+1581130	Hanoi	Hanoi	VN	Vietnam	Hanoi	21.0245	105.84117	Asia/Bangkok	8053663	1
+1581298	Haiphong	Haiphong	VN	Vietnam	Hai Phong	20.86481	106.68345	Asia/Bangkok	2625200	0
+1586203	Cần Thơ	Can Tho	VN	Vietnam	Can Tho City	10.03711	105.78825	Asia/Ho_Chi_Minh	1507187	0
+1580240	Huế	Hue	VN	Vietnam	Thừa Thiên Huế Province	16.4619	107.59546	Asia/Bangkok	1380000	0
+1583992	Da Nang	Da Nang	VN	Vietnam	Da Nang City	16.06778	108.22083	Asia/Ho_Chi_Minh	1276000	0
+1587923	Biên Hòa	Bien Hoa	VN	Vietnam	Dong Nai	10.94469	106.82432	Asia/Ho_Chi_Minh	1272235	0
+4035413	Apia	Apia	WS	Samoa	Tuamasaga	-13.83333	-171.76666	Pacific/Apia	40407	1
+786714	Pristina	Pristina	XK	Kosovo	Pristina	42.67272	21.16688	Europe/Belgrade	550000	1
+71137	Sanaa	Sanaa	YE	Yemen	Amanat Alasimah	15.35452	44.20646	Asia/Aden	1937451	1
+415189	Aden	Aden	YE	Yemen	Aden	12.77957	45.03852	Asia/Aden	1079670	0
+921815	Mamoudzou	Mamoudzou	YT	Mayotte	Mamoudzou	-12.78234	45.22878	Indian/Mayotte	54831	1
+993800	Johannesburg	Johannesburg	ZA	South Africa	Gauteng	-26.20227	28.04363	Africa/Johannesburg	9418183	0
+3369157	Cape Town	Cape Town	ZA	South Africa	Western Cape	-33.92584	18.42322	Africa/Johannesburg	4772846	0
+1007311	Durban	Durban	ZA	South Africa	KwaZulu-Natal	-29.8579	31.0292	Africa/Johannesburg	3338026	0
+964137	Pretoria	Pretoria	ZA	South Africa	Gauteng	-25.74486	28.18783	Africa/Johannesburg	2112693	1
+953781	Soweto	Soweto	ZA	South Africa	Gauteng	-26.26781	27.85849	Africa/Johannesburg	1695047	0
+964420	Gqeberha	Gqeberha	ZA	South Africa	Eastern Cape	-33.96109	25.61494	Africa/Johannesburg	1050078	0
+909137	Lusaka	Lusaka	ZM	Zambia	Lusaka Province	-15.40669	28.28713	Africa/Lusaka	2212301	1
+890299	Harare	Harare	ZW	Zimbabwe	Harare	-17.82772	31.05337	Africa/Harare	1542813	1

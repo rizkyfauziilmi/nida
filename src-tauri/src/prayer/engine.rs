@@ -415,6 +415,7 @@ mod tests {
             CalculationMethod::Turkey,
             CalculationMethod::France,
             CalculationMethod::Algeria,
+            CalculationMethod::Kemenag,
         ];
 
         for method in methods {
@@ -426,6 +427,49 @@ mod tests {
 
             assert_eq!(response.method, method);
             assert_eq!(response.times.len(), 6);
+        }
+    }
+
+    #[test]
+    fn kemenag_adds_the_ihtiyati_margin() {
+        let mut baseline_request = request("2026-12-04", -6.2088, 106.8456, "Asia/Jakarta");
+        baseline_request.method = CalculationMethod::Other;
+        baseline_request.custom_angles = Some(CustomAngles {
+            fajr: 20.0,
+            isha: 18.0,
+        });
+
+        let baseline = calculate(baseline_request).expect("baseline should succeed");
+
+        let mut kemenag_request = request("2026-12-04", -6.2088, 106.8456, "Asia/Jakarta");
+        kemenag_request.method = CalculationMethod::Kemenag;
+
+        let kemenag = calculate(kemenag_request).expect("kemenag should succeed");
+
+        for (prayer, expected_minutes) in [
+            (Prayer::Fajr, 2),
+            (Prayer::Sunrise, -2),
+            (Prayer::Dhuhr, 2),
+            (Prayer::Asr, 2),
+            (Prayer::Maghrib, 2),
+            (Prayer::Isha, 2),
+        ] {
+            let baseline_time = baseline
+                .times
+                .iter()
+                .find(|time| time.prayer == prayer)
+                .expect("baseline prayer present");
+            let kemenag_time = kemenag
+                .times
+                .iter()
+                .find(|time| time.prayer == prayer)
+                .expect("kemenag prayer present");
+
+            assert_eq!(
+                kemenag_time.epoch_ms - baseline_time.epoch_ms,
+                expected_minutes * 60 * 1000,
+                "{prayer:?} ihtiyati mismatch"
+            );
         }
     }
 

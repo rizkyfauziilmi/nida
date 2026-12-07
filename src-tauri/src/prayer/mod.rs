@@ -11,7 +11,7 @@
 //! leak into the IPC schema.
 
 pub(crate) mod commands;
-mod config;
+pub(crate) mod config;
 mod engine;
 mod error;
 mod model;
