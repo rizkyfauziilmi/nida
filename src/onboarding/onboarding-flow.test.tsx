@@ -53,11 +53,11 @@ describe("OnboardingFlow", () => {
     const continueButton = screen.getByRole("button", { name: /continue/i });
     expect(continueButton).toBeDisabled();
 
-    await user.click(
-      await screen.findByRole("button", {
-        name: "Select Jakarta, Indonesia",
-      }),
-    );
+    const cityInput = screen.getByRole("combobox", { name: "Search city" });
+    await user.click(cityInput);
+
+    const cityOption = await screen.findByRole("option", { name: /Jakarta/ });
+    await user.click(cityOption);
     expect(continueButton).toBeEnabled();
 
     await user.click(continueButton);

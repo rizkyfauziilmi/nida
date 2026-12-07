@@ -15,9 +15,13 @@ pub fn search(query: &str, limit: usize) -> Result<CitySearchResult, LocationErr
 
 fn rank(cities: &[City], query: &str, limit: usize) -> CitySearchResult {
     let needle = normalize(query);
+    let terms = needle
+        .split(|character: char| !character.is_alphanumeric())
+        .filter(|term| !term.is_empty())
+        .collect::<Vec<_>>();
     let mut matches: Vec<(u8, &City)> = cities
         .iter()
-        .filter_map(|city| score(city, &needle).map(|score| (score, city)))
+        .filter_map(|city| score(city, &needle, &terms).map(|score| (score, city)))
         .collect();
 
     matches.sort_by(|(left_score, left), (right_score, right)| {
@@ -47,7 +51,7 @@ fn normalize(value: &str) -> String {
         .join(" ")
 }
 
-fn score(city: &City, needle: &str) -> Option<u8> {
+fn score(city: &City, needle: &str, terms: &[&str]) -> Option<u8> {
     if needle.is_empty() {
         return Some(0);
     }
@@ -80,6 +84,17 @@ fn score(city: &City, needle: &str) -> Option<u8> {
 
     if admin1.contains(needle) || country.contains(needle) {
         return Some(5);
+    }
+
+    if terms.len() > 1
+        && terms.iter().all(|term| {
+            starts_a_word(&name, term)
+                || starts_a_word(&ascii, term)
+                || starts_a_word(&admin1, term)
+                || starts_a_word(&country, term)
+        })
+    {
+        return Some(3);
     }
 
     None
@@ -142,6 +157,14 @@ mod tests {
 
         assert_eq!(result.cities.len(), 3);
         assert_eq!(result.total, 3);
+    }
+
+    #[test]
+    fn selected_city_label_matches_name_and_country_terms() {
+        let result = rank(&sample(), "Jakarta, Indonesia", 10);
+
+        assert_eq!(result.total, 1);
+        assert_eq!(result.cities[0].name, "Jakarta");
     }
 
     #[test]

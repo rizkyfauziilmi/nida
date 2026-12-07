@@ -1,7 +1,9 @@
 import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
 import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, expect, test } from "vitest";
+import userEvent from "@testing-library/user-event";
+import { afterEach, expect, test, vi } from "vitest";
 import type { City } from "@/lib/locations";
+import { locationFromCity } from "@/lib/onboarding";
 import { CitySearch } from "./city-search";
 
 const jakarta: City = {
@@ -37,6 +39,23 @@ test("shows the total number of matches", async () => {
   expect(await screen.findByText("42 matches")).toBeInTheDocument();
 });
 
+test("shows the selected city on mount and when a selection arrives later", () => {
+  mockIPC(() => ({ cities: [jakarta], total: 1 }));
+
+  const selected = locationFromCity(jakarta);
+  const { rerender } = render(
+    <CitySearch selected={selected} onSelect={() => {}} />,
+  );
+  const input = screen.getByRole("combobox", { name: "Search city" });
+
+  expect(input).toHaveValue(selected.label);
+
+  rerender(<CitySearch selected={null} onSelect={() => {}} />);
+  rerender(<CitySearch selected={selected} onSelect={() => {}} />);
+
+  expect(input).toHaveValue(selected.label);
+});
+
 test("uses location-neutral copy and explains the exclusion", () => {
   mockIPC(() => ({ cities: [], total: 0 }));
 
@@ -44,4 +63,23 @@ test("uses location-neutral copy and explains the exclusion", () => {
 
   expect(screen.getByText(/capitals/i)).toBeInTheDocument();
   expect(screen.getByText(/stand against occupation/i)).toBeInTheDocument();
+});
+
+test("selects a city from the combobox and calls onSelect", async () => {
+  const onSelect = vi.fn();
+  mockIPC(() => ({ cities: [jakarta], total: 1 }));
+
+  const user = userEvent.setup();
+  render(<CitySearch selected={null} onSelect={onSelect} />);
+
+  const input = screen.getByRole("combobox", { name: "Search city" });
+  await user.click(input);
+
+  await user.type(input, "Jakarta");
+
+  const item = await screen.findByRole("option", { name: /Jakarta/ });
+  await user.click(item);
+
+  expect(onSelect).toHaveBeenCalledTimes(1);
+  expect(onSelect).toHaveBeenCalledWith(locationFromCity(jakarta));
 });
