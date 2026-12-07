@@ -34,6 +34,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import { Switch } from "@/components/ui/switch";
 import {
   adjustmentSummary,
   highLatitudeLabel,
@@ -80,7 +81,7 @@ export function SettingsRoute() {
     };
   }, []);
 
-  const handleLaunchAtLogin = async () => {
+  const handleLaunchAtLogin = async (next: boolean) => {
     if (launchAtLogin === null) {
       return;
     }
@@ -89,7 +90,7 @@ export function SettingsRoute() {
     setStartupError(null);
 
     try {
-      setLaunchAtLoginState(await setLaunchAtLogin(!launchAtLogin));
+      setLaunchAtLoginState(await setLaunchAtLogin(next));
     } catch (error) {
       setStartupError(describeError(error));
     } finally {
@@ -241,22 +242,14 @@ export function SettingsRoute() {
                 system.
               </span>
             </div>
-            <Button
-              type="button"
-              role="switch"
-              size="sm"
-              variant={launchAtLogin ? "default" : "outline"}
-              aria-checked={launchAtLogin ?? false}
-              aria-labelledby="launch-at-login-label"
+            <Switch
+              id="launch-at-login"
+              checked={launchAtLogin ?? false}
+              onCheckedChange={handleLaunchAtLogin}
               disabled={launchAtLogin === null || savingStartup}
-              onClick={handleLaunchAtLogin}
-            >
-              {launchAtLogin === null
-                ? "Checking…"
-                : launchAtLogin
-                  ? "On"
-                  : "Off"}
-            </Button>
+              aria-labelledby="launch-at-login-label"
+              aria-invalid={startupError ? true : undefined}
+            />
           </div>
           {startupError && (
             <p className="text-xs text-destructive">{startupError}</p>
