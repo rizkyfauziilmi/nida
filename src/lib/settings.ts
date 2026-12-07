@@ -1,0 +1,83 @@
+import { invoke } from "@tauri-apps/api/core";
+import type {
+  Adjustments,
+  CalculationMethod,
+  CustomAngles,
+  HighLatitudeRule,
+  Madhab,
+  PolarEstimation,
+  Rounding,
+} from "./prayer";
+
+export type LocationSelection = {
+  /** GeoNames id when the location came from city search. */
+  cityId: number | null;
+  label: string;
+  latitude: number;
+  longitude: number;
+  /** IANA timezone identifier. */
+  timezone: string;
+};
+
+export type CalculationPreferences = {
+  method: CalculationMethod;
+  madhab: Madhab;
+  highLatitudeRule: HighLatitudeRule;
+  polarEstimation: PolarEstimation;
+  adjustmentsMinutes: Adjustments;
+  rounding: Rounding | null;
+  customAngles: CustomAngles | null;
+};
+
+export type AppSettings = {
+  location: LocationSelection;
+  calculation: CalculationPreferences;
+};
+
+export type SettingsErrorCode =
+  | "corrupt"
+  | "unsupported_version"
+  | "invalid_location"
+  | "invalid_timezone"
+  | "invalid_adjustment"
+  | "invalid_custom_angles"
+  | "storage";
+
+export type SettingsError = {
+  code: SettingsErrorCode;
+  message: string;
+};
+
+export function defaultCalculation(): CalculationPreferences {
+  return {
+    method: "muslimWorldLeague",
+    madhab: "shafi",
+    highLatitudeRule: "recommended",
+    polarEstimation: "nearestLatitude",
+    adjustmentsMinutes: {
+      fajr: 0,
+      sunrise: 0,
+      dhuhr: 0,
+      asr: 0,
+      maghrib: 0,
+      isha: 0,
+    },
+    rounding: null,
+    customAngles: null,
+  };
+}
+
+/** Load saved settings, or `null` when onboarding has not run yet. */
+export function getSettings(): Promise<AppSettings | null> {
+  return invoke<AppSettings | null>("get_settings");
+}
+
+/** Validate and persist settings. */
+export function saveSettings(settings: AppSettings): Promise<AppSettings> {
+  return invoke<AppSettings>("save_settings", { settings });
+}
+
+/** Delete persisted settings and return the app to onboarding. */
+export function resetSettings(): Promise<void> {
+  return invoke<void>("reset_settings");
+}

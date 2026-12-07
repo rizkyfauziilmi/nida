@@ -24,7 +24,7 @@ Prayer times are calculated **locally on your machine**, so Nida works offline a
 ## Status
 
 > [!IMPORTANT]
-> **Nida is in early development.** The repository currently contains the application scaffold: Tauri 2 + React 19 + TypeScript + Tailwind CSS 4 + shadcn/ui, with light/dark/system theming. The prayer-time engine, notifications, and tray integration are being built next. Interfaces and behavior may change.
+> **Nida is in early development.** The desktop shell, local prayer-time engine, first-run onboarding with offline city search, local settings persistence, today view, and settings page are in place. Native notifications, the tray countdown, and launch at login are being built next. Interfaces and behavior may change.
 
 ## Features
 
@@ -32,8 +32,13 @@ Prayer times are calculated **locally on your machine**, so Nida works offline a
 | --- | --- |
 | Cross-platform desktop shell (Windows, macOS, Linux) | ✅ Available |
 | Light, dark, and system themes | ✅ Available |
-| Five daily prayers + sunrise, calculated offline | 🗓️ Planned for v0.1 |
-| Manual location and calculation-method settings | 🗓️ Planned for v0.1 |
+| Local prayer-time engine in Rust (unit-tested) | ✅ Available |
+| Five daily prayers + sunrise, calculated offline | ✅ Available |
+| First-run onboarding with a location and calculation review | ✅ Available |
+| Offline city search (GeoNames subset) and manual coordinates | ✅ Available |
+| Calculation method, Asr, and high-latitude settings | ✅ Available |
+| Persisted settings with reset and corrupt-file recovery | ✅ Available |
+| Today view with the next prayer and a countdown | ✅ Available |
 | Native desktop notifications with pre-reminder | 🗓️ Planned for v0.1 |
 | System tray with next-prayer countdown | 🗓️ Planned for v0.1 |
 | Launch at login | 🗓️ Planned for v0.1 |
@@ -65,7 +70,10 @@ The goal for **v0.1** is a quiet, dependable core: accurate times, a clear next-
 | Build tool | [Vite 8](https://vite.dev) |
 | Styling | [Tailwind CSS 4](https://tailwindcss.com) + [shadcn/ui](https://ui.shadcn.com) |
 | Backend | [Rust](https://www.rust-lang.org) (edition 2024) |
-| Prayer calculation | Local, on-device, in Rust — no API keys, no network |
+| Prayer calculation | Local, on-device, in Rust ([`mawaqit`](https://crates.io/crates/mawaqit)) — no API keys, no network |
+| City search | Bundled [GeoNames](https://www.geonames.org/) subset, compiled into the binary |
+| Settings | [`tauri-plugin-store`](https://tauri.app/plugin/store/) JSON file in the app data directory |
+| Desktop lifecycle | [`tauri-plugin-single-instance`](https://tauri.app/plugin/single-instance/) |
 | Quality | [Biome](https://biomejs.dev) + [Vitest](https://vitest.dev) + [GitHub Actions](https://github.com/features/actions) |
 | Icons / type | [Lucide](https://lucide.dev) / [Geist](https://vercel.com/font) |
 
@@ -118,6 +126,7 @@ pnpm tauri dev
 | `pnpm test` | Run the frontend unit tests once |
 | `pnpm test:watch` | Run the frontend unit tests in watch mode |
 | `pnpm check` | Run typecheck, lint, tests, and production build |
+| `pnpm dataset:cities` | Rebuild the bundled city list from GeoNames (needs network) |
 | `pnpm tauri dev` | Run the full desktop app in development |
 | `pnpm tauri build` | Build production installers for the current OS |
 
@@ -129,8 +138,9 @@ cargo test --manifest-path src-tauri/Cargo.toml
 ```
 
 Frontend tests use Vitest and Testing Library; Tauri IPC is mocked with
-`@tauri-apps/api/mocks`. Rust tests cover the prayer-time domain and live next to
-the code they test. `pnpm check` runs the full JavaScript quality gate.
+`@tauri-apps/api/mocks`. Rust tests cover the prayer-time domain, offline city
+search, and settings validation, and live next to the code they test. `pnpm
+check` runs the full JavaScript quality gate.
 
 ## Building a release
 
@@ -152,21 +162,42 @@ Build each platform on its native OS (or in CI); Tauri does not support cross-co
 nida/
 ├── .github/
 │   └── workflows/ci.yml        # Lint, test, and build pipeline
+├── scripts/
+│   └── build-city-dataset.mjs  # Regenerates the bundled GeoNames subset
 ├── src/                        # React frontend
+│   ├── app/
+│   │   ├── boot-gate.tsx       # Loading / onboarding / ready state machine
+│   │   ├── router.tsx          # Memory router and app shell
+│   │   └── settings-context.tsx
 │   ├── components/
 │   │   ├── ui/                 # shadcn/ui primitives
 │   │   └── theme-provider.tsx  # Light / dark / system theme
-│   ├── lib/
-│   │   ├── utils.ts            # Shared helpers
-│   │   └── utils.test.ts       # Vitest smoke test
+│   ├── lib/                    # Typed IPC wrappers and pure helpers
+│   │   ├── calculation.ts      # Method and madhab labels
+│   │   ├── datetime.ts         # Timezone-aware date helpers
+│   │   ├── locations.ts        # City and timezone commands
+│   │   ├── onboarding.ts       # Onboarding draft model
+│   │   ├── prayer.ts           # Prayer-time commands
+│   │   └── settings.ts         # Settings commands
+│   ├── onboarding/             # Three-step first-run wizard
+│   ├── routes/                 # Today and settings pages
 │   ├── test/setup.ts           # jsdom + jest-dom setup
 │   ├── App.tsx
 │   ├── main.tsx
 │   └── index.css               # Tailwind entry + design tokens
 ├── src-tauri/                  # Rust backend
+│   ├── data/
+│   │   ├── README.md           # Dataset provenance and attribution
+│   │   └── cities.tsv          # Bundled GeoNames subset
 │   ├── src/
-│   │   ├── lib.rs              # Tauri builder and commands
-│   │   └── main.rs
+│   │   ├── lib.rs              # Tauri builder and command registration
+│   │   ├── main.rs
+│   │   ├── locations/          # Offline city search
+│   │   ├── prayer/             # Offline prayer-time engine
+│   │   └── settings/           # Validation and JSON persistence
+│   ├── tests/
+│   │   ├── prayer_times_fixtures.rs
+│   │   └── fixtures/prayer-times.csv
 │   ├── capabilities/           # Tauri permission capabilities
 │   ├── icons/
 │   ├── Cargo.toml
@@ -181,20 +212,29 @@ nida/
 └── vite.config.ts
 ```
 
-The prayer-time engine will live in `src-tauri` and be exposed to the frontend through Tauri commands. Keeping the calculation on the Rust side makes it testable, reusable, and independent from the UI.
+The prayer-time engine lives in `src-tauri` and is exposed to the frontend through Tauri commands. Keeping the calculation on the Rust side makes it testable, reusable, and independent from the UI.
 
-## Configuration (planned for v0.1)
+## Configuration
+
+Settings are chosen during onboarding and stored locally in `settings.json` in
+the app data directory. Nothing is uploaded.
 
 | Setting | Default | Notes |
 | --- | --- | --- |
-| Location | — | Latitude, longitude, and timezone; entered manually at first run |
-| Calculation method | Muslim World League | Additional regional methods will be selectable |
-| Asr juristic method | Shafi'i | Hanafi will be available |
-| Pre-reminder | 10 minutes | Can be disabled |
-| Launch at login | Off | Opt-in |
-| Theme | System | Light / dark / system |
+| Location | — | Offline city search or manual coordinates, stored with an IANA timezone |
+| Calculation method | Muslim World League | All named methods are selectable, plus Kemenag RI and a custom Fajr/Isha angle method |
+| Asr juristic method | Shafi'i | Hanafi is available |
+| High-latitude rule | Recommended | Resolved from latitude using the MWL 2009 zones |
+| Polar day/night | Nearest latitude | Estimated times are labelled, never silently treated as exact |
+| Rounding | Method default | Stored in settings; the UI currently shows the method default |
+| Per-prayer adjustment | 0 minutes | Stored in settings; editing will arrive with the notification controls |
 
-Defaults are provisional and will be finalized together with the prayer engine.
+Rounding overrides and per-prayer adjustments are supported by the settings
+model, but they are not editable in the app yet. The review and settings pages
+show their current values.
+
+The pre-reminder, launch at login, and notification sound will be documented
+here once they are implemented for v0.1.
 
 ## Privacy
 
@@ -203,6 +243,7 @@ Nida is designed to stay out of your data:
 - No account and no sign-in.
 - No analytics, telemetry, or crash reporting.
 - Prayer times are computed on-device; your coordinates are not uploaded.
+- City search uses a dataset bundled inside the app, not a remote service.
 - Settings are stored locally on your computer.
 - An internet connection is not required for the core experience.
 
@@ -222,8 +263,10 @@ Nida is a reminder tool, not a replacement for your local prayer schedule. When 
 - [x] Biome formatting and linting
 - [x] Vitest test harness
 - [x] GitHub Actions CI
-- [ ] Local prayer-time engine in Rust (unit-tested)
-- [ ] Location and calculation settings
+- [x] Local prayer-time engine in Rust (unit-tested)
+- [x] First-run onboarding with offline city search
+- [x] Location and calculation settings
+- [ ] Rounding and per-prayer adjustment controls
 - [ ] Desktop notifications and pre-reminders
 - [ ] System tray with next-prayer countdown
 - [ ] Launch at login
@@ -271,6 +314,7 @@ Because it restricts commercial use, this is not an OSI-approved open-source lic
 
 - [Tauri](https://tauri.app), [React](https://react.dev), [Vite](https://vite.dev), [Tailwind CSS](https://tailwindcss.com), and [shadcn/ui](https://ui.shadcn.com) for the foundation.
 - [Lucide](https://lucide.dev) for the icons and [Geist](https://vercel.com/font) for the typeface.
+- [GeoNames](https://www.geonames.org/) for the bundled city data, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - The maintainers of the Rust prayer-time libraries and the wider adhan app community.
 - Everyone who tests Nida and reports the small differences that matter.
 

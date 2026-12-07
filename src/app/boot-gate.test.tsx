@@ -1,0 +1,209 @@
+import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
+import { cleanup, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, describe, expect, test } from "vitest";
+import { ThemeProvider } from "@/components/theme-provider";
+import type { AppSettings } from "@/lib/settings";
+import { BootGate } from "./boot-gate";
+
+const settings: AppSettings = {
+  location: {
+    cityId: 1_642_911,
+    label: "Jakarta, Indonesia",
+    latitude: -6.21462,
+    longitude: 106.84513,
+    timezone: "Asia/Jakarta",
+  },
+  calculation: {
+    method: "muslimWorldLeague",
+    madhab: "shafi",
+    highLatitudeRule: "recommended",
+    polarEstimation: "nearestLatitude",
+    adjustmentsMinutes: {
+      fajr: 0,
+      sunrise: 0,
+      dhuhr: 0,
+      asr: 0,
+      maghrib: 0,
+      isha: 0,
+    },
+    rounding: null,
+    customAngles: null,
+  },
+};
+
+const emptyPrayerTimes = {
+  date: "2026-12-06",
+  timezone: "Asia/Jakarta",
+  method: "muslimWorldLeague",
+  madhab: "shafi",
+  times: [],
+  notes: [],
+};
+
+function mockBackend(overrides: {
+  getSettings?: () => unknown;
+  getPrayerTimes?: () => unknown;
+}) {
+  mockIPC((command) => {
+    if (command === "get_settings") {
+      return overrides.getSettings?.() ?? null;
+    }
+
+    if (command === "get_prayer_times") {
+      return overrides.getPrayerTimes?.() ?? emptyPrayerTimes;
+    }
+
+    if (command === "search_cities") {
+      return { cities: [], total: 0 };
+    }
+
+    if (command === "list_timezones") {
+      return ["Asia/Jakarta", "UTC"];
+    }
+
+    if (command === "save_settings") {
+      return settings;
+    }
+
+    if (command === "reset_settings") {
+      return null;
+    }
+
+    return undefined;
+  });
+}
+
+afterEach(() => {
+  cleanup();
+  clearMocks();
+  localStorage.clear();
+});
+
+function renderBootGate() {
+  render(
+    <ThemeProvider>
+      <BootGate />
+    </ThemeProvider>,
+  );
+}
+
+describe("BootGate", () => {
+  test("starts onboarding when no settings are saved", async () => {
+    mockBackend({});
+
+    renderBootGate();
+
+    expect(
+      await screen.findByRole("heading", { name: "Welcome to Nida" }),
+    ).toBeInTheDocument();
+  });
+
+  test("opens the app shell for saved settings", async () => {
+    mockBackend({ getSettings: () => settings });
+
+    renderBootGate();
+
+    expect(
+      await screen.findByRole("heading", { name: "Jakarta, Indonesia" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Settings" })).toBeInTheDocument();
+  });
+
+  test("restores the saved settings when a reconfigure is cancelled", async () => {
+    const user = userEvent.setup();
+
+    mockBackend({ getSettings: () => settings });
+
+    renderBootGate();
+
+    await screen.findByRole("heading", { name: "Jakarta, Indonesia" });
+    await user.click(screen.getByRole("link", { name: "Settings" }));
+    await user.click(
+      await screen.findByRole("button", { name: "Change setup" }),
+    );
+
+    expect(
+      await screen.findByRole("heading", { name: "Update your setup" }),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+
+    expect(
+      await screen.findByRole("heading", { name: "Jakarta, Indonesia" }),
+    ).toBeInTheDocument();
+  });
+
+  test("offers a reset for corrupt settings", async () => {
+    const user = userEvent.setup();
+    let resetCalled = false;
+
+    mockIPC((command) => {
+      if (command === "get_settings") {
+        return Promise.reject({
+          code: "corrupt",
+          message: "settings could not be read",
+        });
+      }
+
+      if (command === "reset_settings") {
+        resetCalled = true;
+        return null;
+      }
+
+      if (command === "search_cities") {
+        return { cities: [], total: 0 };
+      }
+
+      if (command === "list_timezones") {
+        return ["Asia/Jakarta", "UTC"];
+      }
+
+      return undefined;
+    });
+
+    renderBootGate();
+
+    expect(
+      await screen.findByRole("heading", { name: "Settings need attention" }),
+    ).toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole("button", { name: "Reset settings and continue" }),
+    );
+
+    expect(resetCalled).toBe(true);
+    expect(
+      await screen.findByRole("heading", { name: "Welcome to Nida" }),
+    ).toBeInTheDocument();
+  });
+
+  test("retries after a storage error", async () => {
+    const user = userEvent.setup();
+    let attempts = 0;
+
+    mockBackend({
+      getSettings: () => {
+        attempts += 1;
+
+        if (attempts === 1) {
+          throw { code: "storage", message: "The store is unavailable." };
+        }
+
+        return null;
+      },
+    });
+
+    renderBootGate();
+
+    expect(
+      await screen.findByText("The store is unavailable."),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Try again" }));
+
+    expect(
+      await screen.findByRole("heading", { name: "Welcome to Nida" }),
+    ).toBeInTheDocument();
+  });
+});
