@@ -2,6 +2,7 @@ import { useState } from "react";
 import {
   Field,
   FieldDescription,
+  FieldError,
   FieldGroup,
   FieldLabel,
 } from "@/components/ui/field";
@@ -160,7 +161,7 @@ export function CalculationFields({
       {value.method === "other" && (
         <div className="grid gap-4 sm:grid-cols-2">
           {(["fajr", "isha"] as const).map((prayer) => (
-            <Field key={prayer}>
+            <Field key={prayer} data-invalid={!customAnglesValid}>
               <FieldLabel htmlFor={`${idPrefix}-angle-${prayer}`}>
                 {prayer === "fajr" ? "Fajr" : "Isha"} angle
               </FieldLabel>
@@ -178,12 +179,21 @@ export function CalculationFields({
               />
             </Field>
           ))}
-          <FieldDescription
-            id={`${idPrefix}-angle-description`}
-            className="sm:col-span-2"
-          >
-            Enter both Fajr and Isha twilight angles between 0 and 30 degrees.
-          </FieldDescription>
+          {customAnglesValid ? (
+            <FieldDescription
+              id={`${idPrefix}-angle-description`}
+              className="sm:col-span-2"
+            >
+              Enter both Fajr and Isha twilight angles between 0 and 30 degrees.
+            </FieldDescription>
+          ) : (
+            <FieldError
+              id={`${idPrefix}-angle-description`}
+              className="sm:col-span-2"
+            >
+              Enter both Fajr and Isha twilight angles between 0 and 30 degrees.
+            </FieldError>
+          )}
         </div>
       )}
 

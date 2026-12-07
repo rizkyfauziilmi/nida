@@ -1,5 +1,7 @@
+import { zodResolver } from "@hookform/resolvers/zod";
 import { MapPin } from "lucide-react";
-import { type SubmitEvent, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import { Controller, useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import {
   Field,
@@ -14,7 +16,8 @@ import { listTimezones } from "@/lib/locations";
 import {
   coordinatesLabel,
   locationFromManualInput,
-  type ManualLocationErrors,
+  type ManualLocationInput,
+  manualLocationSchema,
 } from "@/lib/onboarding";
 import type { LocationSelection } from "@/lib/settings";
 import { CitySearch } from "./city-search";
@@ -88,24 +91,25 @@ function ManualLocationForm({
   initial: LocationSelection | null;
   onSelect: (location: LocationSelection) => void;
 }) {
-  const [latitude, setLatitude] = useState(
-    initial ? String(initial.latitude) : "",
-  );
-  const [longitude, setLongitude] = useState(
-    initial ? String(initial.longitude) : "",
-  );
-  const [timezone, setTimezone] = useState(
-    initial?.timezone ?? defaultTimezone(),
-  );
-  const [errors, setErrors] = useState<ManualLocationErrors>({});
   const [timezones, setTimezones] = useState<string[]>([]);
   const [timezoneError, setTimezoneError] = useState<string | null>(null);
 
+  const form = useForm<ManualLocationInput>({
+    resolver: zodResolver(manualLocationSchema),
+    defaultValues: {
+      latitude: initial ? String(initial.latitude) : "",
+      longitude: initial ? String(initial.longitude) : "",
+      timezone: initial?.timezone ?? defaultTimezone(),
+    },
+  });
+
   useEffect(() => {
-    setLatitude(initial ? String(initial.latitude) : "");
-    setLongitude(initial ? String(initial.longitude) : "");
-    setTimezone(initial?.timezone ?? defaultTimezone());
-  }, [initial]);
+    form.reset({
+      latitude: initial ? String(initial.latitude) : "",
+      longitude: initial ? String(initial.longitude) : "",
+      timezone: initial?.timezone ?? defaultTimezone(),
+    });
+  }, [form, initial]);
 
   useEffect(() => {
     let active = true;
@@ -127,83 +131,91 @@ function ManualLocationForm({
     };
   }, []);
 
-  const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
-    event.preventDefault();
-
-    const result = locationFromManualInput({
-      latitude,
-      longitude,
-      timezone,
-    });
-
+  const onSubmit = (values: ManualLocationInput) => {
+    const result = locationFromManualInput(values);
     if (result.location) {
-      setErrors({});
       onSelect(result.location);
-      return;
     }
-
-    setErrors(result.errors);
   };
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+    <form
+      onSubmit={form.handleSubmit(onSubmit)}
+      className="flex flex-col gap-5"
+    >
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field data-invalid={errors.latitude ? true : undefined}>
-          <FieldLabel htmlFor="manual-latitude">Latitude</FieldLabel>
-          <Input
-            id="manual-latitude"
-            inputMode="decimal"
-            value={latitude}
-            onChange={(event) => setLatitude(event.target.value)}
-            placeholder="-6.2146"
-            autoComplete="off"
-            aria-invalid={errors.latitude ? true : undefined}
-          />
-          {errors.latitude ? (
-            <FieldError>{errors.latitude}</FieldError>
-          ) : (
-            <FieldDescription>Between -90 and 90.</FieldDescription>
+        <Controller
+          name="latitude"
+          control={form.control}
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor="manual-latitude">Latitude</FieldLabel>
+              <Input
+                {...field}
+                id="manual-latitude"
+                inputMode="decimal"
+                placeholder="-6.2146"
+                autoComplete="off"
+                aria-invalid={fieldState.invalid}
+              />
+              {fieldState.invalid ? (
+                <FieldError errors={[fieldState.error]} />
+              ) : (
+                <FieldDescription>Between -90 and 90.</FieldDescription>
+              )}
+            </Field>
           )}
-        </Field>
+        />
 
-        <Field data-invalid={errors.longitude ? true : undefined}>
-          <FieldLabel htmlFor="manual-longitude">Longitude</FieldLabel>
-          <Input
-            id="manual-longitude"
-            inputMode="decimal"
-            value={longitude}
-            onChange={(event) => setLongitude(event.target.value)}
-            placeholder="106.8451"
-            autoComplete="off"
-            aria-invalid={errors.longitude ? true : undefined}
-          />
-          {errors.longitude ? (
-            <FieldError>{errors.longitude}</FieldError>
-          ) : (
-            <FieldDescription>Between -180 and 180.</FieldDescription>
+        <Controller
+          name="longitude"
+          control={form.control}
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor="manual-longitude">Longitude</FieldLabel>
+              <Input
+                {...field}
+                id="manual-longitude"
+                inputMode="decimal"
+                placeholder="106.8451"
+                autoComplete="off"
+                aria-invalid={fieldState.invalid}
+              />
+              {fieldState.invalid ? (
+                <FieldError errors={[fieldState.error]} />
+              ) : (
+                <FieldDescription>Between -180 and 180.</FieldDescription>
+              )}
+            </Field>
           )}
-        </Field>
+        />
       </div>
 
-      <Field data-invalid={errors.timezone ? true : undefined}>
-        <FieldLabel htmlFor="manual-timezone">Timezone</FieldLabel>
-        <TimezoneCombobox
-          id="manual-timezone"
-          value={timezone}
-          onChange={setTimezone}
-          timezones={timezones}
-          disabled={timezones.length === 0}
-          invalid={Boolean(errors.timezone)}
-        />
-        {errors.timezone ? (
-          <FieldError>{errors.timezone}</FieldError>
-        ) : (
-          <FieldDescription>
-            {timezoneError ??
-              "IANA timezone for these coordinates. It is prefilled from this computer."}
-          </FieldDescription>
+      <Controller
+        name="timezone"
+        control={form.control}
+        render={({ field, fieldState }) => (
+          <Field data-invalid={fieldState.invalid}>
+            <FieldLabel htmlFor="manual-timezone">Timezone</FieldLabel>
+            <TimezoneCombobox
+              id="manual-timezone"
+              value={field.value}
+              onChange={field.onChange}
+              timezones={timezones}
+              disabled={timezones.length === 0}
+              invalid={fieldState.invalid}
+            />
+            {fieldState.invalid ? (
+              <FieldError errors={[fieldState.error]} />
+            ) : (
+              <FieldDescription>
+                {timezoneError ??
+                  "IANA timezone for these coordinates. It is prefilled from this computer."}
+              </FieldDescription>
+            )}
+          </Field>
         )}
-      </Field>
+      />
 
       <Button type="submit" variant="outline" className="self-start">
         Use these coordinates
