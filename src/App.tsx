@@ -5,9 +5,8 @@ import { Toaster } from "@/components/ui/toast";
 function App() {
   return (
     <ThemeProvider defaultTheme="system" storageKey="nida-theme">
-      <Toaster>
-        <BootGate />
-      </Toaster>
+      <BootGate />
+      <Toaster />
     </ThemeProvider>
   );
 }
