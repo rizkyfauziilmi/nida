@@ -3,8 +3,7 @@ import type { AppSettings } from "@/lib/settings";
 
 type SettingsContextValue = {
   settings: AppSettings;
-  /** Re-run onboarding with the current values prefilled. */
-  reconfigure: () => void;
+  save: (settings: AppSettings) => Promise<AppSettings>;
   /** Delete saved settings and return to a fresh onboarding. */
   reset: () => Promise<void>;
 };

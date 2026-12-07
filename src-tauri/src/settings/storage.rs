@@ -20,7 +20,8 @@ use super::validate::validate;
 pub const SETTINGS_FILE: &str = "settings.json";
 const SETTINGS_KEY: &str = "settings";
 /// Bump this when the persisted shape changes and add a migration.
-pub const SETTINGS_VERSION: u32 = 1;
+pub const SETTINGS_VERSION: u32 = 2;
+const PREVIOUS_SETTINGS_VERSION: u32 = 1;
 
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -45,7 +46,7 @@ pub fn load_from(backend: &dyn SettingsBackend) -> Result<Option<AppSettings>, S
     let persisted: PersistedSettings = serde_json::from_value(value)
         .map_err(|error| SettingsError::corrupt(format!("settings could not be read: {error}")))?;
 
-    if persisted.version != SETTINGS_VERSION {
+    if persisted.version != SETTINGS_VERSION && persisted.version != PREVIOUS_SETTINGS_VERSION {
         return Err(SettingsError::unsupported_version(format!(
             "settings version {} is not supported (expected {SETTINGS_VERSION})",
             persisted.version
@@ -53,6 +54,10 @@ pub fn load_from(backend: &dyn SettingsBackend) -> Result<Option<AppSettings>, S
     }
 
     validate(&persisted.settings)?;
+
+    if persisted.version == PREVIOUS_SETTINGS_VERSION {
+        return save_to(backend, &persisted.settings).map(Some);
+    }
 
     Ok(Some(persisted.settings))
 }
@@ -186,6 +191,7 @@ mod tests {
                 timezone: "Asia/Jakarta".to_string(),
             },
             calculation: CalculationPreferences::default(),
+            notifications: Default::default(),
         }
     }
 
@@ -207,6 +213,53 @@ mod tests {
             load_from(&backend).expect("load should succeed"),
             Some(settings)
         );
+    }
+
+    #[test]
+    fn saves_notification_preferences() {
+        let backend = MemoryBackend::default();
+        let mut settings = settings();
+        settings.notifications.enabled = false;
+        settings.notifications.pre_reminder_enabled = false;
+        settings.notifications.pre_reminder_minutes = 15;
+
+        save_to(&backend, &settings).expect("save should succeed");
+
+        assert_eq!(
+            load_from(&backend).expect("load should succeed"),
+            Some(settings)
+        );
+    }
+
+    #[test]
+    fn migrates_version_one_settings_without_losing_existing_choices() {
+        let backend = MemoryBackend::default();
+        let mut legacy_settings = settings();
+        legacy_settings.calculation.method = CalculationMethod::Egyptian;
+        let mut legacy_settings =
+            serde_json::to_value(legacy_settings).expect("legacy settings should serialize");
+        legacy_settings
+            .as_object_mut()
+            .expect("settings should be an object")
+            .remove("notifications");
+        backend
+            .write(&json!({
+                "version": PREVIOUS_SETTINGS_VERSION,
+                "settings": legacy_settings
+            }))
+            .expect("legacy settings should be written");
+
+        let migrated = load_from(&backend)
+            .expect("migration should succeed")
+            .expect("settings should exist");
+        let stored = backend
+            .read()
+            .expect("read should succeed")
+            .expect("migrated settings should be stored");
+
+        assert_eq!(migrated.calculation.method, CalculationMethod::Egyptian);
+        assert_eq!(migrated.notifications, Default::default());
+        assert_eq!(stored["version"], json!(SETTINGS_VERSION));
     }
 
     #[test]

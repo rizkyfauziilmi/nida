@@ -3,6 +3,7 @@ import {
   type CalculationMethod,
   type HighLatitudeRule,
   type Madhab,
+  type PolarEstimation,
   PRAYER_LABELS,
   type Prayer,
   type Rounding,
@@ -14,7 +15,7 @@ type Option<Value extends string> = {
   description: string;
 };
 
-/** Named methods offered during onboarding. `other` stays a settings-only option. */
+/** Named calculation methods. */
 export const METHOD_OPTIONS: Option<CalculationMethod>[] = [
   {
     value: "muslimWorldLeague",
@@ -94,6 +95,15 @@ export const METHOD_OPTIONS: Option<CalculationMethod>[] = [
   },
 ];
 
+export const CALCULATION_METHOD_OPTIONS: Option<CalculationMethod>[] = [
+  ...METHOD_OPTIONS,
+  {
+    value: "other",
+    label: "Custom angles",
+    description: "Set custom Fajr and Isha twilight angles.",
+  },
+];
+
 export const MADHAB_OPTIONS: Option<Madhab>[] = [
   {
     value: "shafi",
@@ -104,6 +114,20 @@ export const MADHAB_OPTIONS: Option<Madhab>[] = [
     value: "hanafi",
     label: "Hanafi",
     description: "A later Asr time.",
+  },
+];
+
+export const POLAR_ESTIMATION_OPTIONS: Option<PolarEstimation>[] = [
+  {
+    value: "nearestLatitude",
+    label: "Nearest latitude",
+    description: "Estimate times using the nearest latitude with a normal day.",
+  },
+  {
+    value: "reference45",
+    label: "45° reference latitude",
+    description:
+      "Estimate times using a fixed 45° latitude in the same hemisphere.",
   },
 ];
 
@@ -143,8 +167,8 @@ const ROUNDING_LABELS: Record<Rounding, string> = {
 
 export function methodLabel(method: CalculationMethod): string {
   return (
-    METHOD_OPTIONS.find((option) => option.value === method)?.label ??
-    "Custom angles"
+    CALCULATION_METHOD_OPTIONS.find((option) => option.value === method)
+      ?.label ?? method
   );
 }
 
@@ -157,6 +181,13 @@ export function madhabLabel(madhab: Madhab): string {
 export function highLatitudeLabel(rule: HighLatitudeRule): string {
   return (
     HIGH_LATITUDE_OPTIONS.find((option) => option.value === rule)?.label ?? rule
+  );
+}
+
+export function polarEstimationLabel(estimation: PolarEstimation): string {
+  return (
+    POLAR_ESTIMATION_OPTIONS.find((option) => option.value === estimation)
+      ?.label ?? estimation
   );
 }
 

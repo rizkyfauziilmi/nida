@@ -42,7 +42,7 @@ Prayer times are calculated **locally on your machine**, so Nida works offline a
 | System tray (show window, quit) | ✅ Available |
 | Tray prayer schedule with next-prayer countdown | ✅ Available |
 | Launch at login | ✅ Available |
-| Native desktop notifications with pre-reminder | ✅ Available |
+| Native notifications with configurable pre-reminders | ✅ Available |
 | Adhan audio, per-prayer mute, and volume | 💡 Roadmap |
 | Qibla direction | 💡 Roadmap |
 | Hijri calendar | 💡 Roadmap |
@@ -55,7 +55,7 @@ Closing the main window hides it to the tray instead of quitting. The tray menu 
 
 Launch at login is off by default. When enabled in Settings, Nida starts hidden in the tray at sign-in; turn it off there to stop the OS entry.
 
-Native notifications announce each prayer when its time arrives and ten minutes before. They work while Nida runs in the tray, even with the window closed. A reminder missed while the computer was suspended is skipped instead of replayed.
+When enabled, native notifications announce each prayer at its time. An optional pre-reminder can be set to 5, 10, 15, or 30 minutes. Notifications work while Nida runs in the tray, even with the window closed. A reminder missed while the computer was suspended is skipped instead of replayed.
 
 ## Screenshots
 
@@ -191,9 +191,10 @@ nida/
 │   │   └── settings-context.tsx
 │   ├── components/
 │   │   ├── ui/                 # shadcn/ui primitives
+│   │   ├── calculation-fields.tsx # Shared onboarding/settings controls
 │   │   └── theme-provider.tsx  # Light / dark / system theme
 │   ├── lib/                    # Typed IPC wrappers and pure helpers
-│   │   ├── calculation.ts      # Method and madhab labels
+│   │   ├── calculation.ts      # Calculation choices and labels
 │   │   ├── datetime.ts         # Timezone-aware date helpers
 │   │   ├── locations.ts        # City and timezone commands
 │   │   ├── onboarding.ts       # Onboarding draft model
@@ -237,8 +238,10 @@ The prayer-time engine lives in `src-tauri` and is exposed to the frontend throu
 
 ## Configuration
 
-Settings are chosen during onboarding and stored locally in `settings.json` in
-the app data directory. Nothing is uploaded.
+Onboarding appears the first time Nida starts and after **Reset Nida**. After
+setup, location, calculation, and notification settings can be edited directly
+on the Settings page. Choices are stored locally in `settings.json` in the app
+data directory; nothing is uploaded.
 
 | Setting | Default | Notes |
 | --- | --- | --- |
@@ -247,21 +250,17 @@ the app data directory. Nothing is uploaded.
 | Asr juristic method | Shafi'i | Hanafi is available |
 | High-latitude rule | Recommended | Resolved from latitude using the MWL 2009 zones |
 | Polar day/night | Nearest latitude | Estimated times are labelled, never silently treated as exact |
-| Rounding | Method default | Stored in settings; the UI currently shows the method default |
-| Per-prayer adjustment | 0 minutes | Stored in settings; editing will arrive with the notification controls |
+| Rounding | Method default | Editable in Settings: method default, nearest, up, or none |
+| Per-prayer adjustment | 0 minutes | Editable in Settings for each prayer, from -60 to +60 minutes |
+| Notifications | On | Toggle prayer-time notifications and optional pre-reminders in Settings |
+| Pre-reminder | On, 10 minutes | Disable it or choose 5, 10, 15, or 30 minutes before prayer |
 | Launch at login | Off | Managed by the OS from Settings; Nida starts hidden in the tray |
-
-Rounding overrides and per-prayer adjustments are supported by the settings
-model, but they are not editable in the app yet. The review and settings pages
-show their current values.
 
 Launch at login is not stored in `settings.json`; the operating system entry is
 the source of truth. In development the entry points at the current build, so
 disable it before switching back to a release build.
 
-The pre-reminder is fixed at ten minutes and notifications are always on for
-v0.1; a toggle and sound controls will follow with the audio work. On Linux, a
-desktop notification daemon is required (GNOME and KDE ship one).
+On Linux, a desktop notification daemon is required (GNOME and KDE ship one).
 
 ## Privacy
 
@@ -293,7 +292,7 @@ Nida is a reminder tool, not a replacement for your local prayer schedule. When 
 - [x] Local prayer-time engine in Rust (unit-tested)
 - [x] First-run onboarding with offline city search
 - [x] Location and calculation settings
-- [ ] Rounding and per-prayer adjustment controls
+- [x] Rounding and per-prayer adjustment controls
 - [x] Desktop notifications and pre-reminders
 - [x] System tray menu (show window, quit)
 - [x] Tray prayer schedule and next-prayer countdown

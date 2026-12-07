@@ -3,7 +3,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import type { City } from "@/lib/locations";
-import { freshDraft, type OnboardingDraft } from "@/lib/onboarding";
+import { freshDraft } from "@/lib/onboarding";
 import type { AppSettings } from "@/lib/settings";
 import { OnboardingFlow } from "./onboarding-flow";
 
@@ -87,44 +87,85 @@ describe("OnboardingFlow", () => {
         madhab: "shafi",
         highLatitudeRule: "recommended",
       }),
+      notifications: {
+        enabled: true,
+        preReminderEnabled: true,
+        preReminderMinutes: 10,
+      },
     });
   });
 
-  test("prefills a reconfigure and can cancel", async () => {
+  test("uses the complete calculation controls and requires custom angles", async () => {
     mockCitySearch();
     const user = userEvent.setup();
-    const onSubmit = vi.fn<(settings: AppSettings) => Promise<void>>(
-      async () => {},
-    );
-    const onCancel = vi.fn();
-    const initial: OnboardingDraft = {
-      location: {
-        cityId: jakarta.id,
-        label: "Jakarta, Indonesia",
-        latitude: jakarta.latitude,
-        longitude: jakarta.longitude,
-        timezone: jakarta.timezone,
-      },
-      calculation: freshDraft().calculation,
-    };
 
     render(
       <OnboardingFlow
-        initial={initial}
-        onSubmit={onSubmit}
-        onCancel={onCancel}
+        initial={{
+          location: {
+            cityId: jakarta.id,
+            label: "Jakarta, Indonesia",
+            latitude: jakarta.latitude,
+            longitude: jakarta.longitude,
+            timezone: jakarta.timezone,
+          },
+          calculation: freshDraft().calculation,
+        }}
+        onSubmit={vi.fn(async () => {})}
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: /continue/i }));
+    expect(
+      screen.getByRole("combobox", { name: "Polar day/night estimation" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Nida's default and a common choice worldwide."),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("The standard Asr calculation, used by most schools."),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/move a prayer time earlier or later/i),
+    ).toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole("combobox", { name: "Calculation method" }),
+    );
+    await user.click(
+      await screen.findByRole("option", { name: "Custom angles" }),
+    );
+    const continueButton = screen.getByRole("button", { name: /continue/i });
+    expect(continueButton).toBeDisabled();
+
+    await user.type(
+      screen.getByRole("spinbutton", { name: "Fajr angle" }),
+      "20",
+    );
+    expect(continueButton).toBeDisabled();
+    await user.type(
+      screen.getByRole("spinbutton", { name: "Isha angle" }),
+      "18",
+    );
+    expect(continueButton).toBeEnabled();
+  });
+
+  test("starts with the first-run onboarding flow", () => {
+    mockCitySearch();
+
+    render(
+      <OnboardingFlow
+        initial={freshDraft()}
+        onSubmit={vi.fn(async () => {})}
       />,
     );
 
     expect(
-      screen.getByRole("heading", { name: "Update your setup" }),
+      screen.getByRole("heading", { name: "Welcome to Nida" }),
     ).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /continue/i })).toBeEnabled();
-
-    await user.click(screen.getByRole("button", { name: "Cancel" }));
-
-    expect(onCancel).toHaveBeenCalledTimes(1);
-    expect(onSubmit).not.toHaveBeenCalled();
+    expect(
+      screen.queryByRole("button", { name: "Cancel" }),
+    ).not.toBeInTheDocument();
   });
 
   test("shows a save error and stays on review", async () => {

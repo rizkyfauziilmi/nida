@@ -31,25 +31,32 @@ const settings: AppSettings = {
     rounding: "nearest",
     customAngles: null,
   },
+  notifications: {
+    enabled: true,
+    preReminderEnabled: true,
+    preReminderMinutes: 10,
+  },
 };
 
 function renderSettings(overrides?: {
-  reconfigure?: () => void;
+  save?: (next: AppSettings) => Promise<AppSettings>;
   reset?: () => Promise<void>;
 }) {
-  const reconfigure = overrides?.reconfigure ?? vi.fn();
+  const save =
+    overrides?.save ??
+    vi.fn<(next: AppSettings) => Promise<AppSettings>>(async (next) => next);
   const reset =
     overrides?.reset ?? vi.fn<() => Promise<void>>(async () => undefined);
 
   render(
     <ThemeProvider>
-      <SettingsProvider value={{ settings, reconfigure, reset }}>
+      <SettingsProvider value={{ settings, save, reset }}>
         <SettingsRoute />
       </SettingsProvider>
     </ThemeProvider>,
   );
 
-  return { reconfigure, reset };
+  return { save, reset };
 }
 
 beforeEach(() => {
@@ -60,6 +67,10 @@ beforeEach(() => {
 
     if (command === "set_launch_at_login") {
       return (payload as { enabled: boolean }).enabled;
+    }
+
+    if (command === "list_timezones") {
+      return ["Asia/Jakarta", "UTC"];
     }
 
     return null;
@@ -73,24 +84,185 @@ afterEach(() => {
 });
 
 describe("SettingsRoute", () => {
-  test("summarizes the saved location and calculation", () => {
+  test("shows editable location and calculation settings without setup access", () => {
     renderSettings();
 
-    expect(screen.getByText("Jakarta, Indonesia")).toBeInTheDocument();
-    expect(screen.getByText("-6.2146, 106.8451")).toBeInTheDocument();
-    expect(screen.getByText("Muslim World League")).toBeInTheDocument();
-    expect(screen.getByText("Shafi'i")).toBeInTheDocument();
-    expect(screen.getByText("Nearest minute")).toBeInTheDocument();
-    expect(screen.getByText("Fajr -2 min, Isha +3 min")).toBeInTheDocument();
+    expect(screen.getAllByText("Jakarta, Indonesia").length).toBeGreaterThan(0);
+    expect(
+      screen.getByRole("tab", { name: "Coordinates" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("combobox", { name: "Calculation method" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("combobox", { name: "Asr calculation" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("combobox", { name: "High latitude rule" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("combobox", { name: "Polar day/night estimation" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("combobox", { name: "Rounding" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Nida's default and a common choice worldwide."),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("The standard Asr calculation, used by most schools."),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("spinbutton", { name: "Fajr (min)" })).toHaveValue(
+      -2,
+    );
+    expect(
+      screen.getByRole("switch", { name: "Prayer notifications" }),
+    ).toHaveAttribute("aria-checked", "true");
+    expect(
+      screen.getByRole("switch", { name: "Pre-reminder" }),
+    ).toHaveAttribute("aria-checked", "true");
+    expect(
+      screen.getByRole("combobox", { name: "Reminder time before prayer" }),
+    ).toHaveTextContent("10 minutes");
+    expect(
+      screen.queryByRole("button", { name: "Change setup" }),
+    ).not.toBeInTheDocument();
   });
 
-  test("starts reconfigure from the change setup button", async () => {
+  test("saves rounding and custom calculation angles", async () => {
     const user = userEvent.setup();
-    const { reconfigure } = renderSettings();
+    const { save } = renderSettings();
 
-    await user.click(screen.getByRole("button", { name: "Change setup" }));
+    await user.click(screen.getByRole("combobox", { name: "Rounding" }));
+    await user.click(await screen.findByRole("option", { name: "Round up" }));
+    await user.click(
+      screen.getByRole("combobox", { name: "Calculation method" }),
+    );
+    await user.click(
+      await screen.findByRole("option", { name: "Custom angles" }),
+    );
 
-    expect(reconfigure).toHaveBeenCalledTimes(1);
+    await user.type(
+      screen.getByRole("spinbutton", { name: "Fajr angle" }),
+      "19.5",
+    );
+    await user.type(
+      screen.getByRole("spinbutton", { name: "Isha angle" }),
+      "17.5",
+    );
+    await user.click(screen.getByRole("button", { name: "Save changes" }));
+
+    await waitFor(() => {
+      expect(save).toHaveBeenCalledWith({
+        ...settings,
+        calculation: {
+          ...settings.calculation,
+          method: "other",
+          rounding: "up",
+          customAngles: { fajr: 19.5, isha: 17.5 },
+        },
+      });
+    });
+  });
+
+  test("saves notification toggles and the selected lead time", async () => {
+    const user = userEvent.setup();
+    const { save } = renderSettings();
+
+    await user.click(
+      screen.getByRole("combobox", { name: "Reminder time before prayer" }),
+    );
+    await user.click(await screen.findByRole("option", { name: "15 minutes" }));
+    await user.click(screen.getByRole("switch", { name: "Pre-reminder" }));
+    expect(
+      screen.getByRole("combobox", { name: "Reminder time before prayer" }),
+    ).toBeDisabled();
+    await user.click(
+      screen.getByRole("switch", { name: "Prayer notifications" }),
+    );
+    expect(
+      screen.getByRole("switch", { name: "Pre-reminder" }),
+    ).toHaveAttribute("aria-disabled", "true");
+    await user.click(screen.getByRole("button", { name: "Save changes" }));
+
+    await waitFor(() => {
+      expect(save).toHaveBeenCalledWith({
+        ...settings,
+        notifications: {
+          enabled: false,
+          preReminderEnabled: false,
+          preReminderMinutes: 15,
+        },
+      });
+    });
+  });
+
+  test("saves edited calculation and manual location settings", async () => {
+    const user = userEvent.setup();
+    const { save } = renderSettings();
+
+    await user.clear(screen.getByRole("spinbutton", { name: "Fajr (min)" }));
+    await user.type(
+      screen.getByRole("spinbutton", { name: "Fajr (min)" }),
+      "5",
+    );
+    await user.click(screen.getByRole("tab", { name: "Coordinates" }));
+
+    const latitude = await screen.findByRole("textbox", { name: "Latitude" });
+    const longitude = screen.getByRole("textbox", { name: "Longitude" });
+    expect(latitude).toHaveValue("-6.21462");
+    expect(longitude).toHaveValue("106.84513");
+
+    await user.clear(latitude);
+    await user.type(latitude, "-6.2");
+    await user.click(
+      screen.getByRole("button", { name: "Use these coordinates" }),
+    );
+    await user.click(screen.getByRole("button", { name: "Save changes" }));
+
+    await waitFor(() => {
+      expect(save).toHaveBeenCalledWith({
+        ...settings,
+        location: {
+          cityId: null,
+          label: "Custom location (-6.2000, 106.8451)",
+          latitude: -6.2,
+          longitude: 106.84513,
+          timezone: "Asia/Jakarta",
+        },
+        calculation: {
+          ...settings.calculation,
+          adjustmentsMinutes: {
+            ...settings.calculation.adjustmentsMinutes,
+            fajr: 5,
+          },
+        },
+      });
+    });
+  });
+
+  test("shows a save error and keeps the draft for retry", async () => {
+    const user = userEvent.setup();
+    const save = vi.fn<(next: AppSettings) => Promise<AppSettings>>(
+      async () => {
+        throw new Error("Could not write settings");
+      },
+    );
+    renderSettings({ save });
+
+    await user.clear(screen.getByRole("spinbutton", { name: "Fajr (min)" }));
+    await user.type(
+      screen.getByRole("spinbutton", { name: "Fajr (min)" }),
+      "4",
+    );
+    await user.click(screen.getByRole("button", { name: "Save changes" }));
+
+    expect(
+      await screen.findByText("Could not write settings"),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("spinbutton", { name: "Fajr (min)" })).toHaveValue(
+      4,
+    );
   });
 
   test("toggles launch at login", async () => {

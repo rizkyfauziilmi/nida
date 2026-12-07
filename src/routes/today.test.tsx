@@ -30,6 +30,11 @@ const settings: AppSettings = {
     rounding: null,
     customAngles: null,
   },
+  notifications: {
+    enabled: true,
+    preReminderEnabled: true,
+    preReminderMinutes: 10,
+  },
 };
 
 const nowMs = Date.parse("2026-12-06T00:00:00Z");
@@ -86,7 +91,7 @@ describe("TodayRoute", () => {
       <SettingsProvider
         value={{
           settings,
-          reconfigure: vi.fn(),
+          save: vi.fn(async (next) => next),
           reset: vi.fn().mockResolvedValue(undefined),
         }}
       >

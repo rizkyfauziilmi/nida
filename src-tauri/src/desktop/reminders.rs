@@ -9,14 +9,11 @@
 
 use std::collections::HashSet;
 
-use crate::prayer::PrayerTimesResponse;
+use crate::{prayer::PrayerTimesResponse, settings::NotificationPreferences};
 
 use super::schedule::{TRAY_PRAYERS, clock};
 
-/// How long before the prayer the pre-reminder fires.
-pub const PRE_REMINDER_MINUTES: i64 = 10;
-
-const PRE_REMINDER_MS: i64 = PRE_REMINDER_MINUTES * 60_000;
+const MILLIS_PER_MINUTE: i64 = 60_000;
 /// A trigger older than this is stale: the app was suspended or closed.
 const GRACE_MS: i64 = 5 * 60_000;
 /// Fired triggers are pruned once they are older than both shown days.
@@ -26,6 +23,7 @@ const RETENTION_MS: i64 = 2 * 24 * 60 * 60 * 1000;
 pub struct Reminder {
     /// Trigger instant, used to deduplicate across ticks.
     pub trigger_ms: i64,
+    pub is_pre_reminder: bool,
     pub title: String,
     pub body: String,
 }
@@ -36,6 +34,7 @@ pub struct Reminder {
 pub fn due(
     today: &PrayerTimesResponse,
     tomorrow: &PrayerTimesResponse,
+    preferences: &NotificationPreferences,
     now_ms: i64,
     sent: &mut HashSet<i64>,
 ) -> Vec<Reminder> {
@@ -47,18 +46,26 @@ pub fn due(
         .chain(tomorrow.times.iter())
         .filter(|time| TRAY_PRAYERS.contains(&time.prayer))
         .flat_map(|time| {
+            let pre_reminder_ms = i64::from(preferences.pre_reminder_minutes) * MILLIS_PER_MINUTE;
             [
                 (
-                    time.epoch_ms - PRE_REMINDER_MS,
-                    format!("{} in {PRE_REMINDER_MINUTES} minutes", time.prayer.label()),
+                    time.epoch_ms - pre_reminder_ms,
+                    format!(
+                        "{} in {} minutes",
+                        time.prayer.label(),
+                        preferences.pre_reminder_minutes
+                    ),
+                    true,
                 ),
                 (
                     time.epoch_ms,
                     format!("It is time for {}", time.prayer.label()),
+                    false,
                 ),
             ]
-            .map(|(trigger_ms, title)| Reminder {
+            .map(|(trigger_ms, title, is_pre_reminder)| Reminder {
                 trigger_ms,
+                is_pre_reminder,
                 title,
                 body: format!("Scheduled for {}.", clock(&time.local)),
             })
@@ -71,7 +78,11 @@ pub fn due(
         sent.insert(reminder.trigger_ms);
     }
 
-    due
+    due.into_iter()
+        .filter(|reminder| {
+            preferences.enabled && (!reminder.is_pre_reminder || preferences.pre_reminder_enabled)
+        })
+        .collect()
 }
 
 #[cfg(test)]
@@ -103,7 +114,7 @@ mod tests {
         }
     }
 
-    const PRE: i64 = PRE_REMINDER_MS;
+    const PRE: i64 = 10 * MILLIS_PER_MINUTE;
 
     fn today() -> PrayerTimesResponse {
         response(
@@ -129,7 +140,13 @@ mod tests {
     #[test]
     fn fires_the_pre_reminder_ten_minutes_before() {
         let mut sent = HashSet::new();
-        let reminders = due(&today(), &tomorrow(), 29 * PRE, &mut sent);
+        let reminders = due(
+            &today(),
+            &tomorrow(),
+            &NotificationPreferences::default(),
+            29 * PRE,
+            &mut sent,
+        );
 
         assert_eq!(reminders.len(), 1);
         assert_eq!(reminders[0].title, "Dhuhr in 10 minutes");
@@ -138,9 +155,62 @@ mod tests {
     }
 
     #[test]
+    fn uses_the_selected_pre_reminder_interval() {
+        let preferences = NotificationPreferences {
+            pre_reminder_minutes: 5,
+            ..NotificationPreferences::default()
+        };
+        let mut sent = HashSet::new();
+        let reminders = due(
+            &today(),
+            &tomorrow(),
+            &preferences,
+            30 * PRE - 5 * MILLIS_PER_MINUTE,
+            &mut sent,
+        );
+
+        assert_eq!(reminders.len(), 1);
+        assert_eq!(reminders[0].title, "Dhuhr in 5 minutes");
+    }
+
+    #[test]
+    fn disables_pre_reminders_without_disabling_prayer_notifications() {
+        let preferences = NotificationPreferences {
+            pre_reminder_enabled: false,
+            ..NotificationPreferences::default()
+        };
+        let mut sent = HashSet::new();
+
+        assert!(due(&today(), &tomorrow(), &preferences, 29 * PRE, &mut sent).is_empty());
+        let reminders = due(&today(), &tomorrow(), &preferences, 30 * PRE, &mut sent);
+
+        assert_eq!(reminders.len(), 1);
+        assert_eq!(reminders[0].title, "It is time for Dhuhr");
+    }
+
+    #[test]
+    fn disabled_notifications_skip_due_reminders_without_replaying_them() {
+        let mut preferences = NotificationPreferences {
+            enabled: false,
+            ..NotificationPreferences::default()
+        };
+        let mut sent = HashSet::new();
+
+        assert!(due(&today(), &tomorrow(), &preferences, 30 * PRE, &mut sent).is_empty());
+        preferences.enabled = true;
+        assert!(due(&today(), &tomorrow(), &preferences, 30 * PRE, &mut sent).is_empty());
+    }
+
+    #[test]
     fn fires_at_the_prayer_time() {
         let mut sent = HashSet::new();
-        let reminders = due(&today(), &tomorrow(), 30 * PRE, &mut sent);
+        let reminders = due(
+            &today(),
+            &tomorrow(),
+            &NotificationPreferences::default(),
+            30 * PRE,
+            &mut sent,
+        );
 
         assert_eq!(reminders.len(), 1);
         assert_eq!(reminders[0].title, "It is time for Dhuhr");
@@ -149,8 +219,20 @@ mod tests {
     #[test]
     fn does_not_repeat_an_already_sent_reminder() {
         let mut sent = HashSet::new();
-        let first = due(&today(), &tomorrow(), 30 * PRE, &mut sent);
-        let second = due(&today(), &tomorrow(), 30 * PRE + 1, &mut sent);
+        let first = due(
+            &today(),
+            &tomorrow(),
+            &NotificationPreferences::default(),
+            30 * PRE,
+            &mut sent,
+        );
+        let second = due(
+            &today(),
+            &tomorrow(),
+            &NotificationPreferences::default(),
+            30 * PRE + 1,
+            &mut sent,
+        );
 
         assert_eq!(first.len(), 1);
         assert!(second.is_empty());
@@ -159,7 +241,13 @@ mod tests {
     #[test]
     fn skips_triggers_that_are_too_old() {
         let mut sent = HashSet::new();
-        let reminders = due(&today(), &tomorrow(), 30 * PRE + GRACE_MS, &mut sent);
+        let reminders = due(
+            &today(),
+            &tomorrow(),
+            &NotificationPreferences::default(),
+            30 * PRE + GRACE_MS,
+            &mut sent,
+        );
 
         assert!(reminders.is_empty());
     }
@@ -168,13 +256,28 @@ mod tests {
     fn does_not_remind_for_sunrise() {
         let mut sent = HashSet::new();
 
-        assert!(due(&today(), &tomorrow(), 20 * PRE, &mut sent).is_empty());
+        assert!(
+            due(
+                &today(),
+                &tomorrow(),
+                &NotificationPreferences::default(),
+                20 * PRE,
+                &mut sent
+            )
+            .is_empty()
+        );
     }
 
     #[test]
     fn rolls_over_to_tomorrows_fajr() {
         let mut sent = HashSet::new();
-        let reminders = due(&today(), &tomorrow(), 80 * PRE - PRE, &mut sent);
+        let reminders = due(
+            &today(),
+            &tomorrow(),
+            &NotificationPreferences::default(),
+            80 * PRE - PRE,
+            &mut sent,
+        );
 
         assert_eq!(reminders.len(), 1);
         assert_eq!(reminders[0].title, "Fajr in 10 minutes");

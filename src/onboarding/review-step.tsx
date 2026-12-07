@@ -4,6 +4,7 @@ import {
   highLatitudeLabel,
   madhabLabel,
   methodLabel,
+  polarEstimationLabel,
   roundingLabel,
 } from "@/lib/calculation";
 import { coordinatesLabel, type OnboardingDraft } from "@/lib/onboarding";
@@ -68,6 +69,16 @@ export function ReviewStep({ draft }: { draft: OnboardingDraft }) {
             label="High latitude"
             value={highLatitudeLabel(calculation.highLatitudeRule)}
           />
+          <Detail
+            label="Polar day/night"
+            value={polarEstimationLabel(calculation.polarEstimation)}
+          />
+          {calculation.customAngles && (
+            <Detail
+              label="Custom angles"
+              value={`Fajr ${calculation.customAngles.fajr}°, Isha ${calculation.customAngles.isha}°`}
+            />
+          )}
           <Detail
             label="Rounding"
             value={roundingLabel(calculation.rounding)}

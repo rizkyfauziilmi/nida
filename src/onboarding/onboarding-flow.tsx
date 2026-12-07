@@ -32,12 +32,9 @@ const STEPS = [
 export function OnboardingFlow({
   initial,
   onSubmit,
-  onCancel,
 }: {
   initial: OnboardingDraft;
   onSubmit: (settings: AppSettings) => Promise<void>;
-  /** Present only when the user is changing an existing setup. */
-  onCancel?: () => void;
 }) {
   const [draft, setDraft] = useState<OnboardingDraft>(initial);
   const [stepIndex, setStepIndex] = useState(0);
@@ -46,7 +43,13 @@ export function OnboardingFlow({
 
   const step = STEPS[stepIndex];
   const isReview = step.id === "review";
-  const canContinue = step.id !== "location" || draft.location !== null;
+  const canContinue =
+    step.id === "location"
+      ? draft.location !== null
+      : step.id === "calculation"
+        ? draft.calculation.method !== "other" ||
+          draft.calculation.customAngles !== null
+        : true;
 
   const goTo = (nextIndex: number) => {
     setError(null);
@@ -88,12 +91,11 @@ export function OnboardingFlow({
 
           <div>
             <h1 className="font-heading text-2xl leading-snug font-medium">
-              {onCancel ? "Update your setup" : "Welcome to Nida"}
+              Welcome to Nida
             </h1>
             <CardDescription className="mt-1">
-              {onCancel
-                ? "Change your location or calculation choices. Nothing leaves this device."
-                : "A calm, offline prayer companion. Three short steps to get started."}
+              A calm, offline prayer companion. Three short steps to get
+              started.
             </CardDescription>
           </div>
 
@@ -180,18 +182,7 @@ export function OnboardingFlow({
                 <ArrowLeft aria-hidden="true" />
                 Back
               </Button>
-            ) : (
-              onCancel && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  onClick={onCancel}
-                  disabled={submitting}
-                >
-                  Cancel
-                </Button>
-              )
-            )}
+            ) : null}
           </div>
 
           {isReview ? (
@@ -200,11 +191,7 @@ export function OnboardingFlow({
               onClick={handleSubmit}
               disabled={submitting || draft.location === null}
             >
-              {submitting
-                ? "Saving…"
-                : onCancel
-                  ? "Save changes"
-                  : "Start Nida"}
+              {submitting ? "Saving…" : "Start Nida"}
               {!submitting && <ArrowRight aria-hidden="true" />}
             </Button>
           ) : (

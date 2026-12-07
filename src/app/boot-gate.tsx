@@ -16,11 +16,7 @@ import {
 } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
 import { describeError, errorCode } from "@/lib/errors";
-import {
-  draftFromSettings,
-  freshDraft,
-  type OnboardingDraft,
-} from "@/lib/onboarding";
+import { freshDraft, type OnboardingDraft } from "@/lib/onboarding";
 import {
   type AppSettings,
   getSettings,
@@ -33,12 +29,7 @@ import { SettingsProvider } from "./settings-context";
 
 type BootState =
   | { status: "loading" }
-  | {
-      status: "onboarding";
-      initial: OnboardingDraft;
-      /** Settings to restore if the user cancels a reconfigure. */
-      original: AppSettings | null;
-    }
+  | { status: "onboarding"; initial: OnboardingDraft }
   | { status: "ready"; settings: AppSettings }
   | { status: "recovery"; message: string }
   | { status: "error"; message: string };
@@ -60,11 +51,7 @@ export function BootGate() {
         setState(
           settings
             ? { status: "ready", settings }
-            : {
-                status: "onboarding",
-                initial: freshDraft(),
-                original: null,
-              },
+            : { status: "onboarding", initial: freshDraft() },
         );
       })
       .catch((error: unknown) => {
@@ -91,16 +78,10 @@ export function BootGate() {
     };
   }, [load]);
 
-  const startOnboarding = (
-    initial: OnboardingDraft,
-    original: AppSettings | null,
-  ) => {
-    setState({ status: "onboarding", initial, original });
-  };
-
-  const handleSave = async (settings: AppSettings) => {
+  const persistSettings = async (settings: AppSettings) => {
     const saved = await saveSettings(settings);
     setState({ status: "ready", settings: saved });
+    return saved;
   };
 
   if (state.status === "loading") {
@@ -140,24 +121,19 @@ export function BootGate() {
         message={state.message}
         onReset={async () => {
           await resetSettings();
-          startOnboarding(freshDraft(), null);
+          setState({ status: "onboarding", initial: freshDraft() });
         }}
       />
     );
   }
 
   if (state.status === "onboarding") {
-    const original = state.original;
-
     return (
       <OnboardingFlow
         initial={state.initial}
-        onSubmit={handleSave}
-        onCancel={
-          original
-            ? () => setState({ status: "ready", settings: original })
-            : undefined
-        }
+        onSubmit={async (settings) => {
+          await persistSettings(settings);
+        }}
       />
     );
   }
@@ -166,11 +142,10 @@ export function BootGate() {
     <SettingsProvider
       value={{
         settings: state.settings,
-        reconfigure: () =>
-          startOnboarding(draftFromSettings(state.settings), state.settings),
+        save: persistSettings,
         reset: async () => {
           await resetSettings();
-          startOnboarding(freshDraft(), null);
+          setState({ status: "onboarding", initial: freshDraft() });
         },
       }}
     >

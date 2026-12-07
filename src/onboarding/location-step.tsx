@@ -51,10 +51,7 @@ export function LocationStep({
         </TabsContent>
 
         <TabsContent value="manual">
-          <ManualLocationForm
-            initial={value?.cityId === null ? value : null}
-            onSelect={onChange}
-          />
+          <ManualLocationForm initial={value} onSelect={onChange} />
         </TabsContent>
       </Tabs>
 
@@ -103,6 +100,12 @@ function ManualLocationForm({
   const [errors, setErrors] = useState<ManualLocationErrors>({});
   const [timezones, setTimezones] = useState<string[]>([]);
   const [timezoneError, setTimezoneError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setLatitude(initial ? String(initial.latitude) : "");
+    setLongitude(initial ? String(initial.longitude) : "");
+    setTimezone(initial?.timezone ?? defaultTimezone());
+  }, [initial]);
 
   useEffect(() => {
     let active = true;

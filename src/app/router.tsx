@@ -68,8 +68,8 @@ const routes = [
 ];
 
 export function AppRouter() {
-  // Create the router when the shell mounts so a fresh onboarding, reset, or
-  // cancelled reconfigure always returns to Today instead of a stale page.
+  // Create the router when the shell mounts so a reset returns to Today instead
+  // of reopening the stale settings page.
   const [router] = useState(() =>
     createMemoryRouter(routes, { initialEntries: ["/"] }),
   );

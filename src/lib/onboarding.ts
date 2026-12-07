@@ -3,6 +3,7 @@ import {
   type AppSettings,
   type CalculationPreferences,
   defaultCalculation,
+  defaultNotifications,
   type LocationSelection,
 } from "./settings";
 
@@ -15,16 +16,16 @@ export function freshDraft(): OnboardingDraft {
   return { location: null, calculation: defaultCalculation() };
 }
 
-export function draftFromSettings(settings: AppSettings): OnboardingDraft {
-  return { location: settings.location, calculation: settings.calculation };
-}
-
 export function draftToSettings(draft: OnboardingDraft): AppSettings | null {
   if (!draft.location) {
     return null;
   }
 
-  return { location: draft.location, calculation: draft.calculation };
+  return {
+    location: draft.location,
+    calculation: draft.calculation,
+    notifications: defaultNotifications(),
+  };
 }
 
 export function locationFromCity(city: City): LocationSelection {

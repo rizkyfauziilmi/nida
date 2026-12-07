@@ -1,5 +1,4 @@
 import {
-  Compass,
   MapPin,
   Monitor,
   Moon,
@@ -11,6 +10,7 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useSettings } from "@/app/settings-context";
+import { CalculationFields } from "@/components/calculation-fields";
 import { useTheme } from "@/components/theme-provider";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import {
@@ -33,18 +33,23 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
-import {
-  adjustmentSummary,
-  highLatitudeLabel,
-  madhabLabel,
-  methodLabel,
-  roundingLabel,
-} from "@/lib/calculation";
 import { getLaunchAtLogin, setLaunchAtLogin } from "@/lib/desktop";
 import { describeError } from "@/lib/errors";
-import { coordinatesLabel } from "@/lib/onboarding";
+import type {
+  LocationSelection,
+  NotificationPreferences,
+  ReminderMinutes,
+} from "@/lib/settings";
+import { LocationStep } from "@/onboarding/location-step";
 
 const THEMES = [
   { value: "light", label: "Light", icon: Sun },
@@ -52,14 +57,30 @@ const THEMES = [
   { value: "system", label: "System", icon: Monitor },
 ] as const;
 
+const PRE_REMINDER_MINUTES: ReminderMinutes[] = [5, 10, 15, 30];
+
 export function SettingsRoute() {
-  const { settings, reconfigure, reset } = useSettings();
+  const { settings, save, reset } = useSettings();
   const { theme, setTheme } = useTheme();
+  const [draft, setDraft] = useState(settings);
+  const [calculationFieldsKey, setCalculationFieldsKey] = useState(0);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [resetError, setResetError] = useState<string | null>(null);
   const [resetting, setResetting] = useState(false);
   const [launchAtLogin, setLaunchAtLoginState] = useState<boolean | null>(null);
   const [startupError, setStartupError] = useState<string | null>(null);
   const [savingStartup, setSavingStartup] = useState(false);
+  const [saving, setSaving] = useState(false);
+
+  const dirty = JSON.stringify(draft) !== JSON.stringify(settings);
+
+  const updateNotifications = (update: Partial<NotificationPreferences>) => {
+    setDraft((current) => ({
+      ...current,
+      notifications: { ...current.notifications, ...update },
+    }));
+    setSaveError(null);
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -80,6 +101,34 @@ export function SettingsRoute() {
       cancelled = true;
     };
   }, []);
+
+  const handleSave = async () => {
+    setSaveError(null);
+    if (
+      draft.calculation.method === "other" &&
+      draft.calculation.customAngles === null
+    ) {
+      setSaveError("Enter both Fajr and Isha angles between 0 and 30 degrees.");
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const saved = await save(draft);
+      setDraft(saved);
+      setCalculationFieldsKey((key) => key + 1);
+    } catch (error) {
+      setSaveError(describeError(error));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDiscard = () => {
+    setDraft(settings);
+    setCalculationFieldsKey((key) => key + 1);
+    setSaveError(null);
+  };
 
   const handleLaunchAtLogin = async (next: boolean) => {
     if (launchAtLogin === null) {
@@ -115,15 +164,20 @@ export function SettingsRoute() {
       <header>
         <h1 className="text-2xl font-semibold tracking-tight">Settings</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Everything stays on this device.
+          Change your location and prayer calculations here. Everything stays on
+          this device.
         </p>
       </header>
 
-      {resetError && (
+      {(saveError || resetError) && (
         <Alert variant="destructive">
           <ShieldCheck aria-hidden="true" />
-          <AlertTitle>Settings could not be reset</AlertTitle>
-          <AlertDescription>{resetError}</AlertDescription>
+          <AlertTitle>
+            {saveError
+              ? "Settings could not be saved"
+              : "Settings could not be reset"}
+          </AlertTitle>
+          <AlertDescription>{saveError ?? resetError}</AlertDescription>
         </Alert>
       )}
 
@@ -133,23 +187,16 @@ export function SettingsRoute() {
             <MapPin className="size-4" aria-hidden="true" />
             Location
           </CardTitle>
-          <CardDescription>{settings.location.label}</CardDescription>
+          <CardDescription>{draft.location.label}</CardDescription>
         </CardHeader>
         <CardContent>
-          <dl className="divide-y divide-border/60">
-            <Detail
-              label="Coordinates"
-              value={coordinatesLabel(settings.location)}
-            />
-            <Detail label="Timezone" value={settings.location.timezone} />
-          </dl>
+          <LocationStep
+            value={draft.location}
+            onChange={(location: LocationSelection) =>
+              setDraft((current) => ({ ...current, location }))
+            }
+          />
         </CardContent>
-        <CardFooter className="justify-end">
-          <Button variant="outline" onClick={reconfigure}>
-            <Compass aria-hidden="true" />
-            Change setup
-          </Button>
-        </CardFooter>
       </Card>
 
       <Card>
@@ -159,33 +206,134 @@ export function SettingsRoute() {
             Calculation
           </CardTitle>
           <CardDescription>
-            These choices were saved during onboarding.
+            Choose how prayer times are calculated and adjusted.
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <dl className="divide-y divide-border/60">
-            <Detail
-              label="Method"
-              value={methodLabel(settings.calculation.method)}
-            />
-            <Detail
-              label="Asr"
-              value={madhabLabel(settings.calculation.madhab)}
-            />
-            <Detail
-              label="High latitude"
-              value={highLatitudeLabel(settings.calculation.highLatitudeRule)}
-            />
-            <Detail
-              label="Rounding"
-              value={roundingLabel(settings.calculation.rounding)}
-            />
-            <Detail
-              label="Adjustments"
-              value={adjustmentSummary(settings.calculation.adjustmentsMinutes)}
-            />
-          </dl>
+          <CalculationFields
+            key={calculationFieldsKey}
+            idPrefix="settings-calculation"
+            value={draft.calculation}
+            onChange={(calculation) => {
+              setDraft((current) => ({ ...current, calculation }));
+              setSaveError(null);
+            }}
+          />
         </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Notifications</CardTitle>
+          <CardDescription>
+            Choose when Nida can show local prayer reminders.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-5">
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex flex-col gap-1">
+              <span
+                id="notifications-enabled-label"
+                className="text-sm font-medium"
+              >
+                Prayer notifications
+              </span>
+              <span className="text-xs text-muted-foreground">
+                Notify when each prayer begins.
+              </span>
+            </div>
+            <Switch
+              id="notifications-enabled"
+              checked={draft.notifications.enabled}
+              onCheckedChange={(enabled) => updateNotifications({ enabled })}
+              disabled={saving}
+              aria-labelledby="notifications-enabled-label"
+            />
+          </div>
+
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex flex-col gap-1">
+              <span
+                id="pre-reminder-enabled-label"
+                className="text-sm font-medium"
+              >
+                Pre-reminder
+              </span>
+              <span className="text-xs text-muted-foreground">
+                Also remind me before prayer time.
+              </span>
+            </div>
+            <Switch
+              id="pre-reminder-enabled"
+              checked={draft.notifications.preReminderEnabled}
+              onCheckedChange={(preReminderEnabled) =>
+                updateNotifications({ preReminderEnabled })
+              }
+              disabled={!draft.notifications.enabled || saving}
+              aria-labelledby="pre-reminder-enabled-label"
+            />
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <label
+              htmlFor="pre-reminder-minutes"
+              className="text-sm font-medium"
+            >
+              Reminder time before prayer
+            </label>
+            <Select
+              items={PRE_REMINDER_MINUTES.map((minutes) => ({
+                value: String(minutes),
+                label: `${minutes} minutes`,
+              }))}
+              value={String(draft.notifications.preReminderMinutes)}
+              onValueChange={(next) => {
+                const minutes = PRE_REMINDER_MINUTES.find(
+                  (option) => String(option) === next,
+                );
+                if (minutes) {
+                  updateNotifications({ preReminderMinutes: minutes });
+                }
+              }}
+            >
+              <SelectTrigger
+                id="pre-reminder-minutes"
+                className="w-full"
+                disabled={
+                  !draft.notifications.enabled ||
+                  !draft.notifications.preReminderEnabled ||
+                  saving
+                }
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {PRE_REMINDER_MINUTES.map((minutes) => (
+                  <SelectItem key={minutes} value={String(minutes)}>
+                    {minutes} minutes
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        </CardContent>
+        <CardFooter className="justify-end gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={handleDiscard}
+            disabled={!dirty || saving}
+          >
+            Discard changes
+          </Button>
+          <Button
+            type="button"
+            onClick={handleSave}
+            disabled={!dirty || saving}
+          >
+            {saving ? "Saving…" : "Save changes"}
+          </Button>
+        </CardFooter>
       </Card>
 
       <Card>
@@ -306,15 +454,6 @@ export function SettingsRoute() {
           </AlertDialog>
         </CardFooter>
       </Card>
-    </div>
-  );
-}
-
-function Detail({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="flex items-start justify-between gap-4 py-2">
-      <dt className="text-sm text-muted-foreground">{label}</dt>
-      <dd className="text-right text-sm font-medium">{value}</dd>
     </div>
   );
 }

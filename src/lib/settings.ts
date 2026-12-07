@@ -29,9 +29,18 @@ export type CalculationPreferences = {
   customAngles: CustomAngles | null;
 };
 
+export type ReminderMinutes = 5 | 10 | 15 | 30;
+
+export type NotificationPreferences = {
+  enabled: boolean;
+  preReminderEnabled: boolean;
+  preReminderMinutes: ReminderMinutes;
+};
+
 export type AppSettings = {
   location: LocationSelection;
   calculation: CalculationPreferences;
+  notifications: NotificationPreferences;
 };
 
 export type SettingsErrorCode =
@@ -41,6 +50,7 @@ export type SettingsErrorCode =
   | "invalid_timezone"
   | "invalid_adjustment"
   | "invalid_custom_angles"
+  | "invalid_notifications"
   | "storage";
 
 export type SettingsError = {
@@ -64,6 +74,14 @@ export function defaultCalculation(): CalculationPreferences {
     },
     rounding: null,
     customAngles: null,
+  };
+}
+
+export function defaultNotifications(): NotificationPreferences {
+  return {
+    enabled: true,
+    preReminderEnabled: true,
+    preReminderMinutes: 10,
   };
 }
 

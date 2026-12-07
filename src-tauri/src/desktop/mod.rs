@@ -142,7 +142,7 @@ fn spawn_updates<R: Runtime>(app: AppHandle<R>, items: Option<TrayScheduleItems<
 
                 if let Some(items) = &items {
                     let current = match &day {
-                        Ok((today, tomorrow)) => schedule::build(today, tomorrow, now_ms),
+                        Ok((today, tomorrow, _)) => schedule::build(today, tomorrow, now_ms),
                         Err(message) => TraySchedule::unavailable(*message),
                     };
 
@@ -152,8 +152,9 @@ fn spawn_updates<R: Runtime>(app: AppHandle<R>, items: Option<TrayScheduleItems<
                     }
                 }
 
-                if let Ok((today, tomorrow)) = &day {
-                    for reminder in reminders::due(today, tomorrow, now_ms, &mut sent) {
+                if let Ok((today, tomorrow, preferences)) = &day {
+                    for reminder in reminders::due(today, tomorrow, preferences, now_ms, &mut sent)
+                    {
                         notify(&app, &reminder);
                     }
                 }
@@ -183,7 +184,14 @@ fn notify<R: Runtime>(app: &AppHandle<R>, reminder: &reminders::Reminder) {
 
 fn load_day<R: Runtime>(
     app: &AppHandle<R>,
-) -> Result<(PrayerTimesResponse, PrayerTimesResponse), &'static str> {
+) -> Result<
+    (
+        PrayerTimesResponse,
+        PrayerTimesResponse,
+        settings::NotificationPreferences,
+    ),
+    &'static str,
+> {
     let settings = match settings::load_current(app) {
         Ok(Some(settings)) => settings,
         Ok(None) => return Err("Set up Nida to see prayer times"),
@@ -204,7 +212,7 @@ fn load_day<R: Runtime>(
         prayer::calculate(request(&settings, today)),
         prayer::calculate(request(&settings, tomorrow)),
     ) {
-        (Ok(today), Ok(tomorrow)) => Ok((today, tomorrow)),
+        (Ok(today), Ok(tomorrow)) => Ok((today, tomorrow, settings.notifications)),
         _ => Err("Prayer times unavailable"),
     }
 }

@@ -17,6 +17,7 @@ const MAX_LABEL_CHARS: usize = 120;
 pub fn validate(settings: &AppSettings) -> Result<(), SettingsError> {
     validate_location(settings)?;
     validate_calculation(settings)?;
+    validate_notifications(settings)?;
 
     Ok(())
 }
@@ -60,6 +61,16 @@ fn validate_location(settings: &AppSettings) -> Result<(), SettingsError> {
     location.timezone.parse::<Tz>().map_err(|_| {
         SettingsError::invalid_timezone(format!("unknown IANA timezone: {:?}", location.timezone))
     })?;
+
+    Ok(())
+}
+
+fn validate_notifications(settings: &AppSettings) -> Result<(), SettingsError> {
+    if ![5, 10, 15, 30].contains(&settings.notifications.pre_reminder_minutes) {
+        return Err(SettingsError::invalid_notifications(
+            "pre-reminder minutes must be one of 5, 10, 15, or 30",
+        ));
+    }
 
     Ok(())
 }
@@ -129,6 +140,7 @@ mod tests {
                 timezone: "Asia/Jakarta".to_string(),
             },
             calculation: CalculationPreferences::default(),
+            notifications: Default::default(),
         }
     }
 
@@ -204,6 +216,19 @@ mod tests {
         assert_eq!(
             error.code,
             super::super::error::SettingsErrorCode::InvalidAdjustment
+        );
+    }
+
+    #[test]
+    fn rejects_unsupported_pre_reminder_minutes() {
+        let mut input = settings();
+        input.notifications.pre_reminder_minutes = 7;
+
+        let error = validate(&input).expect_err("pre-reminder minutes must use a preset");
+
+        assert_eq!(
+            error.code,
+            super::super::error::SettingsErrorCode::InvalidNotifications
         );
     }
 

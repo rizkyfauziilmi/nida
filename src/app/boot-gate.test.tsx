@@ -30,6 +30,11 @@ const settings: AppSettings = {
     rounding: null,
     customAngles: null,
   },
+  notifications: {
+    enabled: true,
+    preReminderEnabled: true,
+    preReminderMinutes: 10,
+  },
 };
 
 const emptyPrayerTimes = {
@@ -110,7 +115,7 @@ describe("BootGate", () => {
     expect(screen.getByRole("link", { name: "Settings" })).toBeInTheDocument();
   });
 
-  test("restores the saved settings when a reconfigure is cancelled", async () => {
+  test("only returns to onboarding after Reset Nida", async () => {
     const user = userEvent.setup();
 
     mockBackend({ getSettings: () => settings });
@@ -119,18 +124,15 @@ describe("BootGate", () => {
 
     await screen.findByRole("heading", { name: "Jakarta, Indonesia" });
     await user.click(screen.getByRole("link", { name: "Settings" }));
-    await user.click(
-      await screen.findByRole("button", { name: "Change setup" }),
-    );
+    expect(
+      screen.queryByRole("button", { name: "Change setup" }),
+    ).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Reset Nida" }));
+    await user.click(screen.getByRole("button", { name: "Reset" }));
 
     expect(
-      await screen.findByRole("heading", { name: "Update your setup" }),
-    ).toBeInTheDocument();
-
-    await user.click(screen.getByRole("button", { name: "Cancel" }));
-
-    expect(
-      await screen.findByRole("heading", { name: "Jakarta, Indonesia" }),
+      await screen.findByRole("heading", { name: "Welcome to Nida" }),
     ).toBeInTheDocument();
   });
 
