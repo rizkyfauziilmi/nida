@@ -41,9 +41,17 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "@/components/ui/toast";
-import { getLaunchAtLogin, setLaunchAtLogin } from "@/lib/desktop";
+import {
+  getAdhanPlaying,
+  getLaunchAtLogin,
+  previewAdhan,
+  setLaunchAtLogin,
+  stopAdhan,
+} from "@/lib/desktop";
 import { describeError } from "@/lib/errors";
 import type {
+  AdhanPrayer,
+  AdhanPreferences,
   DesktopPreferences,
   LocationSelection,
   NotificationPreferences,
@@ -58,11 +66,24 @@ const THEMES = [
 ] as const;
 
 const PRE_REMINDER_MINUTES: ReminderMinutes[] = [5, 10, 15, 30];
-type SettingsGroup = "location" | "calculation" | "notifications" | "startup";
+const ADHAN_PRAYERS: { id: AdhanPrayer; label: string }[] = [
+  { id: "fajr", label: "Fajr" },
+  { id: "dhuhr", label: "Dhuhr" },
+  { id: "asr", label: "Asr" },
+  { id: "maghrib", label: "Maghrib" },
+  { id: "isha", label: "Isha" },
+];
+type SettingsGroup =
+  | "location"
+  | "calculation"
+  | "notifications"
+  | "adhan"
+  | "startup";
 const SETTINGS_GROUP_LABELS: Record<SettingsGroup, string> = {
   location: "Location",
   calculation: "Calculation settings",
   notifications: "Notification settings",
+  adhan: "Adhan audio settings",
   startup: "Startup settings",
 };
 
@@ -77,6 +98,7 @@ export function SettingsRoute() {
   const [resetting, setResetting] = useState(false);
   const [launchAtLogin, setLaunchAtLoginState] = useState<boolean | null>(null);
   const [savingStartup, setSavingStartup] = useState(false);
+  const [adhanPlaying, setAdhanPlaying] = useState(false);
 
   const updateSettings = (
     group: SettingsGroup,
@@ -134,6 +156,46 @@ export function SettingsRoute() {
     }));
   };
 
+  const updateAdhan = (update: Partial<AdhanPreferences>) => {
+    updateSettings("adhan", (current) => ({
+      ...current,
+      adhan: { ...current.adhan, ...update },
+    }));
+  };
+
+  const handlePreviewAdhan = async () => {
+    try {
+      await previewAdhan(draftRef.current.adhan.volume);
+      setAdhanPlaying(true);
+      toast.add({
+        id: "settings-adhan-preview",
+        title: "Adhan preview started",
+        type: "success",
+      });
+    } catch (error) {
+      toast.add({
+        id: "settings-adhan-preview",
+        title: "Adhan preview could not start",
+        description: describeError(error),
+        type: "error",
+      });
+    }
+  };
+
+  const handleStopAdhan = async () => {
+    try {
+      await stopAdhan();
+      setAdhanPlaying(false);
+    } catch (error) {
+      toast.add({
+        id: "settings-adhan-preview",
+        title: "Audio could not be stopped",
+        description: describeError(error),
+        type: "error",
+      });
+    }
+  };
+
   const updateDesktop = (update: Partial<DesktopPreferences>) => {
     updateSettings("startup", (current) => ({
       ...current,
@@ -163,6 +225,28 @@ export function SettingsRoute() {
 
     return () => {
       cancelled = true;
+    };
+  }, []);
+
+  // Playback can end on its own or start from the scheduler, so ask the backend.
+  useEffect(() => {
+    let cancelled = false;
+    const sync = () => {
+      getAdhanPlaying()
+        .then((playing) => {
+          if (!cancelled) {
+            setAdhanPlaying(playing);
+          }
+        })
+        .catch(() => {});
+    };
+
+    sync();
+    const timer = window.setInterval(sync, 1000);
+
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
     };
   }, []);
 
@@ -366,6 +450,116 @@ export function SettingsRoute() {
 
       <Card>
         <CardHeader>
+          <CardTitle>Adhan audio</CardTitle>
+          <CardDescription>
+            Play a local recording at prayer time. Audio is independent of
+            native notifications.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-5">
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex flex-col gap-1">
+              <span id="adhan-enabled-label" className="text-sm font-medium">
+                Play Adhan
+              </span>
+              <span className="text-xs text-muted-foreground">
+                Off by default. Turning this off stops scheduled playback.
+              </span>
+            </div>
+            <Switch
+              id="adhan-enabled"
+              checked={draft.adhan.enabled}
+              onCheckedChange={(enabled) => updateAdhan({ enabled })}
+              aria-labelledby="adhan-enabled-label"
+            />
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <div className="flex items-center justify-between gap-4">
+              <label htmlFor="adhan-volume" className="text-sm font-medium">
+                Volume
+              </label>
+              <output htmlFor="adhan-volume" className="text-sm tabular-nums">
+                {draft.adhan.volume}%
+              </output>
+            </div>
+            <input
+              id="adhan-volume"
+              type="range"
+              min="0"
+              max="100"
+              step="1"
+              value={draft.adhan.volume}
+              disabled={!draft.adhan.enabled}
+              aria-valuetext={`${draft.adhan.volume}%`}
+              onChange={(event) =>
+                updateAdhan({ volume: Number(event.currentTarget.value) })
+              }
+              className="w-full"
+            />
+            <p className="text-xs text-muted-foreground">
+              Preview plays only when requested. Use Nida’s tray menu to stop
+              audio while the app is in the background.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={!draft.adhan.enabled || adhanPlaying}
+              onClick={handlePreviewAdhan}
+            >
+              Preview Adhan
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={!draft.adhan.enabled || !adhanPlaying}
+              onClick={handleStopAdhan}
+            >
+              Stop audio
+            </Button>
+          </div>
+
+          <fieldset className="flex flex-col gap-3">
+            <legend className="text-sm font-medium">Mute Adhan for</legend>
+            {ADHAN_PRAYERS.map(({ id, label }) => {
+              const muted = draft.adhan.mutedPrayers.includes(id);
+              const labelId = `adhan-mute-${id}-label`;
+
+              return (
+                <div
+                  key={id}
+                  className="flex items-center justify-between gap-4"
+                >
+                  <span id={labelId} className="text-sm">
+                    {label}
+                  </span>
+                  <Switch
+                    id={`adhan-mute-${id}`}
+                    checked={muted}
+                    disabled={!draft.adhan.enabled}
+                    onCheckedChange={(nextMuted) =>
+                      updateAdhan({
+                        mutedPrayers: nextMuted
+                          ? [...draftRef.current.adhan.mutedPrayers, id]
+                          : draftRef.current.adhan.mutedPrayers.filter(
+                              (prayer) => prayer !== id,
+                            ),
+                      })
+                    }
+                    aria-labelledby={labelId}
+                  />
+                </div>
+              );
+            })}
+          </fieldset>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Sun className="size-4" aria-hidden="true" />
             Appearance
@@ -500,8 +694,8 @@ export function SettingsRoute() {
                 <AlertDialogTitle>Reset Nida?</AlertDialogTitle>
                 <AlertDialogDescription>
                   This removes your saved location, calculation, notification,
-                  and tray preferences. You will return to onboarding. Launch at
-                  login will turn on again when setup completes.
+                  Adhan, and tray preferences. You will return to onboarding.
+                  Launch at login will turn on again when setup completes.
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>

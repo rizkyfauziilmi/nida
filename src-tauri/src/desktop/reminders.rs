@@ -1,15 +1,17 @@
-//! Reminder decisions for native notifications.
+//! Pure due decisions for native notifications and local Adhan playback.
 //!
-//! Pure: given today's and tomorrow's schedule plus the current instant, decide
-//! which notifications are due. [`super`] owns the clock, the timer thread, and
-//! the actual system notification.
+//! Given both prayer schedules and the current instant, decide which outputs are
+//! due. [`super`] owns the clock, timer thread, and system/audio calls.
 //!
 //! A notification fires inside a short window after its trigger. Without that
 //! window, waking from suspend would replay every reminder that was missed.
 
 use std::collections::HashSet;
 
-use crate::{prayer::PrayerTimesResponse, settings::NotificationPreferences};
+use crate::{
+    prayer::{Prayer, PrayerTimesResponse},
+    settings::{AdhanPreferences, NotificationPreferences},
+};
 
 use super::schedule::{TRAY_PRAYERS, clock};
 
@@ -23,9 +25,27 @@ const RETENTION_MS: i64 = 2 * 24 * 60 * 60 * 1000;
 pub struct Reminder {
     /// Trigger instant, used to deduplicate across ticks.
     pub trigger_ms: i64,
-    pub is_pre_reminder: bool,
+    pub prayer: Prayer,
+    pub send_notification: bool,
+    pub play_adhan: bool,
     pub title: String,
     pub body: String,
+}
+
+impl Reminder {
+    pub fn notification_body(&self, adhan_started: bool, tray_available: bool) -> String {
+        if !adhan_started {
+            return self.body.clone();
+        }
+
+        let stop_hint = if tray_available {
+            "Stop it from the Nida tray menu."
+        } else {
+            "Stop it in Nida's audio settings."
+        };
+
+        format!("{} Adhan is playing. {stop_hint}", self.body)
+    }
 }
 
 /// Reminders due at `now_ms` that are not in `sent` yet.
@@ -34,7 +54,8 @@ pub struct Reminder {
 pub fn due(
     today: &PrayerTimesResponse,
     tomorrow: &PrayerTimesResponse,
-    preferences: &NotificationPreferences,
+    notifications: &NotificationPreferences,
+    adhan: &AdhanPreferences,
     now_ms: i64,
     sent: &mut HashSet<i64>,
 ) -> Vec<Reminder> {
@@ -46,14 +67,14 @@ pub fn due(
         .chain(tomorrow.times.iter())
         .filter(|time| TRAY_PRAYERS.contains(&time.prayer))
         .flat_map(|time| {
-            let pre_reminder_ms = i64::from(preferences.pre_reminder_minutes) * MILLIS_PER_MINUTE;
+            let pre_reminder_ms = i64::from(notifications.pre_reminder_minutes) * MILLIS_PER_MINUTE;
             [
                 (
                     time.epoch_ms - pre_reminder_ms,
                     format!(
                         "{} in {} minutes",
                         time.prayer.label(),
-                        preferences.pre_reminder_minutes
+                        notifications.pre_reminder_minutes
                     ),
                     true,
                 ),
@@ -65,7 +86,12 @@ pub fn due(
             ]
             .map(|(trigger_ms, title, is_pre_reminder)| Reminder {
                 trigger_ms,
-                is_pre_reminder,
+                prayer: time.prayer,
+                send_notification: notifications.enabled
+                    && (!is_pre_reminder || notifications.pre_reminder_enabled),
+                play_adhan: !is_pre_reminder
+                    && adhan.enabled
+                    && !adhan.muted_prayers.contains(&time.prayer),
                 title,
                 body: format!("Scheduled for {}.", clock(&time.local)),
             })
@@ -79,9 +105,7 @@ pub fn due(
     }
 
     due.into_iter()
-        .filter(|reminder| {
-            preferences.enabled && (!reminder.is_pre_reminder || preferences.pre_reminder_enabled)
-        })
+        .filter(|reminder| reminder.send_notification || reminder.play_adhan)
         .collect()
 }
 
@@ -144,11 +168,16 @@ mod tests {
             &today(),
             &tomorrow(),
             &NotificationPreferences::default(),
+            &AdhanPreferences {
+                enabled: true,
+                ..AdhanPreferences::default()
+            },
             29 * PRE,
             &mut sent,
         );
 
         assert_eq!(reminders.len(), 1);
+        assert!(!reminders[0].play_adhan);
         assert_eq!(reminders[0].title, "Dhuhr in 10 minutes");
         assert_eq!(reminders[0].body, "Scheduled for 11:55.");
         assert!(sent.contains(&(29 * PRE)));
@@ -165,6 +194,7 @@ mod tests {
             &today(),
             &tomorrow(),
             &preferences,
+            &AdhanPreferences::default(),
             30 * PRE - 5 * MILLIS_PER_MINUTE,
             &mut sent,
         );
@@ -181,8 +211,25 @@ mod tests {
         };
         let mut sent = HashSet::new();
 
-        assert!(due(&today(), &tomorrow(), &preferences, 29 * PRE, &mut sent).is_empty());
-        let reminders = due(&today(), &tomorrow(), &preferences, 30 * PRE, &mut sent);
+        assert!(
+            due(
+                &today(),
+                &tomorrow(),
+                &preferences,
+                &AdhanPreferences::default(),
+                29 * PRE,
+                &mut sent,
+            )
+            .is_empty()
+        );
+        let reminders = due(
+            &today(),
+            &tomorrow(),
+            &preferences,
+            &AdhanPreferences::default(),
+            30 * PRE,
+            &mut sent,
+        );
 
         assert_eq!(reminders.len(), 1);
         assert_eq!(reminders[0].title, "It is time for Dhuhr");
@@ -196,9 +243,102 @@ mod tests {
         };
         let mut sent = HashSet::new();
 
-        assert!(due(&today(), &tomorrow(), &preferences, 30 * PRE, &mut sent).is_empty());
+        assert!(
+            due(
+                &today(),
+                &tomorrow(),
+                &preferences,
+                &AdhanPreferences::default(),
+                30 * PRE,
+                &mut sent,
+            )
+            .is_empty()
+        );
         preferences.enabled = true;
-        assert!(due(&today(), &tomorrow(), &preferences, 30 * PRE, &mut sent).is_empty());
+        assert!(
+            due(
+                &today(),
+                &tomorrow(),
+                &preferences,
+                &AdhanPreferences::default(),
+                30 * PRE,
+                &mut sent,
+            )
+            .is_empty()
+        );
+    }
+
+    #[test]
+    fn plays_adhan_independently_of_notifications_and_respects_prayer_mutes() {
+        let notifications = NotificationPreferences {
+            enabled: false,
+            ..NotificationPreferences::default()
+        };
+        let adhan = AdhanPreferences {
+            enabled: true,
+            ..AdhanPreferences::default()
+        };
+        let mut sent = HashSet::new();
+        let reminders = due(
+            &today(),
+            &tomorrow(),
+            &notifications,
+            &adhan,
+            30 * PRE,
+            &mut sent,
+        );
+
+        assert_eq!(reminders.len(), 1);
+        assert!(!reminders[0].send_notification);
+        assert!(reminders[0].play_adhan);
+
+        let muted = AdhanPreferences {
+            muted_prayers: vec![Prayer::Dhuhr],
+            ..adhan
+        };
+        let mut sent = HashSet::new();
+        assert!(
+            due(
+                &today(),
+                &tomorrow(),
+                &notifications,
+                &muted,
+                30 * PRE,
+                &mut sent
+            )
+            .is_empty()
+        );
+    }
+
+    #[test]
+    fn notification_points_to_tray_stop_when_audio_starts() {
+        let mut sent = HashSet::new();
+        let adhan = AdhanPreferences {
+            enabled: true,
+            ..AdhanPreferences::default()
+        };
+        let reminder = due(
+            &today(),
+            &tomorrow(),
+            &NotificationPreferences::default(),
+            &adhan,
+            30 * PRE,
+            &mut sent,
+        )
+        .remove(0);
+
+        assert_eq!(
+            reminder.notification_body(true, true),
+            "Scheduled for 11:55. Adhan is playing. Stop it from the Nida tray menu."
+        );
+        assert_eq!(
+            reminder.notification_body(true, false),
+            "Scheduled for 11:55. Adhan is playing. Stop it in Nida's audio settings."
+        );
+        assert_eq!(
+            reminder.notification_body(false, true),
+            "Scheduled for 11:55."
+        );
     }
 
     #[test]
@@ -208,6 +348,7 @@ mod tests {
             &today(),
             &tomorrow(),
             &NotificationPreferences::default(),
+            &AdhanPreferences::default(),
             30 * PRE,
             &mut sent,
         );
@@ -223,6 +364,7 @@ mod tests {
             &today(),
             &tomorrow(),
             &NotificationPreferences::default(),
+            &AdhanPreferences::default(),
             30 * PRE,
             &mut sent,
         );
@@ -230,6 +372,7 @@ mod tests {
             &today(),
             &tomorrow(),
             &NotificationPreferences::default(),
+            &AdhanPreferences::default(),
             30 * PRE + 1,
             &mut sent,
         );
@@ -245,6 +388,7 @@ mod tests {
             &today(),
             &tomorrow(),
             &NotificationPreferences::default(),
+            &AdhanPreferences::default(),
             30 * PRE + GRACE_MS,
             &mut sent,
         );
@@ -261,6 +405,7 @@ mod tests {
                 &today(),
                 &tomorrow(),
                 &NotificationPreferences::default(),
+                &AdhanPreferences::default(),
                 20 * PRE,
                 &mut sent
             )
@@ -275,6 +420,7 @@ mod tests {
             &today(),
             &tomorrow(),
             &NotificationPreferences::default(),
+            &AdhanPreferences::default(),
             80 * PRE - PRE,
             &mut sent,
         );

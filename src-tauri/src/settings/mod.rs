@@ -13,7 +13,7 @@ mod validate;
 
 pub use error::{SettingsError, SettingsErrorCode};
 pub use model::{
-    AppSettings, CalculationPreferences, DesktopPreferences, LocationSelection,
+    AdhanPreferences, AppSettings, CalculationPreferences, DesktopPreferences, LocationSelection,
     NotificationPreferences, WindowCloseBehavior,
 };
 

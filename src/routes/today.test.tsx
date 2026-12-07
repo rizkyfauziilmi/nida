@@ -35,6 +35,7 @@ const settings: AppSettings = {
     preReminderEnabled: true,
     preReminderMinutes: 10,
   },
+  adhan: { enabled: false, volume: 70, mutedPrayers: [] },
   desktop: {
     startHidden: true,
     closeBehavior: "minimizeToTray",

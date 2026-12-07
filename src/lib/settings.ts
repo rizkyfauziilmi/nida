@@ -6,6 +6,7 @@ import type {
   HighLatitudeRule,
   Madhab,
   PolarEstimation,
+  Prayer,
   Rounding,
 } from "./prayer";
 
@@ -37,6 +38,14 @@ export type NotificationPreferences = {
   preReminderMinutes: ReminderMinutes;
 };
 
+export type AdhanPrayer = Exclude<Prayer, "sunrise">;
+
+export type AdhanPreferences = {
+  enabled: boolean;
+  volume: number;
+  mutedPrayers: AdhanPrayer[];
+};
+
 export type WindowCloseBehavior = "minimizeToTray" | "quitApplication";
 
 export type DesktopPreferences = {
@@ -48,6 +57,7 @@ export type AppSettings = {
   location: LocationSelection;
   calculation: CalculationPreferences;
   notifications: NotificationPreferences;
+  adhan: AdhanPreferences;
   desktop: DesktopPreferences;
 };
 
@@ -59,6 +69,7 @@ export type SettingsErrorCode =
   | "invalid_adjustment"
   | "invalid_custom_angles"
   | "invalid_notifications"
+  | "invalid_adhan"
   | "storage";
 
 export type SettingsError = {
@@ -90,6 +101,14 @@ export function defaultNotifications(): NotificationPreferences {
     enabled: true,
     preReminderEnabled: true,
     preReminderMinutes: 10,
+  };
+}
+
+export function defaultAdhan(): AdhanPreferences {
+  return {
+    enabled: false,
+    volume: 70,
+    mutedPrayers: [],
   };
 }
 

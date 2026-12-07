@@ -24,7 +24,9 @@ Prayer times are calculated **locally on your machine**, so Nida works offline a
 ## Status
 
 > [!IMPORTANT]
-> **Nida is in early development.** The desktop shell, local prayer-time engine, first-run onboarding with offline city search, local settings persistence, today view, settings page, system tray, launch at login, and native prayer notifications are in place. The tray shows today's prayer times and the countdown to the next prayer. Adhan audio is being built next. Interfaces and behavior may change.
+> **Nida is in early development.** The desktop shell, local prayer-time engine, first-run onboarding with offline city search, local settings persistence, today view, settings page, system tray, launch at login, and native prayer notifications are in place. The tray shows today's prayer times and the countdown to the next prayer. Adhan audio is desktop-only. Interfaces and behavior may change.
+
+Nida targets Windows, macOS, and Linux desktops only. It has no mobile build or mobile notification actions.
 
 ## Features
 
@@ -43,7 +45,7 @@ Prayer times are calculated **locally on your machine**, so Nida works offline a
 | Tray prayer schedule with next-prayer countdown | ✅ Available |
 | Launch at login | ✅ Available |
 | Native notifications with configurable pre-reminders | ✅ Available |
-| Adhan audio, per-prayer mute, and volume | 💡 Roadmap |
+| Adhan audio, per-prayer mute, and volume (desktop only) | ✅ Available |
 | Qibla direction | 💡 Roadmap |
 | Hijri calendar | 💡 Roadmap |
 | Iqamah offsets | 💡 Roadmap |
@@ -56,6 +58,8 @@ Closing the main window minimizes Nida to the tray by default, so prayer reminde
 New setups enable launch at login after onboarding; existing installations keep their current OS startup choice. Nida starts hidden in the tray by default. Change either behavior in Settings, or turn off **Launch at login** to remove the OS startup entry.
 
 When enabled, native notifications announce each prayer at its time. An optional pre-reminder can be set to 5, 10, 15, or 30 minutes. Notifications work while Nida runs in the tray, even with the window closed. A reminder missed while the computer was suspended is skipped instead of replayed.
+
+Adhan audio is separate from notifications and starts off. It uses a bundled recording, per-prayer mute controls, and an in-app volume setting. Preview requires an explicit click. While scheduled audio plays, choose **Stop Adhan** from Nida's tray menu; clearing the OS notification does not stop audio. Native notifications explain this tray control when both features are enabled, and point to Settings when the tray is unavailable. Audio playback remains desktop-only.
 
 ## Screenshots
 
@@ -81,6 +85,7 @@ When enabled, native notifications announce each prayer at its time. An optional
 | City search | Bundled [GeoNames](https://www.geonames.org/) subset, compiled into the binary |
 | Settings | [`tauri-plugin-store`](https://tauri.app/plugin/store/) JSON file in the app data directory |
 | Desktop lifecycle | [`tauri-plugin-single-instance`](https://tauri.app/plugin/single-instance/) |
+| Audio playback | [`rodio` 0.21.1](https://crates.io/crates/rodio) with local Ogg decoding |
 | Launch at login | [`tauri-plugin-autostart`](https://tauri.app/plugin/autostart/) |
 | Quality | [Biome](https://biomejs.dev) + [Vitest](https://vitest.dev) + [GitHub Actions](https://github.com/features/actions) |
 | Icons / type | [Lucide](https://lucide.dev) / [Geist](https://vercel.com/font) |
@@ -97,17 +102,17 @@ When enabled, native notifications announce each prayer at its time. An optional
     ```bash
     sudo apt update
     sudo apt install libwebkit2gtk-4.1-dev build-essential curl wget file \
-      libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev
+      libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev libasound2-dev
     ```
     On Arch:
     ```bash
     sudo pacman -S --needed webkit2gtk-4.1 base-devel curl wget file \
-      openssl appmenu-gtk-module libappindicator-gtk3 librsvg
+      openssl appmenu-gtk-module libappindicator-gtk3 librsvg alsa-lib
     ```
     On Fedora:
     ```bash
     sudo dnf install webkit2gtk4.1-devel openssl-devel curl wget file \
-      librsvg2-devel libayatana-appindicator-gtk3
+      librsvg2-devel libayatana-appindicator-gtk3 alsa-lib-devel
     sudo dnf group install "c-development"
     ```
     GNOME needs the AppIndicator extension for the tray:
@@ -199,7 +204,8 @@ nida/
 │   │   ├── locations.ts        # City and timezone commands
 │   │   ├── onboarding.ts       # Onboarding draft model
 │   │   ├── prayer.ts           # Prayer-time commands
-│   │   └── settings.ts         # Settings commands
+│   │   ├── settings.ts         # Settings commands
+│   │   └── desktop.ts          # Tray and audio commands
 │   ├── onboarding/             # Three-step first-run wizard
 │   ├── routes/                 # Today, settings, and credits pages
 │   ├── test/setup.ts           # jsdom + jest-dom setup
@@ -208,10 +214,11 @@ nida/
 │   └── index.css               # Tailwind entry + design tokens
 ├── src-tauri/                  # Rust backend
 │   ├── data/
-│   │   ├── README.md           # Dataset provenance and attribution
+│   │   ├── README.md           # Dataset and audio provenance
+│   │   ├── Beautiful_adhan.ogg # Bundled Adhan recording
 │   │   └── cities.tsv          # Bundled GeoNames subset
 │   ├── src/
-│   │   ├── desktop/            # Tray, reminders, close-to-tray, autostart
+│   │   ├── desktop/            # Tray, reminders, Adhan audio, autostart
 │   │   ├── lib.rs              # Tauri builder and command registration
 │   │   ├── main.rs
 │   │   ├── locations/          # Offline city search
@@ -252,8 +259,9 @@ data directory; nothing is uploaded.
 | Polar day/night | Nearest latitude | Estimated times are labelled, never silently treated as exact |
 | Rounding | Method default | Editable in Settings: method default, nearest, up, or none |
 | Per-prayer adjustment | 0 minutes | Editable in Settings for each prayer, from -60 to +60 minutes |
-| Notifications | On | Toggle prayer-time notifications and optional pre-reminders in Settings |
-| Pre-reminder | On, 10 minutes | Disable it or choose 5, 10, 15, or 30 minutes before prayer |
+| Notifications | On | Toggle native prayer-time notifications and optional pre-reminders in Settings |
+| Adhan audio | Off, 70% volume | Desktop-only local playback, independent of notifications; mute each prayer separately |
+| Pre-reminder | On, 10 minutes | Disable it or choose 5, 10, 15, or 30 minutes before prayer; never plays Adhan |
 | Launch at login | On for new setups | Managed by the OS from Settings; existing installations keep their current state |
 | Start hidden in the system tray | On | Applies to automatic startup; manual launches show the window |
 | When closing the window | Minimize to tray | Choose **Quit Application** to exit instead |
@@ -300,7 +308,7 @@ Nida is a reminder tool, not a replacement for your local prayer schedule. When 
 - [x] Tray prayer schedule and next-prayer countdown
 - [x] Launch at login
 - [ ] Optional automatic location detection
-- [ ] Adhan audio, volume, and per-prayer mute
+- [x] Adhan audio, volume, and per-prayer mute (desktop only)
 - [ ] Qibla direction
 - [ ] Hijri calendar
 - [ ] Iqamah offsets

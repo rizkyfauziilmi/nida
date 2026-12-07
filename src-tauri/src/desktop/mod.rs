@@ -9,6 +9,7 @@
 //! appindicator implementation), the app falls back to the normal behavior and
 //! exits when the window is closed. Reminders keep working either way.
 
+mod audio;
 pub(crate) mod commands;
 mod error;
 mod reminders;
@@ -16,7 +17,10 @@ mod schedule;
 
 use std::{
     collections::HashSet,
-    sync::atomic::{AtomicBool, Ordering},
+    sync::{
+        Arc,
+        atomic::{AtomicBool, Ordering},
+    },
     time::Duration,
 };
 
@@ -30,38 +34,57 @@ use tauri::{
 
 use crate::{
     prayer::{self, PrayerTimesRequest, PrayerTimesResponse},
-    settings::{self, AppSettings},
+    settings::{self, AdhanPreferences, AppSettings},
 };
 
+use audio::AdhanPlayer;
 use schedule::{TRAY_PRAYERS, TraySchedule};
 
 /// Set after the tray icon is created, so the close handler knows the app can
 /// stay alive without a visible window.
-#[derive(Default)]
 pub struct DesktopState {
     tray_ready: AtomicBool,
+    audio: Arc<AdhanPlayer>,
 }
 
 struct TrayScheduleItems<R: Runtime> {
     headline: MenuItem<R>,
     prayers: Vec<MenuItem<R>>,
+    stop_adhan: MenuItem<R>,
+}
+
+pub(crate) fn apply_adhan_preferences<R: Runtime>(
+    app: &AppHandle<R>,
+    preferences: &AdhanPreferences,
+) {
+    app.state::<DesktopState>()
+        .audio
+        .apply_preferences(preferences);
+}
+
+pub(crate) fn stop_audio<R: Runtime>(app: &AppHandle<R>) {
+    app.state::<DesktopState>().audio.stop();
 }
 
 pub fn setup<R: Runtime>(app: &App<R>) -> Result<(), Box<dyn std::error::Error>> {
-    app.manage(DesktopState::default());
-
     // Reminders are independent of the tray: a session without an appindicator
-    // must still get prayer notifications.
-    match build_tray(app) {
+    // must still get prayer notifications and local Adhan playback.
+    let tray = build_tray(app);
+    let audio = Arc::new(AdhanPlayer::default());
+    let tray_ready = tray.is_ok();
+    let _ = app.manage(DesktopState {
+        tray_ready: AtomicBool::new(tray_ready),
+        audio: audio.clone(),
+    });
+
+    match tray {
         Ok(items) => {
-            app.state::<DesktopState>()
-                .tray_ready
-                .store(true, Ordering::Relaxed);
-            spawn_updates(app.handle().clone(), Some(items));
+            monitor_audio(audio.clone(), items.stop_adhan.clone());
+            spawn_updates(app.handle().clone(), Some(items), audio);
             Ok(())
         }
         Err(error) => {
-            spawn_updates(app.handle().clone(), None);
+            spawn_updates(app.handle().clone(), None, audio);
             Err(error)
         }
     }
@@ -85,6 +108,9 @@ fn build_tray<R: Runtime>(
         .collect::<tauri::Result<Vec<_>>>()?;
     let separator_before = PredefinedMenuItem::separator(app)?;
     let separator_after = PredefinedMenuItem::separator(app)?;
+    let stop_adhan = MenuItemBuilder::with_id("stop-adhan", "Stop Adhan")
+        .enabled(false)
+        .build(app)?;
     let show = MenuItemBuilder::with_id("show", "Show Nida").build(app)?;
     let quit = MenuItemBuilder::with_id("quit", "Quit").build(app)?;
 
@@ -96,6 +122,7 @@ fn build_tray<R: Runtime>(
     }
     let menu = menu
         .item(&separator_after)
+        .item(&stop_adhan)
         .item(&show)
         .item(&quit)
         .build()?;
@@ -110,6 +137,7 @@ fn build_tray<R: Runtime>(
         .icon(icon)
         .menu(&menu)
         .on_menu_event(|app, event| match event.id().as_ref() {
+            "stop-adhan" => app.state::<DesktopState>().audio.stop(),
             "show" => show_main_window(app),
             "quit" => app.exit(0),
             _ => {}
@@ -126,10 +154,33 @@ fn build_tray<R: Runtime>(
         })
         .build(app)?;
 
-    Ok(TrayScheduleItems { headline, prayers })
+    Ok(TrayScheduleItems {
+        headline,
+        prayers,
+        stop_adhan,
+    })
 }
 
-fn spawn_updates<R: Runtime>(app: AppHandle<R>, items: Option<TrayScheduleItems<R>>) {
+fn monitor_audio<R: Runtime>(audio: Arc<AdhanPlayer>, stop_adhan: MenuItem<R>) {
+    let spawned = std::thread::Builder::new()
+        .name("nida-audio-monitor".to_string())
+        .spawn(move || {
+            loop {
+                let _ = stop_adhan.set_enabled(audio.is_playing());
+                std::thread::sleep(Duration::from_secs(1));
+            }
+        });
+
+    if let Err(error) = spawned {
+        eprintln!("Adhan tray control unavailable: {error}");
+    }
+}
+
+fn spawn_updates<R: Runtime>(
+    app: AppHandle<R>,
+    items: Option<TrayScheduleItems<R>>,
+    audio: Arc<AdhanPlayer>,
+) {
     let spawned = std::thread::Builder::new()
         .name("nida-updates".to_string())
         .spawn(move || {
@@ -142,7 +193,7 @@ fn spawn_updates<R: Runtime>(app: AppHandle<R>, items: Option<TrayScheduleItems<
 
                 if let Some(items) = &items {
                     let current = match &day {
-                        Ok((today, tomorrow, _)) => schedule::build(today, tomorrow, now_ms),
+                        Ok((today, tomorrow, _, _)) => schedule::build(today, tomorrow, now_ms),
                         Err(message) => TraySchedule::unavailable(*message),
                     };
 
@@ -152,10 +203,25 @@ fn spawn_updates<R: Runtime>(app: AppHandle<R>, items: Option<TrayScheduleItems<
                     }
                 }
 
-                if let Ok((today, tomorrow, preferences)) = &day {
-                    for reminder in reminders::due(today, tomorrow, preferences, now_ms, &mut sent)
+                if let Ok((today, tomorrow, notifications, adhan)) = &day {
+                    for reminder in
+                        reminders::due(today, tomorrow, notifications, adhan, now_ms, &mut sent)
                     {
-                        notify(&app, &reminder);
+                        let adhan_started = if reminder.play_adhan {
+                            match audio.play(Some(reminder.prayer), adhan.volume) {
+                                Ok(()) => true,
+                                Err(error) => {
+                                    eprintln!("Adhan playback failed: {error}");
+                                    false
+                                }
+                            }
+                        } else {
+                            false
+                        };
+
+                        if reminder.send_notification {
+                            notify(&app, &reminder, adhan_started);
+                        }
                     }
                 }
 
@@ -168,14 +234,21 @@ fn spawn_updates<R: Runtime>(app: AppHandle<R>, items: Option<TrayScheduleItems<
     }
 }
 
-fn notify<R: Runtime>(app: &AppHandle<R>, reminder: &reminders::Reminder) {
+fn notify<R: Runtime>(app: &AppHandle<R>, reminder: &reminders::Reminder, adhan_started: bool) {
     use tauri_plugin_notification::NotificationExt;
+
+    let body = reminder.notification_body(
+        adhan_started,
+        app.state::<DesktopState>()
+            .tray_ready
+            .load(Ordering::Relaxed),
+    );
 
     if let Err(error) = app
         .notification()
         .builder()
         .title(reminder.title.as_str())
-        .body(reminder.body.as_str())
+        .body(body)
         .show()
     {
         eprintln!("desktop notification failed: {error}");
@@ -189,6 +262,7 @@ fn load_day<R: Runtime>(
         PrayerTimesResponse,
         PrayerTimesResponse,
         settings::NotificationPreferences,
+        AdhanPreferences,
     ),
     &'static str,
 > {
@@ -212,7 +286,8 @@ fn load_day<R: Runtime>(
         prayer::calculate(request(&settings, today)),
         prayer::calculate(request(&settings, tomorrow)),
     ) {
-        (Ok(today), Ok(tomorrow)) => Ok((today, tomorrow, settings.notifications)),
+        (Ok(today), Ok(tomorrow)) => Ok((today, tomorrow, settings.notifications, settings.adhan)),
+
         _ => Err("Prayer times unavailable"),
     }
 }

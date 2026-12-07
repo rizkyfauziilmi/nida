@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::prayer::{
     Adjustments, CalculationMethod, CustomAngles, HighLatitudeRule, Madhab, PolarEstimation,
-    Rounding,
+    Prayer, Rounding,
 };
 
 /// Everything Nida needs to start without asking the user again.
@@ -19,6 +19,8 @@ pub struct AppSettings {
     pub calculation: CalculationPreferences,
     #[serde(default)]
     pub notifications: NotificationPreferences,
+    #[serde(default)]
+    pub adhan: AdhanPreferences,
     #[serde(default)]
     pub desktop: DesktopPreferences,
 }
@@ -63,6 +65,25 @@ impl Default for NotificationPreferences {
             enabled: true,
             pre_reminder_enabled: true,
             pre_reminder_minutes: 10,
+        }
+    }
+}
+
+/// Local Adhan playback preferences. Audio never follows notification state.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AdhanPreferences {
+    pub enabled: bool,
+    pub volume: u8,
+    pub muted_prayers: Vec<Prayer>,
+}
+
+impl Default for AdhanPreferences {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            volume: 70,
+            muted_prayers: Vec::new(),
         }
     }
 }
@@ -141,6 +162,7 @@ mod tests {
             })
         );
         assert_eq!(settings.notifications, NotificationPreferences::default());
+        assert_eq!(settings.adhan, AdhanPreferences::default());
         assert_eq!(settings.desktop, DesktopPreferences::default());
     }
 

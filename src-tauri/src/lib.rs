@@ -47,6 +47,9 @@ pub fn run() {
             settings::commands::reset_settings,
             desktop::commands::get_launch_at_login,
             desktop::commands::set_launch_at_login,
+            desktop::commands::preview_adhan,
+            desktop::commands::stop_adhan,
+            desktop::commands::adhan_playing,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

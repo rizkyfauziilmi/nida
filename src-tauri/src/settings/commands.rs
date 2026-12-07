@@ -33,11 +33,18 @@ pub async fn save_settings(
     app: AppHandle,
     settings: AppSettings,
 ) -> Result<AppSettings, SettingsError> {
-    run(app, move |backend| storage::save_to(backend, &settings)).await
+    let saved = run(app.clone(), move |backend| {
+        storage::save_to(backend, &settings)
+    })
+    .await?;
+    crate::desktop::apply_adhan_preferences(&app, &saved.adhan);
+    Ok(saved)
 }
 
 /// Delete persisted settings and return the app to onboarding.
 #[tauri::command]
 pub async fn reset_settings(app: AppHandle) -> Result<(), SettingsError> {
-    run(app, |backend| storage::reset(backend)).await
+    run(app.clone(), |backend| storage::reset(backend)).await?;
+    crate::desktop::stop_audio(&app);
+    Ok(())
 }

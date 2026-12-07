@@ -11,7 +11,8 @@ This file covers how to change the code safely.
 - **Shell:** Tauri 2 (Rust backend, system webview)
 - **Frontend:** React 19, TypeScript 6, Vite 8
 - **Styling:** Tailwind CSS 4, shadcn/ui (Base UI variant), Lucide icons
-- **Backend:** Rust (edition 2024), local prayer-time calculation
+- **Backend:** Rust (edition 2024), local prayer-time calculation and audio playback
+- **Platform:** Desktop only (Windows, macOS, and Linux; no mobile target)
 - **Package manager:** pnpm only (do not use npm or yarn)
 - **Node.js:** 22 LTS or newer
 - **Rust:** stable, edition 2024 (1.85+)
@@ -23,8 +24,9 @@ Core invariants:
 2. **Private by default.** No accounts, analytics, telemetry, crash reporting,
    or coordinate uploads. Do not add any without explicit approval.
 3. **Rust owns the domain.** Prayer-time math, scheduling, persistence,
-   notifications, and tray behavior belong in `src-tauri`. React renders the UI
-   and calls Tauri commands; it must not duplicate calculation logic.
+   notifications, audio playback, and tray behavior belong in `src-tauri`. React
+   renders the UI and calls Tauri commands; it must not duplicate calculation
+   logic.
 
 ## Research before writing code
 
@@ -92,14 +94,16 @@ of inventing a workaround.
 - `src-tauri/src/lib.rs` — Tauri builder and command registration. The
   single-instance plugin must stay first.
 - `src-tauri/src/desktop/` — tray icon, prayer schedule and countdown,
-  close-to-tray lifecycle, launch at login, and native reminders. `mod.rs` owns
-  the tray, window behavior, the 30-second updater, and notification delivery;
-  `schedule.rs` is the pure display model; `reminders.rs` decides which
-  notifications are due and must stay pure (no clock, no system calls);
-  `commands.rs` exposes the autostart toggle; `error.rs` holds the typed
-  command error. The OS is the source of truth for autostart; do not duplicate
-  it in `AppSettings`. Reminders run in-process: do not rely on desktop
-  scheduler APIs, because they are unreliable and can outlive the app.
+  close-to-tray lifecycle, launch at login, native reminders, and local Adhan
+  playback. `mod.rs` owns the tray, window behavior, the 30-second updater,
+  notification delivery, and the tray Stop Adhan action; `audio.rs` owns Rodio
+  playback; `schedule.rs` is the pure display model; `reminders.rs` decides
+  which notifications and audio are due and must stay pure (no clock, no system
+  calls); `commands.rs` exposes desktop commands; `error.rs` holds typed command
+  errors. Do not add mobile-only notification action buttons: Nida is desktop-only.
+  The OS is the source of truth for autostart; do not duplicate it in
+  `AppSettings`. Reminders run in-process: do not rely on desktop scheduler
+  APIs, because they are unreliable and can outlive the app.
 - `src-tauri/capabilities/default.json` — permissions for the main window. Add
   only the permissions a feature actually needs.
 - `src-tauri/tauri.conf.json` — window, bundle, and security configuration. Keep
@@ -167,6 +171,8 @@ add a fixture and explain the difference in the pull request.
 
 - Settings are versioned and validated on the Rust side before they are saved.
   Keep `AppSettings` serializable and reject unsupported versions explicitly.
+- Adhan audio preferences stay independent from notification preferences, default
+  off, and apply to desktop playback only.
 - Location settings store a display label, coordinates, and an IANA timezone.
   Never rely on the host timezone.
 - Onboarding is a state machine outside the router. Keep the draft model pure

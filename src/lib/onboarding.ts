@@ -2,6 +2,7 @@ import { type City, cityLabel } from "./locations";
 import {
   type AppSettings,
   type CalculationPreferences,
+  defaultAdhan,
   defaultCalculation,
   defaultDesktop,
   defaultNotifications,
@@ -26,6 +27,7 @@ export function draftToSettings(draft: OnboardingDraft): AppSettings | null {
     location: draft.location,
     calculation: draft.calculation,
     notifications: defaultNotifications(),
+    adhan: defaultAdhan(),
     desktop: defaultDesktop(),
   };
 }

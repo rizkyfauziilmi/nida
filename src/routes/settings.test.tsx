@@ -1,5 +1,11 @@
 import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { SettingsProvider } from "@/app/settings-context";
@@ -37,6 +43,7 @@ const settings: AppSettings = {
     preReminderEnabled: true,
     preReminderMinutes: 10,
   },
+  adhan: { enabled: false, volume: 70, mutedPrayers: [] },
   desktop: {
     startHidden: true,
     closeBehavior: "minimizeToTray",
@@ -46,6 +53,7 @@ const settings: AppSettings = {
 function renderSettings(overrides?: {
   save?: (next: AppSettings) => Promise<AppSettings>;
   reset?: () => Promise<void>;
+  settings?: AppSettings;
 }) {
   const save =
     overrides?.save ??
@@ -55,7 +63,9 @@ function renderSettings(overrides?: {
 
   render(
     <ThemeProvider>
-      <SettingsProvider value={{ settings, save, reset }}>
+      <SettingsProvider
+        value={{ settings: overrides?.settings ?? settings, save, reset }}
+      >
         <SettingsRoute />
       </SettingsProvider>
     </ThemeProvider>,
@@ -64,8 +74,12 @@ function renderSettings(overrides?: {
   return { save, reset };
 }
 
+const ipcCalls: { command: string; payload: unknown }[] = [];
+
 beforeEach(() => {
+  ipcCalls.length = 0;
   mockIPC((command, payload) => {
+    ipcCalls.push({ command, payload });
     if (command === "get_launch_at_login") {
       return false;
     }
@@ -76,6 +90,10 @@ beforeEach(() => {
 
     if (command === "list_timezones") {
       return ["Asia/Jakarta", "UTC"];
+    }
+
+    if (command === "adhan_playing") {
+      return false;
     }
 
     return null;
@@ -220,6 +238,105 @@ describe("SettingsRoute", () => {
           type: "success",
         }),
       );
+    });
+  });
+
+  test("keeps Adhan independent and auto-saves volume and prayer mutes", async () => {
+    const user = userEvent.setup();
+    const { save } = renderSettings();
+
+    expect(screen.getByRole("switch", { name: "Play Adhan" })).toHaveAttribute(
+      "aria-checked",
+      "false",
+    );
+    await user.click(
+      screen.getByRole("switch", { name: "Prayer notifications" }),
+    );
+    await user.click(screen.getByRole("switch", { name: "Play Adhan" }));
+    await user.click(screen.getByRole("switch", { name: "Fajr" }));
+    fireEvent.change(screen.getByRole("slider", { name: "Volume" }), {
+      target: { value: "42" },
+    });
+
+    await waitFor(() => {
+      expect(save).toHaveBeenLastCalledWith({
+        ...settings,
+        notifications: { ...settings.notifications, enabled: false },
+        adhan: {
+          enabled: true,
+          volume: 42,
+          mutedPrayers: ["fajr"],
+        },
+      });
+    });
+  });
+
+  test("disables Adhan controls while playback is off", async () => {
+    const user = userEvent.setup();
+    renderSettings();
+
+    expect(screen.getByRole("slider", { name: "Volume" })).toBeDisabled();
+    expect(
+      screen.getByRole("button", { name: "Preview Adhan" }),
+    ).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Stop audio" })).toBeDisabled();
+    expect(screen.getByRole("switch", { name: "Fajr" })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
+
+    await user.click(screen.getByRole("switch", { name: "Play Adhan" }));
+
+    expect(screen.getByRole("slider", { name: "Volume" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Preview Adhan" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Stop audio" })).toBeDisabled();
+    expect(screen.getByRole("switch", { name: "Fajr" })).not.toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
+  });
+
+  test("disables preview while audio plays and stop while it is idle", async () => {
+    mockIPC((command) => {
+      if (command === "adhan_playing") {
+        return true;
+      }
+
+      if (command === "get_launch_at_login") {
+        return false;
+      }
+
+      return null;
+    });
+
+    renderSettings({
+      settings: { ...settings, adhan: { ...settings.adhan, enabled: true } },
+    });
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole("button", { name: "Preview Adhan" }),
+      ).toBeDisabled();
+    });
+    expect(screen.getByRole("button", { name: "Stop audio" })).toBeEnabled();
+  });
+
+  test("plays and stops the local preview through typed desktop commands", async () => {
+    const user = userEvent.setup();
+    renderSettings();
+
+    await user.click(screen.getByRole("switch", { name: "Play Adhan" }));
+    await user.click(screen.getByRole("button", { name: "Preview Adhan" }));
+    await waitFor(() => {
+      expect(ipcCalls).toContainEqual({
+        command: "preview_adhan",
+        payload: { volume: 70 },
+      });
+    });
+
+    await user.click(screen.getByRole("button", { name: "Stop audio" }));
+    await waitFor(() => {
+      expect(ipcCalls).toContainEqual({ command: "stop_adhan", payload: {} });
     });
   });
 

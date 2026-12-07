@@ -18,6 +18,7 @@ pub fn validate(settings: &AppSettings) -> Result<(), SettingsError> {
     validate_location(settings)?;
     validate_calculation(settings)?;
     validate_notifications(settings)?;
+    validate_adhan(settings)?;
 
     Ok(())
 }
@@ -75,6 +76,26 @@ fn validate_notifications(settings: &AppSettings) -> Result<(), SettingsError> {
     Ok(())
 }
 
+fn validate_adhan(settings: &AppSettings) -> Result<(), SettingsError> {
+    if settings.adhan.volume > 100 {
+        return Err(SettingsError::invalid_adhan(
+            "Adhan volume must be between 0 and 100",
+        ));
+    }
+
+    for (index, prayer) in settings.adhan.muted_prayers.iter().enumerate() {
+        if *prayer == crate::prayer::Prayer::Sunrise
+            || settings.adhan.muted_prayers[..index].contains(prayer)
+        {
+            return Err(SettingsError::invalid_adhan(
+                "muted prayers must be unique daily prayers",
+            ));
+        }
+    }
+
+    Ok(())
+}
+
 fn validate_calculation(settings: &AppSettings) -> Result<(), SettingsError> {
     let calculation = &settings.calculation;
 
@@ -125,7 +146,7 @@ fn validate_calculation(settings: &AppSettings) -> Result<(), SettingsError> {
 
 #[cfg(test)]
 mod tests {
-    use crate::prayer::{CustomAngles, Madhab};
+    use crate::prayer::{CustomAngles, Madhab, Prayer};
 
     use super::super::model::{CalculationPreferences, LocationSelection};
     use super::*;
@@ -141,6 +162,7 @@ mod tests {
             },
             calculation: CalculationPreferences::default(),
             notifications: Default::default(),
+            adhan: Default::default(),
             desktop: Default::default(),
         }
     }
@@ -230,6 +252,33 @@ mod tests {
         assert_eq!(
             error.code,
             super::super::error::SettingsErrorCode::InvalidNotifications
+        );
+    }
+
+    #[test]
+    fn rejects_invalid_adhan_preferences() {
+        let mut input = settings();
+        input.adhan.volume = 101;
+
+        let error = validate(&input).expect_err("volume must not exceed 100");
+        assert_eq!(
+            error.code,
+            super::super::error::SettingsErrorCode::InvalidAdhan
+        );
+
+        input.adhan.volume = 70;
+        input.adhan.muted_prayers = vec![Prayer::Sunrise];
+        let error = validate(&input).expect_err("sunrise is not a prayer");
+        assert_eq!(
+            error.code,
+            super::super::error::SettingsErrorCode::InvalidAdhan
+        );
+
+        input.adhan.muted_prayers = vec![Prayer::Fajr, Prayer::Fajr];
+        let error = validate(&input).expect_err("muted prayers must be unique");
+        assert_eq!(
+            error.code,
+            super::super::error::SettingsErrorCode::InvalidAdhan
         );
     }
 

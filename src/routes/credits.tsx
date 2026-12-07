@@ -131,6 +131,13 @@ const BACKEND_CREDITS: Credit[] = [
     source: "github.com/tauri-apps/plugins-workspace",
   },
   {
+    name: "Rodio",
+    version: "0.21.1",
+    purpose: "Local Adhan playback and volume control.",
+    license: "MIT OR Apache-2.0",
+    source: "github.com/RustAudio/rodio",
+  },
+  {
     name: "mawaqit",
     version: "0.5.0",
     purpose: "Local prayer-time calculations.",
@@ -212,9 +219,12 @@ export function CreditsRoute() {
       <section aria-labelledby="data-credits-title">
         <Card>
           <CardHeader>
-            <CardTitle id="data-credits-title">Bundled data</CardTitle>
+            <CardTitle id="data-credits-title">
+              Bundled data and audio
+            </CardTitle>
             <CardDescription>
-              Offline city search uses a filtered GeoNames subset.
+              GeoNames powers offline city search. Adhan playback uses a local
+              recording.
             </CardDescription>
           </CardHeader>
           <CardContent className="grid gap-1">
@@ -226,6 +236,14 @@ export function CreditsRoute() {
             </p>
             <p className="text-xs text-muted-foreground">
               License: CC BY 4.0 · Source: geonames.org
+            </p>
+            <h3 className="mt-3 font-medium">Beautiful adhan.ogg</h3>
+            <p className="text-muted-foreground">
+              Recording by Adam-synagda for local desktop Adhan playback.
+            </p>
+            <p className="text-xs text-muted-foreground">
+              License: CC0 1.0 · Source: Wikimedia Commons, File:Beautiful
+              adhan.ogg
             </p>
           </CardContent>
         </Card>

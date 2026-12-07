@@ -1,6 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 
-export type DesktopErrorCode = "autostart";
+export type DesktopErrorCode = "autostart" | "audio" | "invalidAudioVolume";
 
 export type DesktopError = {
   code: DesktopErrorCode;
@@ -15,4 +15,19 @@ export function getLaunchAtLogin(): Promise<boolean> {
 /** Enable or disable autostart; resolves with the state the OS reports. */
 export function setLaunchAtLogin(enabled: boolean): Promise<boolean> {
   return invoke<boolean>("set_launch_at_login", { enabled });
+}
+
+/** Play the bundled Adhan sample at the selected volume. */
+export function previewAdhan(volume: number): Promise<void> {
+  return invoke<void>("preview_adhan", { volume });
+}
+
+/** Stop a scheduled Adhan or preview immediately. */
+export function stopAdhan(): Promise<void> {
+  return invoke<void>("stop_adhan");
+}
+
+/** Whether a scheduled Adhan or preview is currently playing. */
+export function getAdhanPlaying(): Promise<boolean> {
+  return invoke<boolean>("adhan_playing");
 }

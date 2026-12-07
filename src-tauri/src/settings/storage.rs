@@ -20,7 +20,7 @@ use super::validate::validate;
 pub const SETTINGS_FILE: &str = "settings.json";
 const SETTINGS_KEY: &str = "settings";
 /// Bump this when the persisted shape changes and add a migration.
-pub const SETTINGS_VERSION: u32 = 3;
+pub const SETTINGS_VERSION: u32 = 4;
 const FIRST_SETTINGS_VERSION: u32 = 1;
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -154,7 +154,7 @@ mod tests {
 
     use serde_json::json;
 
-    use crate::prayer::CalculationMethod;
+    use crate::prayer::{CalculationMethod, Prayer};
     use crate::settings::error::SettingsErrorCode;
     use crate::settings::model::{CalculationPreferences, LocationSelection};
 
@@ -192,6 +192,7 @@ mod tests {
             },
             calculation: CalculationPreferences::default(),
             notifications: Default::default(),
+            adhan: Default::default(),
             desktop: Default::default(),
         }
     }
@@ -217,12 +218,15 @@ mod tests {
     }
 
     #[test]
-    fn saves_notification_preferences() {
+    fn saves_notification_and_adhan_preferences() {
         let backend = MemoryBackend::default();
         let mut settings = settings();
         settings.notifications.enabled = false;
         settings.notifications.pre_reminder_enabled = false;
         settings.notifications.pre_reminder_minutes = 15;
+        settings.adhan.enabled = true;
+        settings.adhan.volume = 45;
+        settings.adhan.muted_prayers = vec![Prayer::Asr];
 
         save_to(&backend, &settings).expect("save should succeed");
 
@@ -247,6 +251,10 @@ mod tests {
             .as_object_mut()
             .expect("settings should be an object")
             .remove("desktop");
+        legacy_settings
+            .as_object_mut()
+            .expect("settings should be an object")
+            .remove("adhan");
         backend
             .write(&json!({
                 "version": FIRST_SETTINGS_VERSION,
@@ -276,6 +284,10 @@ mod tests {
             .as_object_mut()
             .expect("settings should be an object")
             .remove("desktop");
+        legacy_settings
+            .as_object_mut()
+            .expect("settings should be an object")
+            .remove("adhan");
         backend
             .write(&json!({ "version": 2, "settings": legacy_settings }))
             .expect("legacy settings should be written");
@@ -288,6 +300,33 @@ mod tests {
             .expect("read should succeed")
             .expect("migrated settings should be stored");
 
+        assert_eq!(migrated.desktop, Default::default());
+        assert_eq!(stored["version"], json!(SETTINGS_VERSION));
+    }
+
+    #[test]
+    fn migrates_version_three_with_adhan_defaults() {
+        let backend = MemoryBackend::default();
+        let mut legacy_settings =
+            serde_json::to_value(settings()).expect("legacy settings should serialize");
+        legacy_settings
+            .as_object_mut()
+            .expect("settings should be an object")
+            .remove("adhan");
+        backend
+            .write(&json!({ "version": 3, "settings": legacy_settings }))
+            .expect("legacy settings should be written");
+
+        let migrated = load_from(&backend)
+            .expect("migration should succeed")
+            .expect("settings should exist");
+        let stored = backend
+            .read()
+            .expect("read should succeed")
+            .expect("migrated settings should be stored");
+
+        assert_eq!(migrated.adhan, Default::default());
+        assert_eq!(migrated.notifications, Default::default());
         assert_eq!(migrated.desktop, Default::default());
         assert_eq!(stored["version"], json!(SETTINGS_VERSION));
     }
