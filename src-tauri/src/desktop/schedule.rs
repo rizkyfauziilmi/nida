@@ -95,7 +95,7 @@ fn describe_countdown(target_ms: i64, now_ms: i64) -> String {
 
 /// The engine already emits a timezone-aware clock time; parse it instead of
 /// re-deriving the zone, and tolerate a malformed value without panicking.
-fn clock(local: &str) -> String {
+pub(super) fn clock(local: &str) -> String {
     chrono::DateTime::parse_from_rfc3339(local)
         .map(|time| time.format("%H:%M").to_string())
         .unwrap_or_else(|_| "--:--".to_string())

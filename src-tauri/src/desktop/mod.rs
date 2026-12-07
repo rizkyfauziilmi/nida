@@ -1,4 +1,5 @@
-//! Desktop lifecycle: the tray icon, its prayer schedule, and close-to-tray.
+//! Desktop lifecycle: the tray icon, its prayer schedule, native reminders,
+//! and close-to-tray.
 //!
 //! Closing the main window hides it instead of exiting, so the app can keep
 //! running in the background. The tray menu is the only way back to the window
@@ -6,13 +7,15 @@
 //!
 //! If the tray cannot be created (for example on a Linux session without an
 //! appindicator implementation), the app falls back to the normal behavior and
-//! exits when the window is closed.
+//! exits when the window is closed. Reminders keep working either way.
 
 pub(crate) mod commands;
 mod error;
+mod reminders;
 mod schedule;
 
 use std::{
+    collections::HashSet,
     sync::atomic::{AtomicBool, Ordering},
     time::Duration,
 };
@@ -26,7 +29,7 @@ use tauri::{
 };
 
 use crate::{
-    prayer::{self, PrayerTimesRequest},
+    prayer::{self, PrayerTimesRequest, PrayerTimesResponse},
     settings::{self, AppSettings},
 };
 
@@ -47,6 +50,26 @@ struct TrayScheduleItems<R: Runtime> {
 pub fn setup<R: Runtime>(app: &App<R>) -> Result<(), Box<dyn std::error::Error>> {
     app.manage(DesktopState::default());
 
+    // Reminders are independent of the tray: a session without an appindicator
+    // must still get prayer notifications.
+    match build_tray(app) {
+        Ok(items) => {
+            app.state::<DesktopState>()
+                .tray_ready
+                .store(true, Ordering::Relaxed);
+            spawn_updates(app.handle().clone(), Some(items));
+            Ok(())
+        }
+        Err(error) => {
+            spawn_updates(app.handle().clone(), None);
+            Err(error)
+        }
+    }
+}
+
+fn build_tray<R: Runtime>(
+    app: &App<R>,
+) -> Result<TrayScheduleItems<R>, Box<dyn std::error::Error>> {
     let headline = MenuItemBuilder::with_id("next", "Next prayer")
         .enabled(false)
         .build(app)?;
@@ -103,30 +126,36 @@ pub fn setup<R: Runtime>(app: &App<R>) -> Result<(), Box<dyn std::error::Error>>
         })
         .build(app)?;
 
-    app.state::<DesktopState>()
-        .tray_ready
-        .store(true, Ordering::Relaxed);
-
-    spawn_schedule_updates(
-        app.handle().clone(),
-        TrayScheduleItems { headline, prayers },
-    );
-
-    Ok(())
+    Ok(TrayScheduleItems { headline, prayers })
 }
 
-fn spawn_schedule_updates<R: Runtime>(app: AppHandle<R>, items: TrayScheduleItems<R>) {
+fn spawn_updates<R: Runtime>(app: AppHandle<R>, items: Option<TrayScheduleItems<R>>) {
     let spawned = std::thread::Builder::new()
-        .name("tray-schedule".to_string())
+        .name("nida-updates".to_string())
         .spawn(move || {
             let mut last: Option<TraySchedule> = None;
+            let mut sent = HashSet::new();
 
             loop {
-                let current = current_schedule(&app);
+                let now_ms = Utc::now().timestamp_millis();
+                let day = load_day(&app);
 
-                if last.as_ref() != Some(&current) {
-                    apply_schedule(&app, &items, &current);
-                    last = Some(current);
+                if let Some(items) = &items {
+                    let current = match &day {
+                        Ok((today, tomorrow)) => schedule::build(today, tomorrow, now_ms),
+                        Err(message) => TraySchedule::unavailable(*message),
+                    };
+
+                    if last.as_ref() != Some(&current) {
+                        apply_schedule(&app, items, &current);
+                        last = Some(current);
+                    }
+                }
+
+                if let Ok((today, tomorrow)) = &day {
+                    for reminder in reminders::due(today, tomorrow, now_ms, &mut sent) {
+                        notify(&app, &reminder);
+                    }
                 }
 
                 std::thread::sleep(Duration::from_secs(30));
@@ -134,33 +163,49 @@ fn spawn_schedule_updates<R: Runtime>(app: AppHandle<R>, items: TrayScheduleItem
         });
 
     if let Err(error) = spawned {
-        eprintln!("tray schedule updates unavailable: {error}");
+        eprintln!("desktop updates unavailable: {error}");
     }
 }
 
-fn current_schedule<R: Runtime>(app: &AppHandle<R>) -> TraySchedule {
+fn notify<R: Runtime>(app: &AppHandle<R>, reminder: &reminders::Reminder) {
+    use tauri_plugin_notification::NotificationExt;
+
+    if let Err(error) = app
+        .notification()
+        .builder()
+        .title(reminder.title.as_str())
+        .body(reminder.body.as_str())
+        .show()
+    {
+        eprintln!("desktop notification failed: {error}");
+    }
+}
+
+fn load_day<R: Runtime>(
+    app: &AppHandle<R>,
+) -> Result<(PrayerTimesResponse, PrayerTimesResponse), &'static str> {
     let settings = match settings::load_current(app) {
         Ok(Some(settings)) => settings,
-        Ok(None) => return TraySchedule::unavailable("Set up Nida to see prayer times"),
-        Err(_) => return TraySchedule::unavailable("Prayer times unavailable"),
+        Ok(None) => return Err("Set up Nida to see prayer times"),
+        Err(_) => return Err("Prayer times unavailable"),
     };
 
     let Ok(timezone) = settings.location.timezone.parse::<Tz>() else {
-        return TraySchedule::unavailable("Prayer times unavailable");
+        return Err("Prayer times unavailable");
     };
 
     let now = Utc::now();
     let today = now.with_timezone(&timezone).date_naive();
     let Some(tomorrow) = today.succ_opt() else {
-        return TraySchedule::unavailable("Prayer times unavailable");
+        return Err("Prayer times unavailable");
     };
 
     match (
         prayer::calculate(request(&settings, today)),
         prayer::calculate(request(&settings, tomorrow)),
     ) {
-        (Ok(today), Ok(tomorrow)) => schedule::build(&today, &tomorrow, now.timestamp_millis()),
-        _ => TraySchedule::unavailable("Prayer times unavailable"),
+        (Ok(today), Ok(tomorrow)) => Ok((today, tomorrow)),
+        _ => Err("Prayer times unavailable"),
     }
 }
 
