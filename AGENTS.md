@@ -91,6 +91,9 @@ of inventing a workaround.
   must come from an upstream implementation or authority, not from Nida itself.
 - `src-tauri/src/lib.rs` — Tauri builder and command registration. The
   single-instance plugin must stay first.
+- `src-tauri/src/desktop.rs` — tray icon and close-to-tray lifecycle. Closing
+  the main window hides it only while the tray is available; `Quit` exits the
+  process.
 - `src-tauri/capabilities/default.json` — permissions for the main window. Add
   only the permissions a feature actually needs.
 - `src-tauri/tauri.conf.json` — window, bundle, and security configuration. Keep

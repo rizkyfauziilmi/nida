@@ -24,7 +24,7 @@ Prayer times are calculated **locally on your machine**, so Nida works offline a
 ## Status
 
 > [!IMPORTANT]
-> **Nida is in early development.** The desktop shell, local prayer-time engine, first-run onboarding with offline city search, local settings persistence, today view, and settings page are in place. Native notifications, the tray countdown, and launch at login are being built next. Interfaces and behavior may change.
+> **Nida is in early development.** The desktop shell, local prayer-time engine, first-run onboarding with offline city search, local settings persistence, today view, settings page, and system tray are in place. Native notifications, the tray countdown, and launch at login are being built next. Interfaces and behavior may change.
 
 ## Features
 
@@ -39,8 +39,9 @@ Prayer times are calculated **locally on your machine**, so Nida works offline a
 | Calculation method, Asr, and high-latitude settings | ✅ Available |
 | Persisted settings with reset and corrupt-file recovery | ✅ Available |
 | Today view with the next prayer and a countdown | ✅ Available |
+| System tray (show window, quit) | ✅ Available |
 | Native desktop notifications with pre-reminder | 🗓️ Planned for v0.1 |
-| System tray with next-prayer countdown | 🗓️ Planned for v0.1 |
+| Next-prayer countdown in the tray | 🗓️ Planned for v0.1 |
 | Launch at login | 🗓️ Planned for v0.1 |
 | Adhan audio, per-prayer mute, and volume | 💡 Roadmap |
 | Qibla direction | 💡 Roadmap |
@@ -49,6 +50,8 @@ Prayer times are calculated **locally on your machine**, so Nida works offline a
 | Automatic updates | 💡 Roadmap |
 
 The goal for **v0.1** is a quiet, dependable core: accurate times, a clear next-prayer view, and notifications that work even when the window is closed.
+
+Closing the main window hides it to the tray instead of quitting. Use **Show Nida** to bring it back and **Quit** to stop the app. If the tray cannot start on your desktop, closing the window exits as usual.
 
 ## Screenshots
 
@@ -190,6 +193,7 @@ nida/
 │   │   ├── README.md           # Dataset provenance and attribution
 │   │   └── cities.tsv          # Bundled GeoNames subset
 │   ├── src/
+│   │   ├── desktop.rs          # Tray icon and close-to-tray lifecycle
 │   │   ├── lib.rs              # Tauri builder and command registration
 │   │   ├── main.rs
 │   │   ├── locations/          # Offline city search
@@ -268,7 +272,8 @@ Nida is a reminder tool, not a replacement for your local prayer schedule. When 
 - [x] Location and calculation settings
 - [ ] Rounding and per-prayer adjustment controls
 - [ ] Desktop notifications and pre-reminders
-- [ ] System tray with next-prayer countdown
+- [x] System tray menu (show window, quit)
+- [ ] Next-prayer countdown in the tray
 - [ ] Launch at login
 - [ ] Optional automatic location detection
 - [ ] Adhan audio, volume, and per-prayer mute

@@ -1,8 +1,7 @@
+mod desktop;
 pub mod locations;
 pub mod prayer;
 pub mod settings;
-
-use tauri::Manager;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -10,12 +9,19 @@ pub fn run() {
         // Single-instance must be the first plugin so a second launch exits
         // before it can open the settings store.
         .plugin(tauri_plugin_single_instance::init(|app, _argv, _cwd| {
-            if let Some(window) = app.get_webview_window("main") {
-                let _ = window.show();
-                let _ = window.set_focus();
-            }
+            desktop::show_main_window(app);
         }))
         .plugin(tauri_plugin_store::Builder::default().build())
+        .setup(|app| {
+            if let Err(error) = desktop::setup(app) {
+                // Without a tray there is no way to restore or quit a hidden
+                // window, so keep the normal close-to-exit behavior.
+                eprintln!("system tray unavailable: {error}");
+            }
+
+            Ok(())
+        })
+        .on_window_event(desktop::on_window_event)
         .invoke_handler(tauri::generate_handler![
             prayer::commands::get_prayer_times,
             locations::commands::search_cities,
