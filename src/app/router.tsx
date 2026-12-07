@@ -3,6 +3,7 @@ import { useState } from "react";
 import { createMemoryRouter, NavLink, Outlet } from "react-router";
 import { RouterProvider } from "react-router/dom";
 import { cn } from "@/lib/utils";
+import { CreditsRoute } from "@/routes/credits";
 import { SettingsRoute } from "@/routes/settings";
 import { TodayRoute } from "@/routes/today";
 
@@ -45,6 +46,17 @@ function AppShell() {
             >
               Settings
             </NavLink>
+            <NavLink
+              to="/credits"
+              className={({ isActive }) =>
+                cn(
+                  "rounded-lg px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground",
+                  isActive && "bg-secondary text-foreground",
+                )
+              }
+            >
+              Credits
+            </NavLink>
           </nav>
         </div>
       </header>
@@ -63,6 +75,7 @@ const routes = [
     children: [
       { index: true, element: <TodayRoute /> },
       { path: "settings", element: <SettingsRoute /> },
+      { path: "credits", element: <CreditsRoute /> },
     ],
   },
 ];

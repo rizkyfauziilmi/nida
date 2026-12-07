@@ -39,7 +39,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "@/components/ui/toast";
 import { getLaunchAtLogin, setLaunchAtLogin } from "@/lib/desktop";
@@ -488,11 +487,6 @@ export function SettingsRoute() {
           <p className="text-sm text-muted-foreground">
             Nida calculates prayer times on this device and stores your choices
             in a local settings file. Nothing is sent anywhere.
-          </p>
-          <Separator />
-          <p className="text-xs text-muted-foreground">
-            City search uses a bundled subset of GeoNames, licensed under CC BY
-            4.0.
           </p>
         </CardContent>
         <CardFooter className="justify-end">

@@ -178,6 +178,23 @@ add a fixture and explain the difference in the pull request.
 - The bundled city dataset must stay offline. Record its source, license, and
   regeneration steps in `src-tauri/data/README.md`.
 
+## Third-party credits and licenses
+
+- Keep `src/routes/credits.tsx` in sync with direct dependencies and assets/data
+  that contribute to the shipped app. Record resolved versions from lockfiles,
+  purpose, upstream source, license identifier, and required attribution.
+- Before adding or updating a dependency, verify its license and notice terms
+  from package/crate metadata and the upstream project. Never guess or treat
+  unknown license metadata as approval.
+- Exclude dependencies used only for development, testing, or building from the
+  in-app Credits page unless they ship with the app or require user-facing
+  notices. Include any required license texts or notices with release materials.
+- Update the Credits page in the same change as a dependency or bundled asset
+  change. Keep bundled-data provenance and regeneration details beside the data,
+  such as `src-tauri/data/README.md`.
+- If license terms, required notices, or compatibility with Nida's license are
+  unclear, stop and report the issue before adding or distributing the component.
+
 ## Testing
 
 ### Rust

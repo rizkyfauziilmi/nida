@@ -201,7 +201,7 @@ nida/
 │   │   ├── prayer.ts           # Prayer-time commands
 │   │   └── settings.ts         # Settings commands
 │   ├── onboarding/             # Three-step first-run wizard
-│   ├── routes/                 # Today and settings pages
+│   ├── routes/                 # Today, settings, and credits pages
 │   ├── test/setup.ts           # jsdom + jest-dom setup
 │   ├── App.tsx
 │   ├── main.tsx
@@ -341,10 +341,8 @@ Because it restricts commercial use, this is not an OSI-approved open-source lic
 
 ## Acknowledgements
 
-- [Tauri](https://tauri.app), [React](https://react.dev), [Vite](https://vite.dev), [Tailwind CSS](https://tailwindcss.com), and [shadcn/ui](https://ui.shadcn.com) for the foundation.
-- [Lucide](https://lucide.dev) for the icons and [Geist](https://vercel.com/font) for the typeface.
-- [GeoNames](https://www.geonames.org/) for the bundled city data, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-- The maintainers of the Rust prayer-time libraries and the wider adhan app community.
+- See the in-app **Credits** page for third-party libraries, licenses, and bundled-data attribution.
+- See [`src-tauri/data/README.md`](src-tauri/data/README.md) for GeoNames provenance and regeneration steps.
 - Everyone who tests Nida and reports the small differences that matter.
 
 ---
