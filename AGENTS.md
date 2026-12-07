@@ -248,11 +248,14 @@ Update documentation in the same change, not later:
 
 - Use Conventional Commits: `feat:`, `fix:`, `refactor:`, `test:`, `docs:`,
   `build:`, `ci:`, `chore:`.
-- Keep commits focused. Do not mix unrelated formatting or refactors with
-  behavior changes.
+- **Never commit, push, or open a pull request unless the user explicitly asks
+  for it.** Finishing a change, passing tests, or writing a plan is not
+  permission to commit. Wait for an explicit instruction.
+- Do not rewrite history or force-push.
 - Do not commit `node_modules`, `dist`, `src-tauri/target`, or generated
   artifacts.
-- Do not rewrite history, force-push, or commit unless explicitly asked.
+- When asked to commit, keep the commit focused. Do not mix unrelated
+  formatting or refactors with behavior changes.
 - Do not add dependencies casually. If a dependency is required, explain why,
   check its license, and prefer current stable versions.
 
