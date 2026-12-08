@@ -299,7 +299,8 @@ Nida is designed to stay out of your data:
   explains that and falls back to search.
 - All log levels (debug, info, warn, error), including debug, are stored locally.
 - Up to 5,000 log entries (2 MB) are kept on your computer; older entries are compacted on rotation.
-- The Logs tab shows raw local entries. Bug reports from Logs and About ask before adding up to 100 recent entries to a GitHub draft.
+- The Logs tab shows raw local entries. Bug reports from Logs and About ask before adding recent entries to a GitHub issue form.
+- The issue gets the newest entries that fit the URL limit. Older entries are marked as omitted; local logs stay complete.
 - Before GitHub opens, the issue copy masks coordinates, location labels, timezone, accuracy, city id, and search queries. Calculation methods and other diagnostics stay readable.
 - Logs and diagnostics never contain an account or telemetry. GitHub receives draft text when the browser opens; no issue is created until you submit it.
 - Nida never uses a GitHub token or submits issues automatically.

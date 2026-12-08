@@ -1,4 +1,4 @@
-use serde_json::{Value, json};
+use serde_json::Value;
 use tauri::{AppHandle, Manager, Url};
 use tauri_plugin_opener::OpenerExt;
 
@@ -8,9 +8,16 @@ use super::{
 };
 
 const ISSUE_URL: &str = "https://github.com/rizkyfauziilmi/nida/issues/new";
-const MAX_BODY_CHARS: usize = 6_000;
-const MAX_URL_BYTES: usize = 10_000;
+const BUG_TEMPLATE: &str = "bug_report.yml";
+const FEATURE_TEMPLATE: &str = "feature_request.yml";
+/// GitHub returns HTTP 414 above its undocumented server limit (practical
+/// reports put it near 8 KiB). Stay below it so the issue form opens with
+/// prefilled fields.
+const MAX_URL_BYTES: usize = 6_000;
 const MAX_ISSUE_LOGS: usize = 100;
+/// Room kept free for the omission marker and encoding growth.
+const MARKER_RESERVE: usize = 120;
+const OMITTED_MARKER: &str = "… older entries omitted …";
 const MASK: &str = "****";
 
 /// Keys that reveal the user's location or settings source. The rest of the
@@ -28,33 +35,32 @@ const SENSITIVE_KEYS: &[&str] = &[
     "coordinates",
 ];
 
+/// Builds an issue-form URL with the newest log entries that fit.
 pub fn build_issue_url(
     kind: IssueKind,
     logs: &[LogEntry],
     include_logs: bool,
 ) -> Result<Url, String> {
-    let (title, body) = match kind {
-        IssueKind::Bug => ("[Bug] ", bug_body(logs, include_logs)),
-        IssueKind::Feature => ("[Feature] ", feature_body()),
+    let template = match kind {
+        IssueKind::Bug => BUG_TEMPLATE,
+        IssueKind::Feature => FEATURE_TEMPLATE,
     };
-    let mut max_chars = MAX_BODY_CHARS;
-    for _ in 0..50 {
-        let body = truncate(&body, max_chars);
-        let mut url = Url::parse(ISSUE_URL).map_err(|error| error.to_string())?;
-        url.query_pairs_mut()
-            .append_pair("title", title)
-            .append_pair("body", &body);
-        if url.as_str().len() <= MAX_URL_BYTES || max_chars == 0 {
-            return Ok(url);
+    let mut fields = vec![
+        ("version", env!("CARGO_PKG_VERSION").to_string()),
+        (
+            "os",
+            format!("{}/{}", std::env::consts::OS, std::env::consts::ARCH),
+        ),
+    ];
+
+    if matches!(kind, IssueKind::Bug) && include_logs {
+        let excerpt = issue_logs(logs, template, &fields)?;
+        if !excerpt.is_empty() {
+            fields.push(("logs", excerpt));
         }
-        max_chars = max_chars.saturating_sub(250);
     }
-    let body = truncate(&body, 0);
-    let mut url = Url::parse(ISSUE_URL).map_err(|error| error.to_string())?;
-    url.query_pairs_mut()
-        .append_pair("title", title)
-        .append_pair("body", &body);
-    Ok(url)
+
+    issue_url(template, &fields)
 }
 
 pub async fn open_issue(app: AppHandle, kind: IssueKind, include_logs: bool) -> Result<(), String> {
@@ -67,7 +73,7 @@ pub async fn open_issue(app: AppHandle, kind: IssueKind, include_logs: bool) -> 
             crate::logs::LogLevel::Error,
             crate::logs::LogSource::App,
             "GitHub issue could not be opened",
-            Some(json!({
+            Some(serde_json::json!({
                 "kind": kind_name(kind),
                 "includeLogs": include_logs,
                 "error": message,
@@ -80,53 +86,116 @@ pub async fn open_issue(app: AppHandle, kind: IssueKind, include_logs: bool) -> 
         crate::logs::LogLevel::Info,
         crate::logs::LogSource::App,
         "GitHub issue draft opened",
-        Some(json!({
+        Some(serde_json::json!({
             "kind": kind_name(kind),
             "includeLogs": include_logs,
-            "logCount": logs.len(),
+            "urlBytes": url.as_str().len(),
         })),
     );
     Ok(())
 }
 
-fn bug_body(logs: &[LogEntry], include_logs: bool) -> String {
-    let mut body = format!(
-        "### What happened?\n\n\n### Expected behavior\n\n\n### Steps to reproduce\n\n1. \n\n### Environment\n- Nida: {}\n- OS/architecture: {}/{}",
-        env!("CARGO_PKG_VERSION"),
-        std::env::consts::OS,
-        std::env::consts::ARCH,
-    );
-    if !include_logs {
-        return body;
+fn issue_url(template: &str, fields: &[(&str, String)]) -> Result<Url, String> {
+    let mut url = Url::parse(ISSUE_URL).map_err(|error| error.to_string())?;
+    let mut pairs = url.query_pairs_mut();
+    pairs.append_pair("template", template);
+    for (key, value) in fields {
+        pairs.append_pair(key, value);
     }
+    drop(pairs);
+    Ok(url)
+}
 
-    body.push_str(
-        "\n\n<details>\n<summary>Diagnostics (review before submitting)</summary>\n\n```log\n",
-    );
-    let mut excerpt: Vec<&LogEntry> = logs.iter().rev().take(MAX_ISSUE_LOGS).collect();
-    excerpt.reverse();
-    for entry in excerpt {
-        let entry = censor_for_issue(entry);
-        let detail = entry
-            .detail
-            .as_ref()
-            .map(|detail| format!(" | {detail}"))
-            .unwrap_or_default();
-        let line = format!(
-            "{} {} [{}] {}{detail}\n",
-            entry.timestamp,
-            level_name(entry.level),
-            source_name(entry.source),
-            entry.message,
-        );
-        if body.chars().count() + line.chars().count() > MAX_BODY_CHARS - 80 {
-            body.push_str("… log excerpt truncated …\n");
+/// Keeps the newest entries that fit in the URL, adding older ones while space
+/// remains. A single oversized entry is shortened instead of dropped.
+fn issue_logs(
+    logs: &[LogEntry],
+    template: &str,
+    base: &[(&str, String)],
+) -> Result<String, String> {
+    let recent: Vec<&LogEntry> = logs.iter().rev().take(MAX_ISSUE_LOGS).collect();
+    let mut selected: Vec<String> = Vec::new();
+
+    for entry in &recent {
+        selected.push(format_entry(entry));
+        let text = selected.join("\n");
+        if !fits(template, base, &text, MARKER_RESERVE)? {
+            selected.pop();
             break;
         }
-        body.push_str(&line);
     }
-    body.push_str("```\n\n</details>");
-    body
+
+    if selected.is_empty()
+        && let Some(entry) = recent.first()
+    {
+        let line = format_entry(entry);
+        selected.push(truncate_to_fit(template, base, &line)?);
+    }
+
+    // Selection runs newest first; the form reads oldest to newest.
+    selected.reverse();
+    let mut text = selected.join("\n");
+
+    if logs.len() > selected.len() {
+        let marked = format!("{text}\n{OMITTED_MARKER}");
+        if fits(template, base, &marked, 0)? {
+            text = marked;
+        }
+    }
+
+    Ok(text)
+}
+
+fn format_entry(entry: &LogEntry) -> String {
+    let entry = censor_for_issue(entry);
+    let detail = entry
+        .detail
+        .as_ref()
+        .map(|detail| format!(" | {detail}"))
+        .unwrap_or_default();
+    format!(
+        "{} {} [{}] {}{detail}",
+        entry.timestamp,
+        level_name(entry.level),
+        source_name(entry.source),
+        entry.message,
+    )
+}
+
+fn fits(
+    template: &str,
+    base: &[(&str, String)],
+    logs: &str,
+    reserve: usize,
+) -> Result<bool, String> {
+    let mut fields = base.to_vec();
+    fields.push(("logs", logs.to_string()));
+    let url = issue_url(template, &fields)?;
+    Ok(url.as_str().len() + reserve <= MAX_URL_BYTES)
+}
+
+fn truncate_to_fit(template: &str, base: &[(&str, String)], line: &str) -> Result<String, String> {
+    let mut low = 0;
+    let mut high = line.chars().count();
+    while low < high {
+        let mid = (low + high).div_ceil(2);
+        if fits(template, base, &truncate(line, mid), MARKER_RESERVE)? {
+            low = mid;
+        } else {
+            high = mid - 1;
+        }
+    }
+    Ok(truncate(line, low))
+}
+
+fn truncate(value: &str, max_chars: usize) -> String {
+    if value.chars().count() <= max_chars {
+        return value.to_string();
+    }
+    if max_chars == 0 {
+        return String::new();
+    }
+    format!("{}…", value.chars().take(max_chars - 1).collect::<String>())
 }
 
 fn censor_for_issue(entry: &LogEntry) -> LogEntry {
@@ -169,15 +238,6 @@ fn kind_name(kind: IssueKind) -> &'static str {
     }
 }
 
-fn feature_body() -> String {
-    format!(
-        "### What problem would this solve?\n\n\n### Proposed solution\n\n\n### Alternatives considered\n\n\n### Offline and privacy impact\n\n\n### Environment\n- Nida: {}\n- OS/architecture: {}/{}",
-        env!("CARGO_PKG_VERSION"),
-        std::env::consts::OS,
-        std::env::consts::ARCH,
-    )
-}
-
 fn level_name(level: super::model::LogLevel) -> &'static str {
     match level {
         super::model::LogLevel::Debug => "DEBUG",
@@ -201,22 +261,12 @@ fn source_name(source: super::model::LogSource) -> &'static str {
     }
 }
 
-fn truncate(value: &str, max_chars: usize) -> String {
-    if max_chars == 0 {
-        return String::new();
-    }
-    if value.chars().count() <= max_chars {
-        return value.to_string();
-    }
-    format!("{}…", value.chars().take(max_chars - 1).collect::<String>())
-}
-
 #[cfg(test)]
 mod tests {
     use serde_json::json;
     use tauri::Url;
 
-    use super::{MAX_BODY_CHARS, MAX_ISSUE_LOGS, build_issue_url, censor_for_issue};
+    use super::{MAX_ISSUE_LOGS, MAX_URL_BYTES, OMITTED_MARKER, build_issue_url, censor_for_issue};
     use crate::logs::model::{IssueKind, LogEntry, LogLevel, LogSource};
 
     fn entry() -> LogEntry {
@@ -236,14 +286,26 @@ mod tests {
             .collect()
     }
 
+    fn logs_field(url: &Url) -> String {
+        parameters(url).remove("logs").unwrap_or_default()
+    }
+
     #[test]
-    fn bug_report_includes_encoded_log_excerpt_without_permission_sensitive_labels() {
+    fn bug_report_prefills_the_issue_form() {
         let url = build_issue_url(IssueKind::Bug, &[entry()], true).unwrap();
         let parameters = parameters(&url);
-        assert_eq!(parameters.get("title").map(String::as_str), Some("[Bug] "));
-        assert!(!parameters.contains_key("labels"));
-        assert!(parameters["body"].contains("failure & detail"));
-        assert!(parameters["body"].contains("Diagnostics"));
+
+        assert_eq!(
+            parameters.get("template").map(String::as_str),
+            Some("bug_report.yml")
+        );
+        assert_eq!(
+            parameters.get("version").map(String::as_str),
+            Some(env!("CARGO_PKG_VERSION"))
+        );
+        assert!(!parameters.contains_key("body"));
+        assert!(!parameters.contains_key("title"));
+        assert!(parameters["logs"].contains("failure & detail"));
     }
 
     #[test]
@@ -264,18 +326,18 @@ mod tests {
         }));
 
         let url = build_issue_url(IssueKind::Bug, &[location.clone()], true).unwrap();
-        let body = parameters(&url).remove("body").unwrap();
+        let logs = logs_field(&url);
 
-        assert!(!body.contains("-6.2"));
-        assert!(!body.contains("106.8"));
-        assert!(!body.contains("Jakarta"));
-        assert!(!body.contains("Asia/"));
-        assert!(!body.contains("1642911"));
-        assert!(body.contains("\"latitude\":\"****\""));
-        assert!(body.contains("\"label\":\"****\""));
-        assert!(body.contains("Hanafi"));
-        assert!(body.contains("shafi"));
-        assert!(body.contains("295.2"));
+        assert!(!logs.contains("-6.2"));
+        assert!(!logs.contains("106.8"));
+        assert!(!logs.contains("Jakarta"));
+        assert!(!logs.contains("Asia/"));
+        assert!(!logs.contains("1642911"));
+        assert!(logs.contains("\"latitude\":\"****\""));
+        assert!(logs.contains("\"label\":\"****\""));
+        assert!(logs.contains("Hanafi"));
+        assert!(logs.contains("shafi"));
+        assert!(logs.contains("295.2"));
         assert!(location.detail.unwrap()["latitude"].as_f64() == Some(-6.2));
     }
 
@@ -318,11 +380,11 @@ mod tests {
         }));
 
         let url = build_issue_url(IssueKind::Bug, &[location], true).unwrap();
-        let body = parameters(&url).remove("body").unwrap();
+        let logs = logs_field(&url);
 
-        assert!(!body.contains("Jakarta"));
-        assert!(!body.contains("Asia/"));
-        assert!(body.contains("\"city\":\"****\""));
+        assert!(!logs.contains("Jakarta"));
+        assert!(!logs.contains("Asia/"));
+        assert!(logs.contains("\"city\":\"****\""));
     }
 
     #[test]
@@ -348,35 +410,45 @@ mod tests {
     #[test]
     fn bug_report_can_open_without_sharing_logs() {
         let url = build_issue_url(IssueKind::Bug, &[entry()], false).unwrap();
-        let body = parameters(&url).remove("body").unwrap();
-        assert!(!body.contains("failure & detail"));
-        assert!(!body.contains("Diagnostics"));
+        let parameters = parameters(&url);
+
+        assert!(!parameters.contains_key("logs"));
+        assert_eq!(
+            parameters.get("template").map(String::as_str),
+            Some("bug_report.yml")
+        );
     }
 
     #[test]
-    fn bug_report_body_is_bounded_even_with_long_logs() {
-        let mut long_entry = entry();
-        long_entry.message = "x".repeat(2_000);
-        let logs = vec![long_entry; MAX_ISSUE_LOGS];
-        let url = build_issue_url(IssueKind::Bug, &logs, true).unwrap();
-        let body = parameters(&url).remove("body").unwrap();
-        assert!(body.chars().count() <= MAX_BODY_CHARS);
-    }
-
-    #[test]
-    fn bug_report_uses_the_newest_log_entries() {
+    fn keeps_newest_entries_that_fit_and_marks_the_rest_as_omitted() {
         let logs: Vec<LogEntry> = (0..MAX_ISSUE_LOGS + 1)
             .map(|index| {
                 let mut entry = entry();
-                entry.message = format!("entry-{index:03}");
+                entry.message = format!("entry-{index:03} {}", "x".repeat(80));
                 entry
             })
             .collect();
 
         let url = build_issue_url(IssueKind::Bug, &logs, true).unwrap();
-        let body = parameters(&url).remove("body").unwrap();
-        assert!(!body.contains("entry-000"));
-        assert!(body.contains(&format!("entry-{MAX_ISSUE_LOGS:03}")));
+        let logs = logs_field(&url);
+
+        assert!(url.as_str().len() <= MAX_URL_BYTES);
+        assert!(logs.contains(&format!("entry-{MAX_ISSUE_LOGS:03}")));
+        assert!(!logs.contains("entry-001"));
+        assert!(logs.contains(OMITTED_MARKER));
+    }
+
+    #[test]
+    fn single_oversized_entry_is_truncated_instead_of_dropped() {
+        let mut huge = entry();
+        huge.message = "x".repeat(2_000);
+        huge.detail = Some(json!({ "stack": "y".repeat(4_000) }));
+
+        let url = build_issue_url(IssueKind::Bug, &[huge], true).unwrap();
+        let logs = logs_field(&url);
+
+        assert!(url.as_str().len() <= MAX_URL_BYTES);
+        assert!(logs.starts_with("2026-01-01T00:00:00Z ERROR [ui] xxx"));
     }
 
     #[test]
@@ -384,21 +456,25 @@ mod tests {
         let mut long_entry = entry();
         long_entry.message = "🧪".repeat(2_000);
         let url = build_issue_url(IssueKind::Bug, &[long_entry], true).unwrap();
-        assert!(url.as_str().len() <= super::MAX_URL_BYTES);
+        assert!(url.as_str().len() <= MAX_URL_BYTES);
     }
 
     #[test]
-    fn feature_request_has_no_logs_and_body_stays_bounded() {
+    fn feature_request_prefills_the_form_without_logs() {
         let logs = vec![entry(); 500];
         let url = build_issue_url(IssueKind::Feature, &logs, false).unwrap();
         let parameters = parameters(&url);
+
         assert_eq!(
-            parameters.get("title").map(String::as_str),
-            Some("[Feature] ")
+            parameters.get("template").map(String::as_str),
+            Some("feature_request.yml")
         );
-        assert!(!parameters.contains_key("labels"));
-        assert!(parameters["body"].contains("Offline and privacy impact"));
-        assert!(!parameters["body"].contains("failure & detail"));
-        assert!(parameters["body"].chars().count() <= MAX_BODY_CHARS);
+        assert_eq!(
+            parameters.get("version").map(String::as_str),
+            Some(env!("CARGO_PKG_VERSION"))
+        );
+        assert!(!parameters.contains_key("logs"));
+        assert!(!parameters.contains_key("body"));
+        assert!(!parameters.contains_key("title"));
     }
 }

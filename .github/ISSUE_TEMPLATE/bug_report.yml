@@ -43,3 +43,4 @@ body:
     attributes:
       label: Relevant logs
       description: Remove private information before sharing. Logs are optional.
+      render: shell

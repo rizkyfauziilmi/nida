@@ -55,9 +55,10 @@ export function ReportBugDialog({
             Include diagnostics in GitHub draft?
           </AlertDialogTitle>
           <AlertDialogDescription>
-            The latest log entries will be added to the issue URL. Coordinates,
-            labels, timezone, and other location fields are masked
-            automatically. Review the remaining logs before you submit.
+            The newest log entries that fit are added to the issue form.
+            Coordinates, labels, timezone, and other location fields are masked
+            automatically. Older entries may be omitted. Review the logs before
+            you submit.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

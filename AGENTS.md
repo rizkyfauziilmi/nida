@@ -229,6 +229,10 @@ add a fixture and explain the difference in the pull request.
 - Sanitized issue keys live in `src-tauri/src/logs/report.rs`. Add a key there
   when new sensitive data is logged, and add a test proving it is masked at any
   depth.
+- Bug and feature reports prefill the GitHub issue form by field id. Keep the
+  ids in `.github/ISSUE_TEMPLATE/*.yml` in sync with `report.rs`, and keep the
+  URL under the limit. The issue gets the newest entries that fit; older ones
+  are marked as omitted.
 - When adding or changing behavior, check whether a log entry is needed. Update
   `README.md` only when user-visible log behavior or capacity changes.
 
