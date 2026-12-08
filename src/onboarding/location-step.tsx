@@ -1,7 +1,8 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { MapPin } from "lucide-react";
+import { LocateFixed, MapPin } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
   Field,
@@ -10,11 +11,19 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { Spinner } from "@/components/ui/spinner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { describeError } from "@/lib/errors";
-import { listTimezones } from "@/lib/locations";
+import { deviceCoordinates, isGeolocationFailure } from "@/lib/geolocation";
+import {
+  cityLabel,
+  listTimezones,
+  type NearbyCity,
+  nearestCity,
+} from "@/lib/locations";
 import {
   coordinatesLabel,
+  locationFromCity,
   locationFromManualInput,
   type ManualLocationInput,
   manualLocationSchema,
@@ -22,6 +31,14 @@ import {
 import type { LocationSelection } from "@/lib/settings";
 import { CitySearch } from "./city-search";
 import { TimezoneCombobox } from "./timezone-combobox";
+
+const COARSE_ACCURACY_METERS = 20_000;
+const FAR_DISTANCE_KM = 25;
+
+type LocationSuggestion = {
+  nearby: NearbyCity;
+  accuracy: number | null;
+};
 
 export function LocationStep({
   value,
@@ -35,6 +52,50 @@ export function LocationStep({
   autoFocusSearch?: boolean;
 }) {
   const defaultTab = value && value.cityId === null ? "manual" : "search";
+  const [detecting, setDetecting] = useState(false);
+  const [detectError, setDetectError] = useState<string | null>(null);
+  const [suggestion, setSuggestion] = useState<LocationSuggestion | null>(null);
+
+  const selectLocation = (location: LocationSelection) => {
+    onChange(location);
+    setSuggestion(null);
+  };
+
+  const detectLocation = async () => {
+    setDetecting(true);
+    setDetectError(null);
+    setSuggestion(null);
+
+    try {
+      const coordinates = await deviceCoordinates();
+      const nearby = await nearestCity(
+        coordinates.latitude,
+        coordinates.longitude,
+      );
+      setSuggestion({ nearby, accuracy: coordinates.accuracy });
+    } catch (error) {
+      setDetectError(
+        isGeolocationFailure(error) ? error.message : describeError(error),
+      );
+    } finally {
+      setDetecting(false);
+    }
+  };
+
+  const acceptSuggestion = () => {
+    if (!suggestion) {
+      return;
+    }
+
+    selectLocation(locationFromCity(suggestion.nearby.city));
+  };
+
+  const coarse =
+    suggestion !== null &&
+    ((suggestion.accuracy !== null &&
+      suggestion.accuracy > COARSE_ACCURACY_METERS) ||
+      suggestion.nearby.distanceKm > FAR_DISTANCE_KM);
+  const accuracyLabel = suggestion ? formatAccuracy(suggestion.accuracy) : null;
 
   return (
     <div className="flex flex-col gap-6">
@@ -49,6 +110,63 @@ export function LocationStep({
         </div>
       )}
 
+      <div className="flex flex-col gap-2">
+        <div className="flex flex-wrap items-center gap-3">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={detectLocation}
+            disabled={detecting}
+          >
+            {detecting ? <Spinner /> : <LocateFixed aria-hidden="true" />}
+            {detecting ? "Finding nearest city…" : "Use my location"}
+          </Button>
+          <p className="text-xs text-muted-foreground">
+            Uses your system location service. Nida does not upload your
+            coordinates.
+          </p>
+        </div>
+        {detectError && (
+          <Alert>
+            <AlertDescription>{detectError}</AlertDescription>
+          </Alert>
+        )}
+        {suggestion && (
+          <Alert variant={coarse ? "destructive" : "default"}>
+            <LocateFixed aria-hidden="true" />
+            <AlertTitle>
+              Nearest city: {cityLabel(suggestion.nearby.city)}
+            </AlertTitle>
+            <AlertDescription>
+              <p>
+                {formatDistance(suggestion.nearby.distanceKm)} from the detected
+                point
+                {accuracyLabel ? ` · system accuracy ${accuracyLabel}` : ""}.
+              </p>
+              {coarse && (
+                <p className="mt-1">
+                  Your system location looks coarse, so check the city before
+                  using it.
+                </p>
+              )}
+              <div className="mt-2 flex flex-wrap gap-2">
+                <Button type="button" size="sm" onClick={acceptSuggestion}>
+                  Use this city
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => setSuggestion(null)}
+                >
+                  Search instead
+                </Button>
+              </div>
+            </AlertDescription>
+          </Alert>
+        )}
+      </div>
+
       <Tabs defaultValue={defaultTab} className="gap-4">
         <TabsList className="w-full">
           <TabsTrigger value="search">Search city</TabsTrigger>
@@ -58,13 +176,13 @@ export function LocationStep({
         <TabsContent value="search">
           <CitySearch
             selected={value}
-            onSelect={onChange}
+            onSelect={selectLocation}
             autoFocus={autoFocusSearch}
           />
         </TabsContent>
 
         <TabsContent value="manual">
-          <ManualLocationForm initial={value} onSelect={onChange} />
+          <ManualLocationForm initial={value} onSelect={selectLocation} />
         </TabsContent>
       </Tabs>
 
@@ -84,6 +202,20 @@ export function LocationStep({
       )}
     </div>
   );
+}
+
+function formatDistance(km: number): string {
+  return km < 1 ? "Less than 1 km" : `${Math.round(km)} km`;
+}
+
+function formatAccuracy(meters: number | null): string | null {
+  if (meters === null) {
+    return null;
+  }
+
+  return meters < 1000
+    ? `±${Math.round(meters)} m`
+    : `±${Math.round(meters / 1000)} km`;
 }
 
 function defaultTimezone(): string {

@@ -1,3 +1,5 @@
+use tauri::webview::{PermissionKind, PermissionResponse};
+
 mod desktop;
 pub mod locations;
 pub mod prayer;
@@ -7,6 +9,12 @@ pub mod settings;
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        // The location step asks for geolocation only after a user click. The
+        // OS still applies its own location permission on top of this.
+        .on_permission_request(|_, kind| match kind {
+            PermissionKind::Geolocation => PermissionResponse::Allow,
+            _ => PermissionResponse::Default,
+        })
         // Single-instance must be the first plugin so a second launch exits
         // before it can open the settings store.
         .plugin(tauri_plugin_single_instance::init(|app, _argv, _cwd| {
@@ -43,6 +51,7 @@ pub fn run() {
             prayer::commands::get_prayer_times,
             qibla::commands::get_qibla_direction,
             locations::commands::search_cities,
+            locations::commands::nearest_city,
             locations::commands::list_timezones,
             settings::commands::get_settings,
             settings::commands::save_settings,

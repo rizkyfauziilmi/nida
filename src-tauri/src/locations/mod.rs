@@ -11,4 +11,4 @@ mod model;
 mod search;
 
 pub use error::{LocationError, LocationErrorCode};
-pub use model::{City, CitySearchResult};
+pub use model::{City, CitySearchResult, NearbyCity};

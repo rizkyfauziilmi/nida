@@ -145,6 +145,11 @@ payloads small, typed, and validated on the Rust side.
   `cn` package.
 - Treat `src/components/ui` as vendored shadcn primitives. Keep local edits
   minimal and explain non-obvious changes.
+- Prefer an existing shadcn primitive from `src/components/ui` whenever it fits
+  the intent, for example `Alert` for status messages, `Button` for actions,
+  `Field` for form rows, and `Combobox` for searchable lists. Do not hand-roll
+  markup that a primitive already provides; add a primitive only when nothing
+  fits, and follow the shadcn/Base UI pattern.
 
 ### Rust
 

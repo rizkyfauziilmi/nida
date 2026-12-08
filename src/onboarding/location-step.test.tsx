@@ -2,6 +2,7 @@ import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, test, vi } from "vitest";
+import type { City } from "@/lib/locations";
 import type { LocationSelection } from "@/lib/settings";
 import { LocationStep } from "./location-step";
 
@@ -14,6 +15,32 @@ function mockTimezones() {
       return { cities: [], total: 0 };
     }
     return undefined;
+  });
+}
+
+const jakarta: City = {
+  id: 1_642_911,
+  name: "Jakarta",
+  asciiname: "Jakarta",
+  countryCode: "ID",
+  countryName: "Indonesia",
+  admin1: "Jakarta",
+  latitude: -6.21462,
+  longitude: 106.84513,
+  timezone: "Asia/Jakarta",
+  population: 8_540_121,
+  capital: true,
+};
+
+function stubGeolocation(
+  getCurrentPosition: (
+    success: PositionCallback,
+    error: PositionErrorCallback,
+  ) => void,
+) {
+  Object.defineProperty(navigator, "geolocation", {
+    configurable: true,
+    value: { getCurrentPosition },
   });
 }
 
@@ -59,5 +86,134 @@ describe("Manual location form", () => {
       longitude: 106.8,
       timezone: "Asia/Jakarta",
     });
+  });
+});
+
+function mockNearest(distanceKm = 2.3) {
+  mockIPC((command) => {
+    if (command === "list_timezones") {
+      return ["Asia/Jakarta", "UTC"];
+    }
+    if (command === "search_cities") {
+      return { cities: [], total: 0 };
+    }
+    if (command === "nearest_city") {
+      return { city: jakarta, distanceKm };
+    }
+    return undefined;
+  });
+}
+
+describe("Device location", () => {
+  test("suggests the nearest city and waits for confirmation", async () => {
+    mockNearest();
+    stubGeolocation((success) =>
+      success({
+        coords: { latitude: -6.2, longitude: 106.8, accuracy: 30 },
+      } as GeolocationPosition),
+    );
+    const user = userEvent.setup();
+    const onChange = vi.fn<(location: LocationSelection) => void>();
+
+    render(<LocationStep value={null} onChange={onChange} />);
+    await user.click(screen.getByRole("button", { name: "Use my location" }));
+
+    expect(
+      await screen.findByText("Nearest city: Jakarta, Indonesia"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/2 km from the detected point · system accuracy ±30 m/),
+    ).toBeInTheDocument();
+    expect(onChange).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole("button", { name: "Use this city" }));
+
+    expect(onChange).toHaveBeenCalledWith({
+      cityId: jakarta.id,
+      label: "Jakarta, Indonesia",
+      latitude: jakarta.latitude,
+      longitude: jakarta.longitude,
+      timezone: jakarta.timezone,
+    });
+  });
+
+  test("warns when the system location is coarse", async () => {
+    mockNearest();
+    stubGeolocation((success) =>
+      success({
+        coords: { latitude: -6.2, longitude: 106.8, accuracy: 50_000 },
+      } as GeolocationPosition),
+    );
+    const user = userEvent.setup();
+    const onChange = vi.fn<(location: LocationSelection) => void>();
+
+    render(<LocationStep value={null} onChange={onChange} />);
+    await user.click(screen.getByRole("button", { name: "Use my location" }));
+
+    expect(
+      await screen.findByText(/Your system location looks coarse/),
+    ).toBeInTheDocument();
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  test("dismisses the suggestion without changing the location", async () => {
+    mockNearest();
+    stubGeolocation((success) =>
+      success({
+        coords: { latitude: -6.2, longitude: 106.8, accuracy: 30 },
+      } as GeolocationPosition),
+    );
+    const user = userEvent.setup();
+    const onChange = vi.fn<(location: LocationSelection) => void>();
+
+    render(<LocationStep value={null} onChange={onChange} />);
+    await user.click(screen.getByRole("button", { name: "Use my location" }));
+    await user.click(
+      await screen.findByRole("button", { name: "Search instead" }),
+    );
+
+    expect(
+      screen.queryByText("Nearest city: Jakarta, Indonesia"),
+    ).not.toBeInTheDocument();
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  test("explains a denied permission without changing the location", async () => {
+    mockTimezones();
+    stubGeolocation((_success, error) =>
+      error({ code: 1, message: "denied" } as GeolocationPositionError),
+    );
+    const user = userEvent.setup();
+    const onChange = vi.fn<(location: LocationSelection) => void>();
+
+    render(<LocationStep value={null} onChange={onChange} />);
+    await user.click(screen.getByRole("button", { name: "Use my location" }));
+
+    expect(
+      await screen.findByText(
+        "Location permission was denied. Search for your city instead.",
+      ),
+    ).toBeInTheDocument();
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  test("explains when the system has no device location", async () => {
+    mockTimezones();
+    Object.defineProperty(navigator, "geolocation", {
+      configurable: true,
+      value: undefined,
+    });
+    const user = userEvent.setup();
+    const onChange = vi.fn<(location: LocationSelection) => void>();
+
+    render(<LocationStep value={null} onChange={onChange} />);
+    await user.click(screen.getByRole("button", { name: "Use my location" }));
+
+    expect(
+      await screen.findByText(
+        "This system does not provide a device location. Search for your city instead.",
+      ),
+    ).toBeInTheDocument();
+    expect(onChange).not.toHaveBeenCalled();
   });
 });

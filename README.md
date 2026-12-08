@@ -38,6 +38,7 @@ Nida targets Windows, macOS, and Linux desktops only. It has no mobile build or 
 | Five daily prayers + sunrise, calculated offline | ✅ Available |
 | First-run onboarding with a location and calculation review | ✅ Available |
 | Offline city search (GeoNames subset) and manual coordinates | ✅ Available |
+| Device location suggests the nearest bundled city for confirmation (Windows and Linux) | ✅ Available |
 | Calculation method, Asr, and high-latitude settings | ✅ Available |
 | Reactive, auto-saved settings with reset and corrupt-file recovery | ✅ Available |
 | Today view with the next prayer and a countdown | ✅ Available |
@@ -201,6 +202,7 @@ nida/
 │   ├── lib/                    # Typed IPC wrappers and pure helpers
 │   │   ├── calculation.ts      # Calculation choices and labels
 │   │   ├── datetime.ts         # Timezone-aware date helpers
+│   │   ├── geolocation.ts      # One-shot device position request
 │   │   ├── locations.ts        # City and timezone commands
 │   │   ├── onboarding.ts       # Onboarding draft model
 │   │   ├── prayer.ts           # Prayer-time commands
@@ -256,7 +258,7 @@ nothing is uploaded.
 
 | Setting | Default | Notes |
 | --- | --- | --- |
-| Location | — | Offline city search or manual coordinates, stored with an IANA timezone |
+| Location | — | Offline city search, manual coordinates, or device location mapped to the nearest bundled city; stored with an IANA timezone |
 | Calculation method | Muslim World League | All named methods are selectable, plus Kemenag RI and a custom Fajr/Isha angle method |
 | Asr juristic method | Shafi'i | Hanafi is available |
 | High-latitude rule | Recommended | Resolved from latitude using the MWL 2009 zones |
@@ -284,6 +286,11 @@ Nida is designed to stay out of your data:
 - No analytics, telemetry, or crash reporting.
 - Prayer times are computed on-device; your coordinates are not uploaded.
 - City search uses a dataset bundled inside the app, not a remote service.
+- **Use my location** runs only after a click and asks your operating system for a
+  coarse position. Nida does not send it anywhere. The OS location service may
+  use Wi-Fi or network data to resolve it, subject to your system privacy
+  settings. macOS does not expose device location to the app, so the button
+  explains that and falls back to search.
 - Settings are stored locally on your computer.
 - An internet connection is not required for the core experience.
 
@@ -311,7 +318,7 @@ Nida is a reminder tool, not a replacement for your local prayer schedule. When 
 - [x] System tray menu (show window, quit)
 - [x] Tray prayer schedule and next-prayer countdown
 - [x] Launch at login
-- [ ] Optional automatic location detection
+- [x] Optional device location suggests the nearest bundled city for confirmation (Windows and Linux)
 - [x] Adhan audio, volume, and per-prayer mute (desktop only)
 - [x] Qibla direction
 - [ ] Hijri calendar

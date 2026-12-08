@@ -19,6 +19,12 @@ export type CitySearchResult = {
   total: number;
 };
 
+export type NearbyCity = {
+  city: City;
+  /** Great-circle distance from the requested coordinate, in kilometres. */
+  distanceKm: number;
+};
+
 export type LocationErrorCode = "dataset";
 
 export type LocationError = {
@@ -35,6 +41,14 @@ export function searchCities(
   limit?: number,
 ): Promise<CitySearchResult> {
   return invoke<CitySearchResult>("search_cities", { query, limit });
+}
+
+/** The bundled city closest to a device coordinate, chosen in Rust. */
+export function nearestCity(
+  latitude: number,
+  longitude: number,
+): Promise<NearbyCity> {
+  return invoke<NearbyCity>("nearest_city", { latitude, longitude });
 }
 
 /** Every IANA timezone name known to the Rust side. */
