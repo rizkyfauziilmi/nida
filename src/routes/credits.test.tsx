@@ -27,6 +27,10 @@ describe("CreditsRoute", () => {
     expect(
       screen.getByText(/Contains GeoNames data from cities15000/),
     ).toBeInTheDocument();
+    expect(screen.getByText("Kaaba icon")).toBeInTheDocument();
+    expect(
+      screen.getByText(/License: CC BY 4.0 · Author: Emoji One/),
+    ).toBeInTheDocument();
   });
 
   test("links back to the About section", () => {

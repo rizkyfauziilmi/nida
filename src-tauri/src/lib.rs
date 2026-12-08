@@ -1,6 +1,7 @@
 mod desktop;
 pub mod locations;
 pub mod prayer;
+pub mod qibla;
 pub mod settings;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -40,6 +41,7 @@ pub fn run() {
         .on_window_event(desktop::on_window_event)
         .invoke_handler(tauri::generate_handler![
             prayer::commands::get_prayer_times,
+            qibla::commands::get_qibla_direction,
             locations::commands::search_cities,
             locations::commands::list_timezones,
             settings::commands::get_settings,

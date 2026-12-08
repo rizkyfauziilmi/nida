@@ -2,6 +2,7 @@ import { AlertTriangle, Info, MapPin, RefreshCw, Square } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { useSettings } from "@/app/settings-context";
+import { QiblaCard } from "@/components/qibla-card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -395,6 +396,8 @@ function TodayContent({
           );
         })}
       </ul>
+
+      <QiblaCard />
 
       {data.notes.length > 0 && (
         <Alert>

@@ -68,9 +68,9 @@ of inventing a workaround.
   review). Keep pure draft logic in `src/lib/onboarding.ts`.
 - `src/routes/` — routed pages (`today`, `settings`). Pages read settings from
   the context and call typed wrappers from `src/lib`, never `invoke` directly.
-- `src/lib/` — typed IPC wrappers (`settings.ts`, `locations.ts`, `prayer.ts`)
-  plus pure helpers (`datetime.ts`, `calculation.ts`, `onboarding.ts`). Import
-  everything with the `@/` alias.
+- `src/lib/` — typed IPC wrappers (`settings.ts`, `locations.ts`, `prayer.ts`,
+  `qibla.ts`) plus pure helpers (`datetime.ts`, `calculation.ts`,
+  `onboarding.ts`). Import everything with the `@/` alias.
 - `src-tauri/src/` — Rust backend. Keep pure domain logic in its own modules,
   separate from Tauri command handlers, so it can be unit-tested without a
   running app.
@@ -79,6 +79,11 @@ of inventing a workaround.
   `commands.rs` is the thin Tauri wrapper, and `error.rs` holds typed errors.
   Keep the calculation crate behind this module; do not leak its types into the
   IPC schema.
+- `src-tauri/src/qibla/` — offline qibla direction. `model.rs` holds the IPC
+  types and fixed Kaaba position, `engine.rs` is the pure great-circle bearing
+  calculation, `commands.rs` is the thin Tauri wrapper, and `error.rs` holds
+  typed errors. Bearing is measured from true north; the desktop app has no
+  magnetometer, so do not present it as a live device heading.
 - `src-tauri/src/locations/` — offline city search and timezone listing. The
   dataset is compiled into the binary with `include_str!`; do not fetch city
   data at runtime.

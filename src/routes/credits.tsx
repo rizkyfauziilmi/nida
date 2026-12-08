@@ -217,10 +217,10 @@ export function CreditsRoute() {
       <CreditSection title="Rust backend" items={BACKEND_CREDITS} />
 
       <section
-        aria-label="Bundled data and audio"
+        aria-label="Bundled data, audio, and icons"
         className="flex flex-col gap-2"
       >
-        <h2 className="text-sm font-medium">Bundled data and audio</h2>
+        <h2 className="text-sm font-medium">Bundled data, audio, and icons</h2>
         <div className="divide-y divide-border/60 overflow-hidden rounded-xl border border-border/70 bg-card">
           <div className="px-4 py-3">
             <h3 className="text-sm font-medium">GeoNames</h3>
@@ -241,6 +241,17 @@ export function CreditsRoute() {
             <p className="mt-1 text-xs text-muted-foreground">
               License: CC0 1.0 · Source: Wikimedia Commons, File:Beautiful
               adhan.ogg
+            </p>
+          </div>
+          <div className="px-4 py-3">
+            <h3 className="text-sm font-medium">Kaaba icon</h3>
+            <p className="mt-0.5 text-sm text-muted-foreground">
+              Outline icon from Emoji One (Monotone), used in the qibla compass.
+            </p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              License: CC BY 4.0 · Author: Emoji One · Source:
+              shadcn.io/icon/emojione-monotone-kaaba · License text:
+              creativecommons.org/licenses/by/4.0/
             </p>
           </div>
         </div>

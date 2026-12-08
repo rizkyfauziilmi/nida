@@ -24,7 +24,7 @@ Prayer times are calculated **locally on your machine**, so Nida works offline a
 ## Status
 
 > [!IMPORTANT]
-> **Nida is in early development.** The desktop shell, local prayer-time engine, first-run onboarding with offline city search, local settings persistence, today view, settings page, system tray, launch at login, and native prayer notifications are in place. The tray shows today's prayer times and the countdown to the next prayer. Adhan audio is desktop-only. Interfaces and behavior may change.
+> **Nida is in early development.** The desktop shell, local prayer-time engine, first-run onboarding with offline city search, local settings persistence, today view, settings page, qibla direction, system tray, launch at login, and native prayer notifications are in place. The tray shows today's prayer times and the countdown to the next prayer. Adhan audio is desktop-only. Interfaces and behavior may change.
 
 Nida targets Windows, macOS, and Linux desktops only. It has no mobile build or mobile notification actions.
 
@@ -46,7 +46,7 @@ Nida targets Windows, macOS, and Linux desktops only. It has no mobile build or 
 | Launch at login | ✅ Available |
 | Native notifications with configurable pre-reminders | ✅ Available |
 | Adhan audio, per-prayer mute, and volume (desktop only) | ✅ Available |
-| Qibla direction | 💡 Roadmap |
+| Qibla direction | ✅ Available |
 | Hijri calendar | 💡 Roadmap |
 | Iqamah offsets | 💡 Roadmap |
 | Automatic updates | 💡 Roadmap |
@@ -204,6 +204,7 @@ nida/
 │   │   ├── locations.ts        # City and timezone commands
 │   │   ├── onboarding.ts       # Onboarding draft model
 │   │   ├── prayer.ts           # Prayer-time commands
+│   │   ├── qibla.ts            # Qibla direction command
 │   │   ├── settings.ts         # Settings commands
 │   │   └── desktop.ts          # Tray and audio commands
 │   ├── onboarding/             # Three-step first-run wizard
@@ -223,6 +224,7 @@ nida/
 │   │   ├── main.rs
 │   │   ├── locations/          # Offline city search
 │   │   ├── prayer/             # Offline prayer-time engine
+│   │   ├── qibla/              # Offline qibla direction
 │   │   └── settings/           # Validation and JSON persistence
 │   ├── tests/
 │   │   ├── prayer_times_fixtures.rs
@@ -311,7 +313,7 @@ Nida is a reminder tool, not a replacement for your local prayer schedule. When 
 - [x] Launch at login
 - [ ] Optional automatic location detection
 - [x] Adhan audio, volume, and per-prayer mute (desktop only)
-- [ ] Qibla direction
+- [x] Qibla direction
 - [ ] Hijri calendar
 - [ ] Iqamah offsets
 - [ ] Auto-update and signed releases

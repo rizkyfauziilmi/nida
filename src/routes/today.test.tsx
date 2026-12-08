@@ -108,6 +108,10 @@ describe("TodayRoute", () => {
         calls.push(args);
         return response;
       }
+
+      if (command === "get_qibla_direction") {
+        return { bearingDegrees: 295.154 };
+      }
     });
 
     renderToday();
@@ -119,6 +123,13 @@ describe("TodayRoute", () => {
       screen.getByText("Isha is estimated from the nearest latitude."),
     ).toBeInTheDocument();
     expect(screen.getByText("Estimated")).toBeInTheDocument();
+    expect(
+      await screen.findByRole("img", {
+        name: "Qibla is 295 degrees from true north",
+      }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("295°")).toBeInTheDocument();
+    expect(screen.getByText("NW · from true north")).toBeInTheDocument();
     expect(calls).toHaveLength(1);
     expect(calls[0]).toMatchObject({
       request: {
@@ -159,6 +170,10 @@ describe("TodayRoute", () => {
       if (command === "adhan_playing") {
         return false;
       }
+
+      if (command === "get_qibla_direction") {
+        return { bearingDegrees: 295.154 };
+      }
     });
 
     renderToday();
@@ -187,6 +202,10 @@ describe("TodayRoute", () => {
         ipcCalls.push(command);
         return null;
       }
+
+      if (command === "get_qibla_direction") {
+        return { bearingDegrees: 295.154 };
+      }
     });
 
     renderToday();
@@ -199,5 +218,27 @@ describe("TodayRoute", () => {
         screen.queryByRole("button", { name: "Stop Adhan" }),
       ).not.toBeInTheDocument();
     });
+  });
+
+  test("keeps prayer times usable when the qibla direction fails", async () => {
+    vi.spyOn(Date, "now").mockReturnValue(nowMs);
+
+    mockIPC((command) => {
+      if (command === "get_prayer_times") {
+        return response;
+      }
+
+      if (command === "get_qibla_direction") {
+        throw new Error("Latitude is out of range.");
+      }
+    });
+
+    renderToday();
+
+    expect(
+      await screen.findByText("Qibla direction could not be calculated"),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Latitude is out of range.")).toBeInTheDocument();
+    expect(screen.getAllByText("Dhuhr").length).toBeGreaterThan(0);
   });
 });
