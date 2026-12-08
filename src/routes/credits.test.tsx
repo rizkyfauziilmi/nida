@@ -1,12 +1,21 @@
 import { cleanup, render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, test } from "vitest";
 import { CreditsRoute } from "./credits";
+
+function renderCredits() {
+  render(
+    <MemoryRouter>
+      <CreditsRoute />
+    </MemoryRouter>,
+  );
+}
 
 afterEach(cleanup);
 
 describe("CreditsRoute", () => {
   test("shows direct library licenses and bundled GeoNames attribution", () => {
-    render(<CreditsRoute />);
+    renderCredits();
 
     expect(
       screen.getByRole("heading", { name: "Credits", level: 1 }),
@@ -18,5 +27,14 @@ describe("CreditsRoute", () => {
     expect(
       screen.getByText(/Contains GeoNames data from cities15000/),
     ).toBeInTheDocument();
+  });
+
+  test("links back to the About section", () => {
+    renderCredits();
+
+    expect(screen.getByRole("link", { name: "Back to About" })).toHaveAttribute(
+      "href",
+      "/settings?section=about",
+    );
   });
 });

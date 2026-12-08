@@ -25,9 +25,11 @@ import { useDebouncedValue } from "@/lib/use-debounced-value";
 export function CitySearch({
   selected,
   onSelect,
+  autoFocus = false,
 }: {
   selected: LocationSelection | null;
   onSelect: (location: LocationSelection) => void;
+  autoFocus?: boolean;
 }) {
   const [query, setQuery] = useState(
     selected?.cityId != null ? selected.label : "",
@@ -112,6 +114,7 @@ export function CitySearch({
             id="city-search"
             placeholder="City, town, or country"
             autoComplete="off"
+            autoFocus={autoFocus}
             aria-describedby="city-search-help"
           >
             <InputGroupAddon>

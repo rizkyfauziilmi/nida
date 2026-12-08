@@ -177,6 +177,7 @@ describe("BootGate", () => {
 
     await screen.findByRole("heading", { name: "Jakarta, Indonesia" });
     await user.click(screen.getByRole("link", { name: "Settings" }));
+    await user.click(screen.getByRole("tab", { name: "About" }));
     expect(
       screen.queryByRole("button", { name: "Change setup" }),
     ).not.toBeInTheDocument();

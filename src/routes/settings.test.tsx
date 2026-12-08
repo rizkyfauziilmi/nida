@@ -7,10 +7,10 @@ import {
   waitFor,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { SettingsProvider } from "@/app/settings-context";
 import { ThemeProvider } from "@/components/theme-provider";
-import { toast } from "@/components/ui/toast";
 import type { AppSettings } from "@/lib/settings";
 import { SettingsRoute } from "./settings";
 
@@ -50,25 +50,33 @@ const settings: AppSettings = {
   },
 };
 
-function renderSettings(overrides?: {
+function renderSettings({
+  section = "location",
+  save: saveOverride,
+  reset: resetOverride,
+  settings: settingsOverride,
+}: {
+  section?: string;
   save?: (next: AppSettings) => Promise<AppSettings>;
   reset?: () => Promise<void>;
   settings?: AppSettings;
-}) {
+} = {}) {
   const save =
-    overrides?.save ??
+    saveOverride ??
     vi.fn<(next: AppSettings) => Promise<AppSettings>>(async (next) => next);
   const reset =
-    overrides?.reset ?? vi.fn<() => Promise<void>>(async () => undefined);
+    resetOverride ?? vi.fn<() => Promise<void>>(async () => undefined);
 
   render(
-    <ThemeProvider>
-      <SettingsProvider
-        value={{ settings: overrides?.settings ?? settings, save, reset }}
-      >
-        <SettingsRoute />
-      </SettingsProvider>
-    </ThemeProvider>,
+    <MemoryRouter initialEntries={[`/settings?section=${section}`]}>
+      <ThemeProvider>
+        <SettingsProvider
+          value={{ settings: settingsOverride ?? settings, save, reset }}
+        >
+          <SettingsRoute />
+        </SettingsProvider>
+      </ThemeProvider>
+    </MemoryRouter>,
   );
 
   return { save, reset };
@@ -108,46 +116,14 @@ afterEach(() => {
 });
 
 describe("SettingsRoute", () => {
-  test("shows editable location and calculation settings without setup access", () => {
+  test("shows the saved location before editing and no setup or manual save controls", () => {
     renderSettings();
 
     expect(screen.getAllByText("Jakarta, Indonesia").length).toBeGreaterThan(0);
     expect(
-      screen.getByRole("tab", { name: "Coordinates" }),
+      screen.getByRole("button", { name: "Change location" }),
     ).toBeInTheDocument();
-    expect(
-      screen.getByRole("combobox", { name: "Calculation method" }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("combobox", { name: "Asr calculation" }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("combobox", { name: "High latitude rule" }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("combobox", { name: "Polar day/night estimation" }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("combobox", { name: "Rounding" }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText("Nida's default and a common choice worldwide."),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText("The standard Asr calculation, used by most schools."),
-    ).toBeInTheDocument();
-    expect(screen.getByRole("spinbutton", { name: "Fajr (min)" })).toHaveValue(
-      -2,
-    );
-    expect(
-      screen.getByRole("switch", { name: "Prayer notifications" }),
-    ).toHaveAttribute("aria-checked", "true");
-    expect(
-      screen.getByRole("switch", { name: "Pre-reminder" }),
-    ).toHaveAttribute("aria-checked", "true");
-    expect(
-      screen.getByRole("combobox", { name: "Reminder time before prayer" }),
-    ).toHaveTextContent("10 minutes");
+    expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: "Change setup" }),
     ).not.toBeInTheDocument();
@@ -159,19 +135,80 @@ describe("SettingsRoute", () => {
     ).not.toBeInTheDocument();
   });
 
-  test("saves rounding and custom calculation angles with calculation toast", async () => {
+  test("shows calculation essentials and reveals advanced options on request", async () => {
     const user = userEvent.setup();
-    const addToast = vi.spyOn(toast, "add");
-    const { save } = renderSettings();
+    renderSettings({ section: "calculation" });
 
+    expect(
+      screen.getByRole("combobox", { name: "Calculation method" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("combobox", { name: "Asr calculation" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("combobox", { name: "High latitude rule" }),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByText("Advanced calculation"));
+
+    expect(
+      screen.getByRole("combobox", { name: "Polar day/night estimation" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("combobox", { name: "Rounding" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("spinbutton", { name: "Fajr (min)" })).toHaveValue(
+      -2,
+    );
+  });
+
+  test("auto-saves a rounding change and reports the saved state", async () => {
+    const user = userEvent.setup();
+    const { save } = renderSettings({ section: "calculation" });
+
+    await user.click(screen.getByText("Advanced calculation"));
     await user.click(screen.getByRole("combobox", { name: "Rounding" }));
     await user.click(await screen.findByRole("option", { name: "Round up" }));
+
+    await waitFor(() => {
+      expect(save).toHaveBeenLastCalledWith({
+        ...settings,
+        calculation: { ...settings.calculation, rounding: "up" },
+      });
+    });
+    expect(await screen.findByText("Saved")).toBeInTheDocument();
+  });
+
+  test("hides the saved state shortly after saving", async () => {
+    const user = userEvent.setup();
+    renderSettings({ section: "calculation" });
+
+    await user.click(screen.getByText("Advanced calculation"));
+    await user.click(screen.getByRole("combobox", { name: "Rounding" }));
+    await user.click(await screen.findByRole("option", { name: "Round up" }));
+
+    expect(await screen.findByText("Saved")).toBeInTheDocument();
+    await waitFor(
+      () => expect(screen.queryByText("Saved")).not.toBeInTheDocument(),
+      { timeout: 3000 },
+    );
+  });
+
+  test("blocks custom angles until both values are valid", async () => {
+    const user = userEvent.setup();
+    const { save } = renderSettings({ section: "calculation" });
+
     await user.click(
       screen.getByRole("combobox", { name: "Calculation method" }),
     );
     await user.click(
       await screen.findByRole("option", { name: "Custom angles" }),
     );
+
+    expect(
+      await screen.findByText(/Calculation not saved/),
+    ).toBeInTheDocument();
+    expect(save).not.toHaveBeenCalled();
 
     await user.type(
       screen.getByRole("spinbutton", { name: "Fajr angle" }),
@@ -188,24 +225,15 @@ describe("SettingsRoute", () => {
         calculation: {
           ...settings.calculation,
           method: "other",
-          rounding: "up",
           customAngles: { fajr: 19.5, isha: 17.5 },
         },
       });
-      expect(addToast).toHaveBeenLastCalledWith(
-        expect.objectContaining({
-          id: "settings-calculation-feedback",
-          title: "Calculation settings saved",
-          type: "success",
-        }),
-      );
     });
   });
 
-  test("auto-saves notification changes and reports success in a toast", async () => {
+  test("auto-saves notification changes", async () => {
     const user = userEvent.setup();
-    const addToast = vi.spyOn(toast, "add");
-    const { save } = renderSettings();
+    const { save } = renderSettings({ section: "reminders" });
 
     await user.click(
       screen.getByRole("combobox", { name: "Reminder time before prayer" }),
@@ -218,9 +246,6 @@ describe("SettingsRoute", () => {
     await user.click(
       screen.getByRole("switch", { name: "Prayer notifications" }),
     );
-    expect(
-      screen.getByRole("switch", { name: "Pre-reminder" }),
-    ).toHaveAttribute("aria-disabled", "true");
 
     await waitFor(() => {
       expect(save).toHaveBeenLastCalledWith({
@@ -231,26 +256,16 @@ describe("SettingsRoute", () => {
           preReminderMinutes: 15,
         },
       });
-      expect(addToast).toHaveBeenLastCalledWith(
-        expect.objectContaining({
-          id: "settings-notifications-feedback",
-          title: "Notification settings saved",
-          type: "success",
-        }),
-      );
     });
   });
 
   test("keeps Adhan independent and auto-saves volume and prayer mutes", async () => {
     const user = userEvent.setup();
-    const { save } = renderSettings();
+    const { save } = renderSettings({ section: "adhan" });
 
     expect(screen.getByRole("switch", { name: "Play Adhan" })).toHaveAttribute(
       "aria-checked",
       "false",
-    );
-    await user.click(
-      screen.getByRole("switch", { name: "Prayer notifications" }),
     );
     await user.click(screen.getByRole("switch", { name: "Play Adhan" }));
     await user.click(screen.getByRole("switch", { name: "Fajr" }));
@@ -261,7 +276,6 @@ describe("SettingsRoute", () => {
     await waitFor(() => {
       expect(save).toHaveBeenLastCalledWith({
         ...settings,
-        notifications: { ...settings.notifications, enabled: false },
         adhan: {
           enabled: true,
           volume: 42,
@@ -273,13 +287,15 @@ describe("SettingsRoute", () => {
 
   test("disables Adhan controls while playback is off", async () => {
     const user = userEvent.setup();
-    renderSettings();
+    renderSettings({ section: "adhan" });
 
     expect(screen.getByRole("slider", { name: "Volume" })).toBeDisabled();
     expect(
       screen.getByRole("button", { name: "Preview Adhan" }),
     ).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Stop audio" })).toBeDisabled();
+    expect(
+      screen.queryByRole("button", { name: "Stop audio" }),
+    ).not.toBeInTheDocument();
     expect(screen.getByRole("switch", { name: "Fajr" })).toHaveAttribute(
       "aria-disabled",
       "true",
@@ -289,14 +305,13 @@ describe("SettingsRoute", () => {
 
     expect(screen.getByRole("slider", { name: "Volume" })).toBeEnabled();
     expect(screen.getByRole("button", { name: "Preview Adhan" })).toBeEnabled();
-    expect(screen.getByRole("button", { name: "Stop audio" })).toBeDisabled();
     expect(screen.getByRole("switch", { name: "Fajr" })).not.toHaveAttribute(
       "aria-disabled",
       "true",
     );
   });
 
-  test("disables preview while audio plays and stop while it is idle", async () => {
+  test("disables preview while audio plays and offers stop", async () => {
     mockIPC((command) => {
       if (command === "adhan_playing") {
         return true;
@@ -310,6 +325,7 @@ describe("SettingsRoute", () => {
     });
 
     renderSettings({
+      section: "adhan",
       settings: { ...settings, adhan: { ...settings.adhan, enabled: true } },
     });
 
@@ -323,7 +339,7 @@ describe("SettingsRoute", () => {
 
   test("plays and stops the local preview through typed desktop commands", async () => {
     const user = userEvent.setup();
-    renderSettings();
+    renderSettings({ section: "adhan" });
 
     await user.click(screen.getByRole("switch", { name: "Play Adhan" }));
     await user.click(screen.getByRole("button", { name: "Preview Adhan" }));
@@ -340,16 +356,28 @@ describe("SettingsRoute", () => {
     });
   });
 
-  test("saves edited calculation and manual location settings", async () => {
+  test("keeps the current location when editing is cancelled", async () => {
     const user = userEvent.setup();
-    const addToast = vi.spyOn(toast, "add");
+    renderSettings();
+
+    await user.click(screen.getByRole("button", { name: "Change location" }));
+    expect(
+      screen.getByRole("tab", { name: "Search city" }),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+
+    expect(
+      screen.getByRole("button", { name: "Change location" }),
+    ).toBeInTheDocument();
+    expect(screen.getAllByText("Jakarta, Indonesia").length).toBeGreaterThan(0);
+  });
+
+  test("saves a manually entered location and calculation adjustments", async () => {
+    const user = userEvent.setup();
     const { save } = renderSettings();
 
-    await user.clear(screen.getByRole("spinbutton", { name: "Fajr (min)" }));
-    await user.type(
-      screen.getByRole("spinbutton", { name: "Fajr (min)" }),
-      "5",
-    );
+    await user.click(screen.getByRole("button", { name: "Change location" }));
     await user.click(screen.getByRole("tab", { name: "Coordinates" }));
 
     const latitude = await screen.findByRole("textbox", { name: "Latitude" });
@@ -373,65 +401,42 @@ describe("SettingsRoute", () => {
           longitude: 106.84513,
           timezone: "Asia/Jakarta",
         },
-        calculation: {
-          ...settings.calculation,
-          adjustmentsMinutes: {
-            ...settings.calculation.adjustmentsMinutes,
-            fajr: 5,
-          },
-        },
       });
-      expect(addToast).toHaveBeenLastCalledWith(
-        expect.objectContaining({
-          id: "settings-location-feedback",
-          title: "Location saved",
-          type: "success",
-        }),
-      );
     });
   });
 
-  test("shows a save error in a toast and keeps the edited value", async () => {
+  test("shows a save error inline and keeps the edited value", async () => {
     const user = userEvent.setup();
-    const addToast = vi.spyOn(toast, "add");
     const save = vi.fn<(next: AppSettings) => Promise<AppSettings>>(
       async () => {
         throw new Error("Could not write settings");
       },
     );
-    renderSettings({ save });
+    renderSettings({ section: "calculation", save });
 
-    await user.clear(screen.getByRole("spinbutton", { name: "Fajr (min)" }));
-    await user.type(
-      screen.getByRole("spinbutton", { name: "Fajr (min)" }),
-      "4",
-    );
+    await user.click(screen.getByText("Advanced calculation"));
+    await user.click(screen.getByRole("combobox", { name: "Rounding" }));
+    await user.click(await screen.findByRole("option", { name: "Round up" }));
 
-    await waitFor(() => {
-      expect(addToast).toHaveBeenLastCalledWith(
-        expect.objectContaining({
-          id: "settings-calculation-feedback",
-          title: "Calculation settings could not be saved",
-          description: "Could not write settings",
-          type: "error",
-        }),
-      );
-    });
-    expect(screen.getByRole("spinbutton", { name: "Fajr (min)" })).toHaveValue(
-      4,
-    );
+    expect(
+      await screen.findByText(/Could not save\. Could not write settings/),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("combobox", { name: "Rounding" }),
+    ).toHaveTextContent("Round up");
   });
 
-  test("saves startup and close behavior preferences", async () => {
+  test("saves close behavior and disables hidden start until launch at login is on", async () => {
     const user = userEvent.setup();
-    const addToast = vi.spyOn(toast, "add");
-    const { save } = renderSettings();
+    const { save } = renderSettings({ section: "app" });
 
-    const startHidden = screen.getByRole("switch", {
-      name: "Start hidden in the system tray",
+    const launch = await screen.findByRole("switch", {
+      name: "Launch at login",
     });
-    expect(startHidden).toHaveAttribute("aria-checked", "true");
-    await user.click(startHidden);
+    expect(launch).toHaveAttribute("aria-checked", "false");
+    expect(
+      screen.getByRole("switch", { name: "Start hidden in the system tray" }),
+    ).toHaveAttribute("aria-disabled", "true");
 
     const closeBehavior = screen.getByRole("combobox", {
       name: "When closing the window",
@@ -439,54 +444,55 @@ describe("SettingsRoute", () => {
     expect(closeBehavior).toHaveTextContent("Minimize to tray");
     await user.click(closeBehavior);
     await user.click(
-      await screen.findByRole("option", { name: "Quit Application" }),
+      await screen.findByRole("option", { name: "Quit application" }),
     );
 
     await waitFor(() => {
       expect(save).toHaveBeenLastCalledWith({
         ...settings,
         desktop: {
-          startHidden: false,
+          startHidden: true,
           closeBehavior: "quitApplication",
         },
       });
-      expect(addToast).toHaveBeenLastCalledWith(
-        expect.objectContaining({
-          id: "settings-startup-feedback",
-          title: "Startup settings saved",
-          type: "success",
-        }),
-      );
     });
   });
 
-  test("toggles launch at login with startup toast", async () => {
+  test("toggles launch at login through the OS integration", async () => {
     const user = userEvent.setup();
-    const addToast = vi.spyOn(toast, "add");
-    renderSettings();
+    renderSettings({ section: "app" });
 
     const toggle = await screen.findByRole("switch", {
       name: "Launch at login",
     });
-    expect(toggle).toHaveAttribute("aria-checked", "false");
-
     await user.click(toggle);
 
     await waitFor(() => {
       expect(toggle).toHaveAttribute("aria-checked", "true");
-      expect(addToast).toHaveBeenLastCalledWith(
-        expect.objectContaining({
-          id: "settings-startup-feedback",
-          title: "Startup preference saved",
-          type: "success",
-        }),
-      );
     });
+    expect(ipcCalls).toContainEqual({
+      command: "set_launch_at_login",
+      payload: { enabled: true },
+    });
+  });
+
+  test("shows the Nida license and links to credits from About", () => {
+    renderSettings({ section: "about" });
+
+    expect(
+      screen.getByText(
+        "Nida is under the PolyForm Noncommercial License 1.0.0",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "View credits" })).toHaveAttribute(
+      "href",
+      "/credits",
+    );
   });
 
   test("asks for confirmation before resetting", async () => {
     const user = userEvent.setup();
-    const { reset } = renderSettings();
+    const { reset } = renderSettings({ section: "about" });
 
     await user.click(screen.getByRole("button", { name: "Reset Nida" }));
     expect(

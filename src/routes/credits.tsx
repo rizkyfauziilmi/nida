@@ -1,10 +1,5 @@
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { ArrowLeft } from "lucide-react";
+import { Link } from "react-router";
 
 type Credit = {
   name: string;
@@ -176,25 +171,23 @@ const BACKEND_CREDITS: Credit[] = [
 
 function CreditSection({ title, items }: { title: string; items: Credit[] }) {
   return (
-    <section aria-label={title} className="flex flex-col gap-3">
-      <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
-      <ul className="grid gap-3">
+    <section aria-label={title} className="flex flex-col gap-2">
+      <h2 className="text-sm font-medium">{title}</h2>
+      <ul className="divide-y divide-border/60 overflow-hidden rounded-xl border border-border/70 bg-card">
         {items.map((credit) => (
-          <li key={credit.name}>
-            <Card>
-              <CardContent className="grid gap-1">
-                <h3 className="font-medium">
-                  {credit.name}{" "}
-                  <span className="text-muted-foreground">
-                    {credit.version}
-                  </span>
-                </h3>
-                <p className="text-muted-foreground">{credit.purpose}</p>
-                <p className="text-xs text-muted-foreground">
-                  License: {credit.license} · Source: {credit.source}
-                </p>
-              </CardContent>
-            </Card>
+          <li key={credit.name} className="px-4 py-3">
+            <h3 className="text-sm font-medium">
+              {credit.name}{" "}
+              <span className="font-normal text-muted-foreground tabular-nums">
+                {credit.version}
+              </span>
+            </h3>
+            <p className="mt-0.5 text-sm text-muted-foreground">
+              {credit.purpose}
+            </p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              License: {credit.license} · Source: {credit.source}
+            </p>
           </li>
         ))}
       </ul>
@@ -204,9 +197,16 @@ function CreditSection({ title, items }: { title: string; items: Credit[] }) {
 
 export function CreditsRoute() {
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <header>
-        <h1 className="text-2xl font-semibold tracking-tight">Credits</h1>
+        <Link
+          to="/settings?section=about"
+          className="mb-2 inline-flex items-center gap-1 rounded-sm text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+        >
+          <ArrowLeft className="size-3.5" aria-hidden="true" />
+          Back to About
+        </Link>
+        <h1 className="text-xl font-semibold tracking-tight">Credits</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Third-party software and bundled data used by Nida. Each component
           remains under its own license; Nida's license does not replace it.
@@ -216,37 +216,34 @@ export function CreditsRoute() {
       <CreditSection title="Frontend and UI" items={FRONTEND_CREDITS} />
       <CreditSection title="Rust backend" items={BACKEND_CREDITS} />
 
-      <section aria-labelledby="data-credits-title">
-        <Card>
-          <CardHeader>
-            <CardTitle id="data-credits-title">
-              Bundled data and audio
-            </CardTitle>
-            <CardDescription>
-              GeoNames powers offline city search. Adhan playback uses a local
-              recording.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="grid gap-1">
-            <h3 className="font-medium">GeoNames</h3>
-            <p className="text-muted-foreground">
+      <section
+        aria-label="Bundled data and audio"
+        className="flex flex-col gap-2"
+      >
+        <h2 className="text-sm font-medium">Bundled data and audio</h2>
+        <div className="divide-y divide-border/60 overflow-hidden rounded-xl border border-border/70 bg-card">
+          <div className="px-4 py-3">
+            <h3 className="text-sm font-medium">GeoNames</h3>
+            <p className="mt-0.5 text-sm text-muted-foreground">
               Contains GeoNames data from cities15000, admin1CodesASCII, and
               countryInfo. This subset was filtered for Nida and downloaded on
               2026-12-06.
             </p>
-            <p className="text-xs text-muted-foreground">
+            <p className="mt-1 text-xs text-muted-foreground">
               License: CC BY 4.0 · Source: geonames.org
             </p>
-            <h3 className="mt-3 font-medium">Beautiful adhan.ogg</h3>
-            <p className="text-muted-foreground">
+          </div>
+          <div className="px-4 py-3">
+            <h3 className="text-sm font-medium">Beautiful adhan.ogg</h3>
+            <p className="mt-0.5 text-sm text-muted-foreground">
               Recording by Adam-synagda for local desktop Adhan playback.
             </p>
-            <p className="text-xs text-muted-foreground">
+            <p className="mt-1 text-xs text-muted-foreground">
               License: CC0 1.0 · Source: Wikimedia Commons, File:Beautiful
               adhan.ogg
             </p>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       </section>
     </div>
   );

@@ -247,8 +247,10 @@ The prayer-time engine lives in `src-tauri` and is exposed to the frontend throu
 
 Onboarding appears the first time Nida starts and after **Reset Nida**. After
 setup, location, calculation, and notification settings can be edited directly
-on the Settings page. Choices are stored locally in `settings.json` in the app
-data directory; nothing is uploaded.
+on the Settings page. Settings is grouped into Location, Prayer times,
+Reminders, Adhan, App, and About; Credits and Reset Nida live under About.
+Choices are stored locally in `settings.json` in the app data directory;
+nothing is uploaded.
 
 | Setting | Default | Notes |
 | --- | --- | --- |

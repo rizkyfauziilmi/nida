@@ -25,6 +25,14 @@ export function formatClock(iso: string, timeZone: string): string {
   }).format(new Date(iso));
 }
 
+/** Add whole days to a `YYYY-MM-DD` civil date without using the host timezone. */
+export function addDays(date: string, days: number): string {
+  const [year, month, day] = date.split("-").map(Number);
+  const next = new Date(Date.UTC(year, month - 1, day + days));
+
+  return next.toISOString().slice(0, 10);
+}
+
 /** Format a `YYYY-MM-DD` civil date as "Friday, 4 December 2026". */
 export function formatDateLabel(date: string): string {
   const [year, month, day] = date.split("-").map(Number);

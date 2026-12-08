@@ -1,5 +1,7 @@
 import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { SettingsProvider } from "@/app/settings-context";
 import type { PrayerTimesResponse } from "@/lib/prayer";
@@ -80,6 +82,22 @@ afterEach(() => {
   clearMocks();
 });
 
+function renderToday() {
+  render(
+    <MemoryRouter>
+      <SettingsProvider
+        value={{
+          settings,
+          save: vi.fn(async (next) => next),
+          reset: vi.fn().mockResolvedValue(undefined),
+        }}
+      >
+        <TodayRoute />
+      </SettingsProvider>
+    </MemoryRouter>,
+  );
+}
+
 describe("TodayRoute", () => {
   test("shows the next prayer and its countdown", async () => {
     vi.spyOn(Date, "now").mockReturnValue(nowMs);
@@ -92,21 +110,11 @@ describe("TodayRoute", () => {
       }
     });
 
-    render(
-      <SettingsProvider
-        value={{
-          settings,
-          save: vi.fn(async (next) => next),
-          reset: vi.fn().mockResolvedValue(undefined),
-        }}
-      >
-        <TodayRoute />
-      </SettingsProvider>,
-    );
+    renderToday();
 
     expect(await screen.findByText("Next prayer")).toBeInTheDocument();
     expect(screen.getAllByText("Dhuhr").length).toBeGreaterThan(0);
-    expect(screen.getByText("11:55 · in 4h 55m")).toBeInTheDocument();
+    expect(screen.getByText("in 4h 55m")).toBeInTheDocument();
     expect(
       screen.getByText("Isha is estimated from the nearest latitude."),
     ).toBeInTheDocument();
@@ -119,6 +127,77 @@ describe("TodayRoute", () => {
         longitude: settings.location.longitude,
         timezone: "Asia/Jakarta",
       },
+    });
+  });
+
+  test("shows tomorrow's Fajr after the last prayer", async () => {
+    const afterIsha = Date.parse("2026-12-06T13:00:00Z");
+    vi.spyOn(Date, "now").mockReturnValue(afterIsha);
+    const requests: string[] = [];
+    const tomorrow: PrayerTimesResponse = {
+      ...response,
+      date: "2026-12-07",
+      times: [
+        {
+          prayer: "fajr",
+          local: "2026-12-07T04:18:00+07:00",
+          utc: "2026-12-06T21:18:00Z",
+          epochMs: Date.parse("2026-12-07T04:18:00+07:00"),
+          status: "actual",
+        },
+      ],
+      notes: [],
+    };
+
+    mockIPC((command, args) => {
+      if (command === "get_prayer_times") {
+        const request = (args as { request: { date: string } }).request;
+        requests.push(request.date);
+        return request.date === response.date ? response : tomorrow;
+      }
+
+      if (command === "adhan_playing") {
+        return false;
+      }
+    });
+
+    renderToday();
+
+    expect((await screen.findAllByText("Tomorrow")).length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Fajr").length).toBeGreaterThan(0);
+    expect(screen.getByText("in 8h 18m")).toBeInTheDocument();
+    expect(requests).toEqual([response.date, tomorrow.date]);
+  });
+
+  test("stops Adhan from the status strip", async () => {
+    const user = userEvent.setup();
+    vi.spyOn(Date, "now").mockReturnValue(nowMs);
+    const ipcCalls: string[] = [];
+
+    mockIPC((command) => {
+      if (command === "get_prayer_times") {
+        return response;
+      }
+
+      if (command === "adhan_playing") {
+        return true;
+      }
+
+      if (command === "stop_adhan") {
+        ipcCalls.push(command);
+        return null;
+      }
+    });
+
+    renderToday();
+
+    await user.click(await screen.findByRole("button", { name: "Stop Adhan" }));
+
+    await waitFor(() => {
+      expect(ipcCalls).toContain("stop_adhan");
+      expect(
+        screen.queryByRole("button", { name: "Stop Adhan" }),
+      ).not.toBeInTheDocument();
     });
   });
 });

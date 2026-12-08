@@ -26,22 +26,28 @@ import { TimezoneCombobox } from "./timezone-combobox";
 export function LocationStep({
   value,
   onChange,
+  showHeading = true,
+  autoFocusSearch = false,
 }: {
   value: LocationSelection | null;
   onChange: (location: LocationSelection) => void;
+  showHeading?: boolean;
+  autoFocusSearch?: boolean;
 }) {
   const defaultTab = value && value.cityId === null ? "manual" : "search";
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h2 className="text-lg font-semibold tracking-tight">
-          Where do you pray?
-        </h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Choose a city or enter coordinates. Search works offline.
-        </p>
-      </div>
+      {showHeading && (
+        <div>
+          <h2 className="text-lg font-semibold tracking-tight">
+            Where do you pray?
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Choose a city or enter coordinates. Search works offline.
+          </p>
+        </div>
+      )}
 
       <Tabs defaultValue={defaultTab} className="gap-4">
         <TabsList className="w-full">
@@ -50,7 +56,11 @@ export function LocationStep({
         </TabsList>
 
         <TabsContent value="search">
-          <CitySearch selected={value} onSelect={onChange} />
+          <CitySearch
+            selected={value}
+            onSelect={onChange}
+            autoFocus={autoFocusSearch}
+          />
         </TabsContent>
 
         <TabsContent value="manual">

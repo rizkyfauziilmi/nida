@@ -1,4 +1,10 @@
+import { ChevronDown } from "lucide-react";
 import { useState } from "react";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
 import {
   Field,
   FieldDescription,
@@ -90,15 +96,18 @@ export function CalculationFields({
   value,
   onChange,
   idPrefix = "calculation",
+  advancedMode = "inline",
 }: {
   value: CalculationPreferences;
   onChange: (value: CalculationPreferences) => void;
   idPrefix?: string;
+  advancedMode?: "inline" | "disclosure";
 }) {
   const [angleDraft, setAngleDraft] = useState(() => ({
     fajr: value.customAngles ? String(value.customAngles.fajr) : "",
     isha: value.customAngles ? String(value.customAngles.isha) : "",
   }));
+  const [advancedOpen, setAdvancedOpen] = useState(false);
   const method = CALCULATION_METHOD_OPTIONS.find(
     (option) => option.value === value.method,
   );
@@ -123,6 +132,97 @@ export function CalculationFields({
     setAngleDraft(nextDraft);
     update({ customAngles: parseAngles(nextDraft) });
   };
+
+  const advancedFields = (
+    <>
+      <Field>
+        <FieldLabel htmlFor={`${idPrefix}-polar-estimation`}>
+          Polar day/night estimation
+        </FieldLabel>
+        <Select
+          items={POLAR_ESTIMATION_OPTIONS}
+          value={value.polarEstimation}
+          onValueChange={(next) => {
+            if (next !== null) {
+              update({ polarEstimation: next as PolarEstimation });
+            }
+          }}
+        >
+          <SelectTrigger id={`${idPrefix}-polar-estimation`} className="w-full">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {POLAR_ESTIMATION_OPTIONS.map((option) => (
+              <SelectItem key={option.value} value={option.value}>
+                {option.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <FieldDescription>{polar?.description}</FieldDescription>
+      </Field>
+
+      <Field>
+        <FieldLabel htmlFor={`${idPrefix}-rounding`}>Rounding</FieldLabel>
+        <Select
+          items={ROUNDING_OPTIONS}
+          value={value.rounding ?? "default"}
+          onValueChange={(next) => {
+            if (next !== null) {
+              update({
+                rounding: next === "default" ? null : (next as Rounding),
+              });
+            }
+          }}
+        >
+          <SelectTrigger id={`${idPrefix}-rounding`} className="w-full">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {ROUNDING_OPTIONS.map((option) => (
+              <SelectItem key={option.value} value={option.value}>
+                {option.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <FieldDescription>{rounding?.description}</FieldDescription>
+      </Field>
+
+      <fieldset className="flex flex-col gap-3">
+        <legend className="text-sm font-medium">Per-prayer adjustments</legend>
+        <FieldDescription>
+          Move a prayer time earlier or later by up to 60 minutes. Positive
+          values move it later; negative values move it earlier.
+        </FieldDescription>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          {PRAYERS.map((prayer) => (
+            <Field key={prayer.value}>
+              <FieldLabel htmlFor={`${idPrefix}-adjustment-${prayer.value}`}>
+                {prayer.label} (min)
+              </FieldLabel>
+              <Input
+                id={`${idPrefix}-adjustment-${prayer.value}`}
+                type="number"
+                min={-60}
+                max={60}
+                step={1}
+                value={value.adjustmentsMinutes[prayer.value]}
+                onChange={(event) =>
+                  update({
+                    adjustmentsMinutes: {
+                      ...value.adjustmentsMinutes,
+                      [prayer.value]: Number(event.target.value),
+                    },
+                  })
+                }
+              />
+            </Field>
+          ))}
+        </div>
+      </fieldset>
+    </>
+  );
 
   return (
     <FieldGroup>
@@ -249,92 +349,30 @@ export function CalculationFields({
         <FieldDescription>{highLatitude?.description}</FieldDescription>
       </Field>
 
-      <Field>
-        <FieldLabel htmlFor={`${idPrefix}-polar-estimation`}>
-          Polar day/night estimation
-        </FieldLabel>
-        <Select
-          items={POLAR_ESTIMATION_OPTIONS}
-          value={value.polarEstimation}
-          onValueChange={(next) => {
-            if (next !== null) {
-              update({ polarEstimation: next as PolarEstimation });
-            }
-          }}
+      {advancedMode === "inline" ? (
+        advancedFields
+      ) : (
+        <Collapsible
+          open={advancedOpen}
+          onOpenChange={setAdvancedOpen}
+          className="rounded-lg border border-border/70 bg-muted/20 px-4 py-3"
         >
-          <SelectTrigger id={`${idPrefix}-polar-estimation`} className="w-full">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {POLAR_ESTIMATION_OPTIONS.map((option) => (
-              <SelectItem key={option.value} value={option.value}>
-                {option.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <FieldDescription>{polar?.description}</FieldDescription>
-      </Field>
-
-      <Field>
-        <FieldLabel htmlFor={`${idPrefix}-rounding`}>Rounding</FieldLabel>
-        <Select
-          items={ROUNDING_OPTIONS}
-          value={value.rounding ?? "default"}
-          onValueChange={(next) => {
-            if (next !== null) {
-              update({
-                rounding: next === "default" ? null : (next as Rounding),
-              });
-            }
-          }}
-        >
-          <SelectTrigger id={`${idPrefix}-rounding`} className="w-full">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {ROUNDING_OPTIONS.map((option) => (
-              <SelectItem key={option.value} value={option.value}>
-                {option.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <FieldDescription>{rounding?.description}</FieldDescription>
-      </Field>
-
-      <fieldset className="flex flex-col gap-3">
-        <legend className="text-sm font-medium">Per-prayer adjustments</legend>
-        <FieldDescription>
-          Move a prayer time earlier or later by up to 60 minutes. Positive
-          values move it later; negative values move it earlier.
-        </FieldDescription>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-          {PRAYERS.map((prayer) => (
-            <Field key={prayer.value}>
-              <FieldLabel htmlFor={`${idPrefix}-adjustment-${prayer.value}`}>
-                {prayer.label} (min)
-              </FieldLabel>
-              <Input
-                id={`${idPrefix}-adjustment-${prayer.value}`}
-                type="number"
-                min={-60}
-                max={60}
-                step={1}
-                value={value.adjustmentsMinutes[prayer.value]}
-                onChange={(event) =>
-                  update({
-                    adjustmentsMinutes: {
-                      ...value.adjustmentsMinutes,
-                      [prayer.value]: Number(event.target.value),
-                    },
-                  })
-                }
-              />
-            </Field>
-          ))}
-        </div>
-      </fieldset>
+          <CollapsibleTrigger className="group/trigger flex w-full items-center justify-between gap-2 text-left text-sm font-medium select-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">
+            Advanced calculation
+            <ChevronDown
+              className="size-4 shrink-0 text-muted-foreground transition-transform group-data-[panel-open]/trigger:rotate-180 motion-reduce:transition-none"
+              aria-hidden="true"
+            />
+          </CollapsibleTrigger>
+          <CollapsibleContent>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Polar estimation, rounding, and per-prayer adjustments. Leave
+              these alone unless your community has specific guidance.
+            </p>
+            <div className="mt-4 flex flex-col gap-5">{advancedFields}</div>
+          </CollapsibleContent>
+        </Collapsible>
+      )}
     </FieldGroup>
   );
 }
