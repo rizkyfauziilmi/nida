@@ -426,7 +426,7 @@ describe("SettingsRoute", () => {
     ).toHaveTextContent("Round up");
   });
 
-  test("saves close behavior and disables hidden start until launch at login is on", async () => {
+  test("saves close behavior and allows start hidden when launch at login is off", async () => {
     const user = userEvent.setup();
     const { save } = renderSettings({ section: "app" });
 
@@ -434,9 +434,22 @@ describe("SettingsRoute", () => {
       name: "Launch at login",
     });
     expect(launch).toHaveAttribute("aria-checked", "false");
-    expect(
-      screen.getByRole("switch", { name: "Start hidden in the system tray" }),
-    ).toHaveAttribute("aria-disabled", "true");
+    const startHidden = screen.getByRole("switch", {
+      name: "Start hidden in the system tray",
+    });
+    expect(startHidden).not.toBeDisabled();
+
+    await user.click(startHidden);
+
+    await waitFor(() => {
+      expect(save).toHaveBeenLastCalledWith({
+        ...settings,
+        desktop: {
+          startHidden: false,
+          closeBehavior: "minimizeToTray",
+        },
+      });
+    });
 
     const closeBehavior = screen.getByRole("combobox", {
       name: "When closing the window",
@@ -451,7 +464,7 @@ describe("SettingsRoute", () => {
       expect(save).toHaveBeenLastCalledWith({
         ...settings,
         desktop: {
-          startHidden: true,
+          startHidden: false,
           closeBehavior: "quitApplication",
         },
       });

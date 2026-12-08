@@ -93,16 +93,11 @@ export function AppSection({
       <SettingRow
         id="start-hidden"
         label="Start hidden in the system tray"
-        description={
-          launchAtLogin === true
-            ? "Hide the window when Nida starts at login."
-            : "Turn on Launch at login first."
-        }
+        description="Hide the window when Nida starts at login."
       >
         <Switch
           id="start-hidden"
           checked={desktop.startHidden}
-          disabled={launchAtLogin !== true}
           onCheckedChange={(startHidden) => onDesktopChange({ startHidden })}
           aria-labelledby="start-hidden-label"
         />
