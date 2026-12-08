@@ -1,5 +1,14 @@
-import { AlertTriangle, FileText, RotateCcw, ShieldCheck } from "lucide-react";
+import {
+  AlertTriangle,
+  Bug,
+  ExternalLink,
+  FileText,
+  Lightbulb,
+  RotateCcw,
+  ShieldCheck,
+} from "lucide-react";
 import { Link } from "react-router";
+import { ReportBugDialog } from "@/components/settings/report-issue-dialog";
 import { SettingsSection } from "@/components/settings/settings-section";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
@@ -19,10 +28,16 @@ export function AboutSection({
   onReset,
   resetting,
   error,
+  issueError,
+  onIssueError,
+  onRequestFeature,
 }: {
   onReset: () => void;
   resetting: boolean;
   error: string | null;
+  issueError: string | null;
+  onIssueError: (message: string) => void;
+  onRequestFeature: () => void;
 }) {
   return (
     <SettingsSection
@@ -76,6 +91,36 @@ export function AboutSection({
         </Link>
       </div>
 
+      <div className="flex flex-wrap items-start justify-between gap-3 px-5 py-4">
+        <div className="min-w-0">
+          <p className="text-sm font-medium">Help improve Nida</p>
+          <Alert className="mt-2 max-w-md">
+            <Bug aria-hidden="true" />
+            <AlertDescription>
+              Bug reports include diagnostics after you confirm. Coordinates,
+              labels, and timezone are masked before GitHub opens.
+            </AlertDescription>
+          </Alert>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <ReportBugDialog variant="outline" onError={onIssueError} />
+          <Button type="button" size="sm" onClick={onRequestFeature}>
+            <Lightbulb aria-hidden="true" />
+            Request a feature
+            <ExternalLink aria-hidden="true" />
+          </Button>
+        </div>
+      </div>
+
+      {issueError && (
+        <div className="px-5 py-3">
+          <Alert variant="destructive">
+            <AlertTriangle aria-hidden="true" />
+            <AlertDescription>{issueError}</AlertDescription>
+          </Alert>
+        </div>
+      )}
+
       <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
         <div>
           <p className="text-sm font-medium">Reset Nida</p>
@@ -96,7 +141,8 @@ export function AboutSection({
               <AlertDialogDescription>
                 This removes your saved location, calculation, notification,
                 Adhan, and tray preferences. You will return to onboarding.
-                Launch at login will turn on again when setup completes.
+                Launch at login will turn on again when setup completes. Local
+                logs remain until you clear them in Settings → Logs.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>

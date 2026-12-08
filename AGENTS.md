@@ -69,7 +69,7 @@ of inventing a workaround.
 - `src/routes/` — routed pages (`today`, `settings`). Pages read settings from
   the context and call typed wrappers from `src/lib`, never `invoke` directly.
 - `src/lib/` — typed IPC wrappers (`settings.ts`, `locations.ts`, `prayer.ts`,
-  `qibla.ts`) plus pure helpers (`datetime.ts`, `calculation.ts`,
+  `qibla.ts`, `logs.ts`) plus pure helpers (`datetime.ts`, `calculation.ts`,
   `onboarding.ts`). Import everything with the `@/` alias.
 - `src-tauri/src/` — Rust backend. Keep pure domain logic in its own modules,
   separate from Tauri command handlers, so it can be unit-tested without a
@@ -90,6 +90,10 @@ of inventing a workaround.
 - `src-tauri/src/settings/` — settings model, validation, and JSON persistence.
   Persistence goes through the `SettingsBackend` trait so round-trip and
   migration behavior can be tested without touching the real app data directory.
+- `src-tauri/src/logs/` — bounded JSONL application logs, typed IPC commands,
+  and user-reviewed GitHub issue drafts. Logs stay local. They may include
+  location and settings values for diagnostics, but the GitHub issue copy must
+  mask privacy fields before it opens.
 - `src-tauri/data/` — bundled GeoNames subset and its provenance. Regenerate
   `cities.tsv` with `pnpm dataset:cities`; review the diff before committing.
 - `scripts/build-city-dataset.mjs` — downloads the GeoNames exports and applies
@@ -211,6 +215,23 @@ add a fixture and explain the difference in the pull request.
 - If license terms, required notices, or compatibility with Nida's license are
   unclear, stop and report the issue before adding or distributing the component.
 
+## Logging
+
+- Log in Rust. Add an entry at the layer that owns the operation: success at
+  `info` or `debug`, failure at `warn` or `error`. Do not add frontend log calls
+  when a Tauri command already owns the work.
+- Frontend logging is allowed only for browser-only events that never reach
+  Rust, such as `navigator.geolocation` results and `window` error handlers.
+- Keep `message` static and human-readable. Put variable data in `detail` as a
+  JSON object, for example `json!({ "method": "Hanafi" })`.
+- Never interpolate coordinates, labels, timezones, queries, or settings values
+  into `message`. The issue sanitizer masks keys in `detail`, not free text.
+- Sanitized issue keys live in `src-tauri/src/logs/report.rs`. Add a key there
+  when new sensitive data is logged, and add a test proving it is masked at any
+  depth.
+- When adding or changing behavior, check whether a log entry is needed. Update
+  `README.md` only when user-visible log behavior or capacity changes.
+
 ## Testing
 
 ### Rust
@@ -295,6 +316,10 @@ Update documentation in the same change, not later:
 ## Security and privacy
 
 - No analytics, telemetry, crash reporting, or coordinate uploads.
+- Logs stay on-device. Local entries may include location and settings values for diagnostics.
+  The GitHub issue copy masks coordinates, labels, timezone, accuracy, city id, and search queries.
+  Include logs in a GitHub URL only after explicit confirmation; opening that URL transmits them to GitHub.
+  Never store GitHub tokens or submit reports automatically.
 - Any network feature must be opt-in, documented, and approved first.
 - Keep Tauri capabilities least-privilege. Do not add `shell`, filesystem, or
   HTTP permissions unless the feature requires them.

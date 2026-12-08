@@ -81,9 +81,8 @@ export function BootGate() {
   }, [load]);
 
   const persistSettings = async (settings: AppSettings) => {
-    const initialSetup = state.status === "onboarding";
     const saved = await saveSettings(settings);
-    if (initialSetup) {
+    if (state.status === "onboarding") {
       await setLaunchAtLogin(true);
     }
     setState({ status: "ready", settings: saved });

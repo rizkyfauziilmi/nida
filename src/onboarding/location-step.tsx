@@ -74,9 +74,8 @@ export function LocationStep({
       );
       setSuggestion({ nearby, accuracy: coordinates.accuracy });
     } catch (error) {
-      setDetectError(
-        isGeolocationFailure(error) ? error.message : describeError(error),
-      );
+      const geolocationFailure = isGeolocationFailure(error);
+      setDetectError(geolocationFailure ? error.message : describeError(error));
     } finally {
       setDetecting(false);
     }

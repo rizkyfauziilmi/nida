@@ -1,3 +1,5 @@
+import { appendLog } from "./logs";
+
 export type GeolocationFailureCode =
   | "unsupported"
   | "denied"
@@ -51,15 +53,29 @@ export function deviceCoordinates(
 
   return new Promise((resolve, reject) => {
     navigator.geolocation.getCurrentPosition(
-      (position) =>
-        resolve({
+      (position) => {
+        const result = {
           latitude: position.coords.latitude,
           longitude: position.coords.longitude,
           accuracy: Number.isFinite(position.coords.accuracy)
             ? position.coords.accuracy
             : null,
-        }),
-      (error) => reject(failure(codeFor(error))),
+        };
+        void appendLog(
+          "debug",
+          "locations",
+          "Device coordinates received",
+          result,
+        ).catch(() => undefined);
+        resolve(result);
+      },
+      (error) => {
+        const geolocationFailure = failure(codeFor(error));
+        void appendLog("warn", "locations", "Device location lookup failed", {
+          code: geolocationFailure.code,
+        }).catch(() => undefined);
+        reject(geolocationFailure);
+      },
       { enableHighAccuracy: true, timeout: timeoutMs, maximumAge: 0 },
     );
   });

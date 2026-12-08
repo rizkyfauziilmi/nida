@@ -14,6 +14,10 @@ import { ThemeProvider } from "@/components/theme-provider";
 import type { AppSettings } from "@/lib/settings";
 import { SettingsRoute } from "./settings";
 
+vi.mock("@tauri-apps/api/event", () => ({
+  listen: vi.fn(async () => () => undefined),
+}));
+
 const settings: AppSettings = {
   location: {
     cityId: 1_642_911,
@@ -102,6 +106,10 @@ beforeEach(() => {
 
     if (command === "adhan_playing") {
       return false;
+    }
+
+    if (command === "list_logs") {
+      return [];
     }
 
     return null;
@@ -317,6 +325,10 @@ describe("SettingsRoute", () => {
         return true;
       }
 
+      if (command === "list_logs") {
+        return [];
+      }
+
       if (command === "get_launch_at_login") {
         return false;
       }
@@ -501,6 +513,41 @@ describe("SettingsRoute", () => {
       "href",
       "/credits",
     );
+  });
+
+  test("opens bug reports from About with logs after confirmation", async () => {
+    const user = userEvent.setup();
+    renderSettings({ section: "about" });
+
+    await user.click(screen.getByRole("button", { name: "Report a Bug" }));
+    expect(
+      screen.getByRole("heading", {
+        name: "Include diagnostics in GitHub draft?",
+      }),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Create Issue" }));
+
+    await waitFor(() => {
+      expect(ipcCalls).toContainEqual({
+        command: "open_issue_report",
+        payload: { kind: "bug", includeLogs: true },
+      });
+    });
+  });
+
+  test("opens the feature request template from About", async () => {
+    const user = userEvent.setup();
+    renderSettings({ section: "about" });
+
+    await user.click(screen.getByRole("button", { name: "Request a feature" }));
+
+    await waitFor(() => {
+      expect(ipcCalls).toContainEqual({
+        command: "open_issue_report",
+        payload: { kind: "feature", includeLogs: false },
+      });
+    });
   });
 
   test("asks for confirmation before resetting", async () => {

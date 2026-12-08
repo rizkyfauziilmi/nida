@@ -7,7 +7,8 @@ import type { LocationSelection } from "@/lib/settings";
 import { LocationStep } from "./location-step";
 
 function mockTimezones() {
-  mockIPC((command) => {
+  mockIPC((command, payload) => {
+    ipcCalls.push({ command, payload });
     if (command === "list_timezones") {
       return ["Asia/Jakarta", "UTC"];
     }
@@ -17,6 +18,8 @@ function mockTimezones() {
     return undefined;
   });
 }
+
+const ipcCalls: { command: string; payload: unknown }[] = [];
 
 const jakarta: City = {
   id: 1_642_911,
@@ -45,6 +48,7 @@ function stubGeolocation(
 }
 
 afterEach(() => {
+  ipcCalls.length = 0;
   cleanup();
   clearMocks();
 });
@@ -90,7 +94,8 @@ describe("Manual location form", () => {
 });
 
 function mockNearest(distanceKm = 2.3) {
-  mockIPC((command) => {
+  mockIPC((command, payload) => {
+    ipcCalls.push({ command, payload });
     if (command === "list_timezones") {
       return ["Asia/Jakarta", "UTC"];
     }
@@ -195,6 +200,21 @@ describe("Device location", () => {
       ),
     ).toBeInTheDocument();
     expect(onChange).not.toHaveBeenCalled();
+    expect(
+      ipcCalls.some(({ command, payload }) => {
+        const log = payload as {
+          level?: string;
+          message?: string;
+          detail?: { code?: string };
+        };
+        return (
+          command === "append_log" &&
+          log.level === "warn" &&
+          log.message === "Device location lookup failed" &&
+          log.detail?.code === "denied"
+        );
+      }),
+    ).toBe(true);
   });
 
   test("explains when the system has no device location", async () => {

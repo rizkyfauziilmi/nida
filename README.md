@@ -48,6 +48,8 @@ Nida targets Windows, macOS, and Linux desktops only. It has no mobile build or 
 | Native notifications with configurable pre-reminders | ✅ Available |
 | Adhan audio, per-prayer mute, and volume (desktop only) | ✅ Available |
 | Qibla direction | ✅ Available |
+| Bounded local application logs with search, level filters, structured details, and live updates | ✅ Available |
+| Reviewable GitHub bug reports with diagnostic log excerpt and feature requests | ✅ Available |
 | Hijri calendar | 💡 Roadmap |
 | Iqamah offsets | 💡 Roadmap |
 | Automatic updates | 💡 Roadmap |
@@ -187,6 +189,7 @@ Build each platform on its native OS (or in CI); Tauri does not support cross-co
 ```text
 nida/
 ├── .github/
+│   ├── ISSUE_TEMPLATE/         # Bug and feature request forms
 │   └── workflows/ci.yml        # Lint, test, and build pipeline
 ├── scripts/
 │   └── build-city-dataset.mjs  # Regenerates the bundled GeoNames subset
@@ -198,6 +201,7 @@ nida/
 │   ├── components/
 │   │   ├── ui/                 # shadcn/ui primitives
 │   │   ├── calculation-fields.tsx # Shared onboarding/settings controls
+│   │   ├── settings/             # Settings sections, including interactive logs
 │   │   └── theme-provider.tsx  # Light / dark / system theme
 │   ├── lib/                    # Typed IPC wrappers and pure helpers
 │   │   ├── calculation.ts      # Calculation choices and labels
@@ -208,7 +212,8 @@ nida/
 │   │   ├── prayer.ts           # Prayer-time commands
 │   │   ├── qibla.ts            # Qibla direction command
 │   │   ├── settings.ts         # Settings commands
-│   │   └── desktop.ts          # Tray and audio commands
+│   │   ├── desktop.ts          # Tray and audio commands
+│   │   └── logs.ts             # Local log and issue-report commands
 │   ├── onboarding/             # Three-step first-run wizard
 │   ├── routes/                 # Today, settings, and credits pages
 │   ├── test/setup.ts           # jsdom + jest-dom setup
@@ -225,6 +230,7 @@ nida/
 │   │   ├── lib.rs              # Tauri builder and command registration
 │   │   ├── main.rs
 │   │   ├── locations/          # Offline city search
+│   │   ├── logs/                # Bounded local logs and issue reports
 │   │   ├── prayer/             # Offline prayer-time engine
 │   │   ├── qibla/              # Offline qibla direction
 │   │   └── settings/           # Validation and JSON persistence
@@ -252,7 +258,7 @@ The prayer-time engine lives in `src-tauri` and is exposed to the frontend throu
 Onboarding appears the first time Nida starts and after **Reset Nida**. After
 setup, location, calculation, and notification settings can be edited directly
 on the Settings page. Settings is grouped into Location, Prayer times,
-Reminders, Adhan, App, and About; Credits and Reset Nida live under About.
+Reminders, Adhan, App, Logs, and About; Credits and Reset Nida live under About.
 Choices are stored locally in `settings.json` in the app data directory;
 nothing is uploaded.
 
@@ -291,7 +297,12 @@ Nida is designed to stay out of your data:
   use Wi-Fi or network data to resolve it, subject to your system privacy
   settings. macOS does not expose device location to the app, so the button
   explains that and falls back to search.
-- Settings are stored locally on your computer.
+- All log levels (debug, info, warn, error), including debug, are stored locally.
+- Up to 5,000 log entries (2 MB) are kept on your computer; older entries are compacted on rotation.
+- The Logs tab shows raw local entries. Bug reports from Logs and About ask before adding up to 100 recent entries to a GitHub draft.
+- Before GitHub opens, the issue copy masks coordinates, location labels, timezone, accuracy, city id, and search queries. Calculation methods and other diagnostics stay readable.
+- Logs and diagnostics never contain an account or telemetry. GitHub receives draft text when the browser opens; no issue is created until you submit it.
+- Nida never uses a GitHub token or submits issues automatically.
 - An internet connection is not required for the core experience.
 
 If a future feature needs the network (for example, optional update checks), it will be opt-in and documented here.
@@ -326,7 +337,7 @@ Nida is a reminder tool, not a replacement for your local prayer schedule. When 
 - [ ] Auto-update and signed releases
 - [ ] Localization (Indonesian, English, Arabic)
 
-Have a feature request? [Open an issue](https://github.com/rizkyfauziilmi/nida/issues).
+Use Settings → Logs or About to draft a bug report or feature request. Review every draft before submitting; the [GitHub issue forms](https://github.com/rizkyfauziilmi/nida/issues) are also available directly.
 
 ## Contributing
 

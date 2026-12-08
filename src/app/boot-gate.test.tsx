@@ -72,6 +72,10 @@ function mockBackend(overrides: {
       return ["Asia/Jakarta", "UTC"];
     }
 
+    if (command === "list_logs") {
+      return [];
+    }
+
     if (command === "save_settings") {
       return settings;
     }

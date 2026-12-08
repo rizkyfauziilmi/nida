@@ -22,6 +22,9 @@ describe("CreditsRoute", () => {
     ).toBeInTheDocument();
     expect(screen.getByText("mawaqit", { exact: true })).toBeInTheDocument();
     expect(
+      screen.getByText("tauri-plugin-opener", { exact: true }),
+    ).toBeInTheDocument();
+    expect(
       screen.getByText("License: CC BY 4.0 · Source: geonames.org"),
     ).toBeInTheDocument();
     expect(

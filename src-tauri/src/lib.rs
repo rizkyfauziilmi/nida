@@ -2,6 +2,7 @@ use tauri::webview::{PermissionKind, PermissionResponse};
 
 mod desktop;
 pub mod locations;
+mod logs;
 pub mod prayer;
 pub mod qibla;
 pub mod settings;
@@ -20,6 +21,7 @@ pub fn run() {
         .plugin(tauri_plugin_single_instance::init(|app, _argv, _cwd| {
             desktop::show_main_window(app);
         }))
+        .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_store::Builder::default().build())
         .plugin(tauri_plugin_notification::init())
         .plugin(
@@ -29,12 +31,19 @@ pub fn run() {
                 .build(),
         )
         .setup(|app| {
+            logs::initialize(app);
             let tray_ready = match desktop::setup(app) {
                 Ok(()) => true,
                 Err(error) => {
                     // Without a tray there is no way to restore or quit a
                     // hidden window, so keep the normal close-to-exit behavior.
-                    eprintln!("system tray unavailable: {error}");
+                    logs::record(
+                        app.handle(),
+                        logs::LogLevel::Error,
+                        logs::LogSource::Desktop,
+                        "System tray unavailable",
+                        Some(serde_json::json!({ "error": error.to_string() })),
+                    );
                     false
                 }
             };
@@ -61,6 +70,10 @@ pub fn run() {
             desktop::commands::preview_adhan,
             desktop::commands::stop_adhan,
             desktop::commands::adhan_playing,
+            logs::commands::list_logs,
+            logs::commands::append_log,
+            logs::commands::clear_logs,
+            logs::commands::open_issue_report,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

@@ -126,6 +126,13 @@ const BACKEND_CREDITS: Credit[] = [
     source: "github.com/tauri-apps/plugins-workspace",
   },
   {
+    name: "tauri-plugin-opener",
+    version: "2.5.3",
+    purpose: "Open bug and feature reports in the default browser.",
+    license: "Apache-2.0 OR MIT",
+    source: "github.com/tauri-apps/plugins-workspace",
+  },
+  {
     name: "Rodio",
     version: "0.21.1",
     purpose: "Local Adhan playback and volume control.",

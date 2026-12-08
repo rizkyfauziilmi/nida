@@ -5,12 +5,14 @@ import { AboutSection } from "@/components/settings/about-section";
 import { AdhanSection } from "@/components/settings/adhan-section";
 import { AppSection } from "@/components/settings/app-section";
 import { LocationSection } from "@/components/settings/location-section";
+import { LogsSection } from "@/components/settings/logs-section";
 import { PrayerTimesSection } from "@/components/settings/prayer-times-section";
 import { RemindersSection } from "@/components/settings/reminders-section";
 import { type SaveState, SaveStatus } from "@/components/settings/save-status";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { getLaunchAtLogin, setLaunchAtLogin } from "@/lib/desktop";
 import { describeError } from "@/lib/errors";
+import { openIssueReport } from "@/lib/logs";
 import type {
   AdhanPreferences,
   AppSettings,
@@ -24,6 +26,7 @@ const SECTIONS = [
   { id: "reminders", label: "Reminders" },
   { id: "adhan", label: "Adhan" },
   { id: "app", label: "App" },
+  { id: "logs", label: "Logs" },
   { id: "about", label: "About" },
 ] as const;
 
@@ -54,6 +57,7 @@ export function SettingsRoute() {
   const [saveState, setSaveState] = useState<SaveState>({ status: "idle" });
   const [resetting, setResetting] = useState(false);
   const [resetError, setResetError] = useState<string | null>(null);
+  const [issueError, setIssueError] = useState<string | null>(null);
   const [launchAtLogin, setLaunchAtLoginState] = useState<boolean | null>(null);
   const [launchSaving, setLaunchSaving] = useState(false);
   const [launchError, setLaunchError] = useState<string | null>(null);
@@ -224,6 +228,15 @@ export function SettingsRoute() {
     };
   }, [flush]);
 
+  const handleFeatureRequest = async () => {
+    setIssueError(null);
+    try {
+      await openIssueReport("feature");
+    } catch (error) {
+      setIssueError(describeError(error));
+    }
+  };
+
   const handleLaunchAtLogin = async (next: boolean) => {
     setLaunchSaving(true);
     setLaunchError(null);
@@ -325,11 +338,18 @@ export function SettingsRoute() {
             />
           </TabsContent>
 
+          <TabsContent value="logs" keepMounted>
+            <LogsSection />
+          </TabsContent>
+
           <TabsContent value="about" keepMounted>
             <AboutSection
               onReset={handleReset}
               resetting={resetting}
               error={resetError}
+              issueError={issueError}
+              onIssueError={setIssueError}
+              onRequestFeature={() => void handleFeatureRequest()}
             />
           </TabsContent>
         </div>

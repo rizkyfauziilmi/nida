@@ -1,5 +1,6 @@
 //! Thin async Tauri commands around the settings storage layer.
 
+use serde_json::json;
 use tauri::{AppHandle, Wry};
 
 use super::error::SettingsError;
@@ -24,7 +25,31 @@ where
 /// Return the saved settings, or `null` when onboarding has not run yet.
 #[tauri::command]
 pub async fn get_settings(app: AppHandle) -> Result<Option<AppSettings>, SettingsError> {
-    run(app, |backend| storage::load_from(backend)).await
+    let result = run(app.clone(), |backend| storage::load_from(backend)).await;
+    match &result {
+        Ok(Some(settings)) => crate::logs::record(
+            &app,
+            crate::logs::LogLevel::Debug,
+            crate::logs::LogSource::Settings,
+            "Settings loaded",
+            Some(json!({ "found": true, "settings": settings })),
+        ),
+        Ok(None) => crate::logs::record(
+            &app,
+            crate::logs::LogLevel::Info,
+            crate::logs::LogSource::Settings,
+            "First-run onboarding started",
+            Some(json!({ "found": false })),
+        ),
+        Err(error) => crate::logs::record(
+            &app,
+            crate::logs::LogLevel::Error,
+            crate::logs::LogSource::Settings,
+            "Settings could not be loaded",
+            Some(json!({ "error": error.message })),
+        ),
+    }
+    result
 }
 
 /// Validate and persist settings, returning the normalized value.
@@ -33,18 +58,54 @@ pub async fn save_settings(
     app: AppHandle,
     settings: AppSettings,
 ) -> Result<AppSettings, SettingsError> {
-    let saved = run(app.clone(), move |backend| {
+    let result = run(app.clone(), move |backend| {
         storage::save_to(backend, &settings)
     })
-    .await?;
-    crate::desktop::apply_adhan_preferences(&app, &saved.adhan);
-    Ok(saved)
+    .await;
+    match &result {
+        Ok(saved) => {
+            crate::desktop::apply_adhan_preferences(&app, &saved.adhan);
+            crate::logs::record(
+                &app,
+                crate::logs::LogLevel::Debug,
+                crate::logs::LogSource::Settings,
+                "Settings saved",
+                Some(json!({ "settings": saved })),
+            );
+        }
+        Err(error) => crate::logs::record(
+            &app,
+            crate::logs::LogLevel::Error,
+            crate::logs::LogSource::Settings,
+            "Settings could not be saved",
+            Some(json!({ "error": error.message })),
+        ),
+    }
+    result
 }
 
 /// Delete persisted settings and return the app to onboarding.
 #[tauri::command]
 pub async fn reset_settings(app: AppHandle) -> Result<(), SettingsError> {
-    run(app.clone(), |backend| storage::reset(backend)).await?;
-    crate::desktop::stop_audio(&app);
-    Ok(())
+    let result = run(app.clone(), |backend| storage::reset(backend)).await;
+    match &result {
+        Ok(()) => {
+            crate::desktop::stop_audio(&app);
+            crate::logs::record(
+                &app,
+                crate::logs::LogLevel::Info,
+                crate::logs::LogSource::Settings,
+                "Settings reset",
+                Some(json!({ "scope": "settings" })),
+            );
+        }
+        Err(error) => crate::logs::record(
+            &app,
+            crate::logs::LogLevel::Error,
+            crate::logs::LogSource::Settings,
+            "Settings could not be reset",
+            Some(json!({ "error": error.message })),
+        ),
+    }
+    result
 }

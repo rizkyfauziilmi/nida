@@ -26,6 +26,7 @@ use std::{
 
 use chrono::{NaiveDate, Utc};
 use chrono_tz::Tz;
+use serde_json::json;
 use tauri::{
     App, AppHandle, Manager, Runtime, Window, WindowEvent,
     menu::{MenuBuilder, MenuItem, MenuItemBuilder, PredefinedMenuItem},
@@ -79,7 +80,18 @@ pub fn setup<R: Runtime>(app: &App<R>) -> Result<(), Box<dyn std::error::Error>>
 
     match tray {
         Ok(items) => {
-            monitor_audio(audio.clone(), items.stop_adhan.clone());
+            crate::logs::record(
+                app.handle(),
+                crate::logs::LogLevel::Info,
+                crate::logs::LogSource::Desktop,
+                "System tray ready",
+                None,
+            );
+            monitor_audio(
+                app.handle().clone(),
+                audio.clone(),
+                items.stop_adhan.clone(),
+            );
             spawn_updates(app.handle().clone(), Some(items), audio);
             Ok(())
         }
@@ -161,7 +173,7 @@ fn build_tray<R: Runtime>(
     })
 }
 
-fn monitor_audio<R: Runtime>(audio: Arc<AdhanPlayer>, stop_adhan: MenuItem<R>) {
+fn monitor_audio<R: Runtime>(app: AppHandle<R>, audio: Arc<AdhanPlayer>, stop_adhan: MenuItem<R>) {
     let spawned = std::thread::Builder::new()
         .name("nida-audio-monitor".to_string())
         .spawn(move || {
@@ -172,7 +184,13 @@ fn monitor_audio<R: Runtime>(audio: Arc<AdhanPlayer>, stop_adhan: MenuItem<R>) {
         });
 
     if let Err(error) = spawned {
-        eprintln!("Adhan tray control unavailable: {error}");
+        crate::logs::record(
+            &app,
+            crate::logs::LogLevel::Warn,
+            crate::logs::LogSource::Desktop,
+            "Adhan tray control unavailable",
+            Some(json!({ "error": error.to_string() })),
+        );
     }
 }
 
@@ -181,6 +199,7 @@ fn spawn_updates<R: Runtime>(
     items: Option<TrayScheduleItems<R>>,
     audio: Arc<AdhanPlayer>,
 ) {
+    let error_app = app.clone();
     let spawned = std::thread::Builder::new()
         .name("nida-updates".to_string())
         .spawn(move || {
@@ -209,9 +228,24 @@ fn spawn_updates<R: Runtime>(
                     {
                         let adhan_started = if reminder.play_adhan {
                             match audio.play(Some(reminder.prayer), adhan.volume) {
-                                Ok(()) => true,
+                                Ok(()) => {
+                                    crate::logs::record(
+                                        &app,
+                                        crate::logs::LogLevel::Info,
+                                        crate::logs::LogSource::Audio,
+                                        "Scheduled Adhan started",
+                                        None,
+                                    );
+                                    true
+                                }
                                 Err(error) => {
-                                    eprintln!("Adhan playback failed: {error}");
+                                    crate::logs::record(
+                                        &app,
+                                        crate::logs::LogLevel::Error,
+                                        crate::logs::LogSource::Audio,
+                                        "Adhan playback failed",
+                                        Some(json!({ "error": error })),
+                                    );
                                     false
                                 }
                             }
@@ -230,7 +264,13 @@ fn spawn_updates<R: Runtime>(
         });
 
     if let Err(error) = spawned {
-        eprintln!("desktop updates unavailable: {error}");
+        crate::logs::record(
+            &error_app,
+            crate::logs::LogLevel::Error,
+            crate::logs::LogSource::Desktop,
+            "Desktop updates unavailable",
+            Some(json!({ "error": error.to_string() })),
+        );
     }
 }
 
@@ -244,14 +284,30 @@ fn notify<R: Runtime>(app: &AppHandle<R>, reminder: &reminders::Reminder, adhan_
             .load(Ordering::Relaxed),
     );
 
-    if let Err(error) = app
+    match app
         .notification()
         .builder()
         .title(reminder.title.as_str())
         .body(body)
         .show()
     {
-        eprintln!("desktop notification failed: {error}");
+        Ok(()) => crate::logs::record(
+            app,
+            crate::logs::LogLevel::Info,
+            crate::logs::LogSource::Notifications,
+            "Desktop notification delivered",
+            Some(json!({
+                "prayer": format!("{:?}", reminder.prayer),
+                "adhanStarted": adhan_started,
+            })),
+        ),
+        Err(error) => crate::logs::record(
+            app,
+            crate::logs::LogLevel::Error,
+            crate::logs::LogSource::Notifications,
+            "Desktop notification failed",
+            Some(json!({ "error": error.to_string() })),
+        ),
     }
 }
 
