@@ -40,12 +40,39 @@
   "bundle": {
     "active": true,
     "targets": "all",
+    "publisher": "Nida contributors",
+    "copyright": "Copyright 2026 Nida contributors",
+    "category": "Utility",
+    "shortDescription": "Prayer times and reminders for your desktop",
+    "longDescription": "Offline prayer times, reminders, qibla direction, and optional local Adhan playback for the desktop.",
+    "license": "PolyForm-Noncommercial-1.0.0",
+    "licenseFile": "../LICENSE",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
       "icons/128x128@2x.png",
       "icons/icon.icns",
       "icons/icon.ico"
-    ]
+    ],
+    "windows": {
+      "webviewInstallMode": {
+        "type": "offlineInstaller"
+      }
+    },
+    "linux": {
+      "deb": {
+        "section": "utils",
+        "depends": ["libasound2 | libasound2t64"],
+        "files": {
+          "/usr/share/doc/nida/copyright": "../LICENSE"
+        }
+      },
+      "rpm": {
+        "depends": ["alsa-lib"],
+        "files": {
+          "/usr/share/licenses/nida/LICENSE": "../LICENSE"
+        }
+      }
+    }
   }
 }
