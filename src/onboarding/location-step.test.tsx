@@ -2,6 +2,7 @@ import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, test, vi } from "vitest";
+import { toast } from "@/components/ui/toast";
 import type { City } from "@/lib/locations";
 import type { LocationSelection } from "@/lib/settings";
 import { LocationStep } from "./location-step";
@@ -51,6 +52,7 @@ afterEach(() => {
   ipcCalls.length = 0;
   cleanup();
   clearMocks();
+  vi.restoreAllMocks();
 });
 
 describe("Manual location form", () => {
@@ -189,16 +191,20 @@ describe("Device location", () => {
       error({ code: 1, message: "denied" } as GeolocationPositionError),
     );
     const user = userEvent.setup();
+    const addToast = vi.spyOn(toast, "add");
     const onChange = vi.fn<(location: LocationSelection) => void>();
 
     render(<LocationStep value={null} onChange={onChange} />);
     await user.click(screen.getByRole("button", { name: "Use my location" }));
 
-    expect(
-      await screen.findByText(
-        "Location permission was denied. Search for your city instead.",
-      ),
-    ).toBeInTheDocument();
+    expect(addToast).toHaveBeenCalledWith(
+      expect.objectContaining({
+        title: "Could not use your location",
+        type: "error",
+        description:
+          "Location permission was denied. Search for your city instead.",
+      }),
+    );
     expect(onChange).not.toHaveBeenCalled();
     expect(
       ipcCalls.some(({ command, payload }) => {
@@ -224,16 +230,19 @@ describe("Device location", () => {
       value: undefined,
     });
     const user = userEvent.setup();
+    const addToast = vi.spyOn(toast, "add");
     const onChange = vi.fn<(location: LocationSelection) => void>();
 
     render(<LocationStep value={null} onChange={onChange} />);
     await user.click(screen.getByRole("button", { name: "Use my location" }));
 
-    expect(
-      await screen.findByText(
-        "This system does not provide a device location. Search for your city instead.",
-      ),
-    ).toBeInTheDocument();
+    expect(addToast).toHaveBeenCalledWith(
+      expect.objectContaining({
+        title: "Could not use your location",
+        description:
+          "This system does not provide a device location. Search for your city instead.",
+      }),
+    );
     expect(onChange).not.toHaveBeenCalled();
   });
 });

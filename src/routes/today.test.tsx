@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { SettingsProvider } from "@/app/settings-context";
+import { toast } from "@/components/ui/toast";
 import type { PrayerTimesResponse } from "@/lib/prayer";
 import type { AppSettings } from "@/lib/settings";
 import { TodayRoute } from "./today";
@@ -217,6 +218,44 @@ describe("TodayRoute", () => {
       expect(
         screen.queryByRole("button", { name: "Stop Adhan" }),
       ).not.toBeInTheDocument();
+    });
+  });
+
+  test("reports a failed Adhan stop by toast", async () => {
+    const user = userEvent.setup();
+    vi.spyOn(Date, "now").mockReturnValue(nowMs);
+    const addToast = vi.spyOn(toast, "add");
+
+    mockIPC((command) => {
+      if (command === "get_prayer_times") {
+        return response;
+      }
+
+      if (command === "adhan_playing") {
+        return true;
+      }
+
+      if (command === "stop_adhan") {
+        throw new Error("Audio device unavailable.");
+      }
+
+      if (command === "get_qibla_direction") {
+        return { bearingDegrees: 295.154 };
+      }
+    });
+
+    renderToday();
+
+    await user.click(await screen.findByRole("button", { name: "Stop Adhan" }));
+
+    await waitFor(() => {
+      expect(addToast).toHaveBeenCalledWith(
+        expect.objectContaining({
+          title: "Could not stop the Adhan",
+          type: "error",
+          description: expect.stringContaining("Audio device unavailable."),
+        }),
+      );
     });
   });
 

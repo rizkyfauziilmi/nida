@@ -24,6 +24,7 @@ import {
 } from "@/lib/datetime";
 import { stopAdhan } from "@/lib/desktop";
 import { describeError } from "@/lib/errors";
+import { notifyError } from "@/lib/notify";
 import {
   getPrayerTimes,
   PRAYER_LABELS,
@@ -43,7 +44,6 @@ type TodayState =
       status: "ready";
       data: PrayerTimesResponse;
       updating: boolean;
-      refreshError?: string;
     };
 
 type TomorrowState =
@@ -59,22 +59,23 @@ export function TodayRoute() {
   const requestRef = useRef(0);
   const tomorrowRequestRef = useRef(0);
   const tomorrowKeyRef = useRef<string | null>(null);
+  const readyRef = useRef(false);
   const [state, setState] = useState<TodayState>({ status: "loading" });
   const [tomorrow, setTomorrow] = useState<TomorrowState>({ status: "idle" });
   const { playing, setPlaying } = useAdhanPlaying();
-  const [audioError, setAudioError] = useState<string | null>(null);
 
   const load = useCallback(() => {
     const requestId = ++requestRef.current;
     setState((current) =>
       current.status === "ready"
-        ? { ...current, updating: true, refreshError: undefined }
+        ? { ...current, updating: true }
         : { status: "loading" },
     );
 
     getPrayerTimes(prayerTimesRequest(settings, date))
       .then((data) => {
         if (requestRef.current === requestId) {
+          readyRef.current = true;
           setState({ status: "ready", data, updating: false });
         }
       })
@@ -85,13 +86,16 @@ export function TodayRoute() {
 
         setState((current) =>
           current.status === "ready"
-            ? {
-                ...current,
-                updating: false,
-                refreshError: describeError(error),
-              }
+            ? { ...current, updating: false }
             : { status: "error", message: describeError(error) },
         );
+
+        if (readyRef.current) {
+          notifyError("Could not refresh prayer times", {
+            description: describeError(error),
+            action: { label: "Try again", onClick: load },
+          });
+        }
       });
   }, [settings, date]);
 
@@ -148,13 +152,13 @@ export function TodayRoute() {
   }, []);
 
   const handleStopAdhan = async () => {
-    setAudioError(null);
-
     try {
       await stopAdhan();
       setPlaying(false);
     } catch (error) {
-      setAudioError(describeError(error));
+      notifyError("Could not stop the Adhan", {
+        description: describeError(error),
+      });
     }
   };
 
@@ -194,39 +198,17 @@ export function TodayRoute() {
       )}
 
       {state.status === "ready" && (
-        <>
-          {state.refreshError && (
-            <Alert>
-              <AlertTriangle aria-hidden="true" />
-              <AlertTitle>Could not refresh</AlertTitle>
-              <AlertDescription>
-                <p>Showing the last calculation. {state.refreshError}</p>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="mt-3"
-                  onClick={load}
-                >
-                  Try again
-                </Button>
-              </AlertDescription>
-            </Alert>
-          )}
-
-          <TodayContent
-            data={state.data}
-            settings={settings}
-            now={now}
-            tomorrow={tomorrow}
-            onRetryTomorrow={loadTomorrow}
-            remindersLabel={remindersLabel(settings.notifications)}
-            adhanEnabled={settings.adhan.enabled}
-            adhanPlaying={playing}
-            audioError={audioError}
-            onStopAdhan={handleStopAdhan}
-          />
-        </>
+        <TodayContent
+          data={state.data}
+          settings={settings}
+          now={now}
+          tomorrow={tomorrow}
+          onRetryTomorrow={loadTomorrow}
+          remindersLabel={remindersLabel(settings.notifications)}
+          adhanEnabled={settings.adhan.enabled}
+          adhanPlaying={playing}
+          onStopAdhan={handleStopAdhan}
+        />
       )}
     </div>
   );
@@ -241,7 +223,6 @@ function TodayContent({
   remindersLabel,
   adhanEnabled,
   adhanPlaying,
-  audioError,
   onStopAdhan,
 }: {
   data: PrayerTimesResponse;
@@ -252,7 +233,6 @@ function TodayContent({
   remindersLabel: string;
   adhanEnabled: boolean;
   adhanPlaying: boolean;
-  audioError: string | null;
   onStopAdhan: () => void;
 }) {
   const nextIndex = nextPrayerIndex(data.times, now);
@@ -438,12 +418,6 @@ function TodayContent({
           </Link>
         )}
       </div>
-      {audioError && (
-        <Alert variant="destructive">
-          <AlertTriangle aria-hidden="true" />
-          <AlertDescription>{audioError}</AlertDescription>
-        </Alert>
-      )}
 
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
         <p>

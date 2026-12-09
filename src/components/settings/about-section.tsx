@@ -1,5 +1,4 @@
 import {
-  AlertTriangle,
   Bug,
   ExternalLink,
   FileText,
@@ -27,16 +26,10 @@ import { Button } from "@/components/ui/button";
 export function AboutSection({
   onReset,
   resetting,
-  error,
-  issueError,
-  onIssueError,
   onRequestFeature,
 }: {
   onReset: () => void;
   resetting: boolean;
-  error: string | null;
-  issueError: string | null;
-  onIssueError: (message: string) => void;
   onRequestFeature: () => void;
 }) {
   return (
@@ -103,7 +96,7 @@ export function AboutSection({
           </Alert>
         </div>
         <div className="flex flex-wrap gap-2">
-          <ReportBugDialog variant="outline" onError={onIssueError} />
+          <ReportBugDialog variant="outline" />
           <Button type="button" size="sm" onClick={onRequestFeature}>
             <Lightbulb aria-hidden="true" />
             Request a feature
@@ -111,15 +104,6 @@ export function AboutSection({
           </Button>
         </div>
       </div>
-
-      {issueError && (
-        <div className="px-5 py-3">
-          <Alert variant="destructive">
-            <AlertTriangle aria-hidden="true" />
-            <AlertDescription>{issueError}</AlertDescription>
-          </Alert>
-        </div>
-      )}
 
       <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
         <div>
@@ -158,15 +142,6 @@ export function AboutSection({
           </AlertDialogContent>
         </AlertDialog>
       </div>
-
-      {error && (
-        <div className="px-5 py-3">
-          <Alert variant="destructive">
-            <AlertTriangle aria-hidden="true" />
-            <AlertDescription>{error}</AlertDescription>
-          </Alert>
-        </div>
-      )}
     </SettingsSection>
   );
 }

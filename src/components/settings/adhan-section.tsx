@@ -1,10 +1,8 @@
-import { AlertTriangle, Play, Square } from "lucide-react";
-import { useState } from "react";
+import { Play, Square } from "lucide-react";
 import {
   SettingRow,
   SettingsSection,
 } from "@/components/settings/settings-section";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import {
@@ -17,6 +15,7 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { previewAdhan, stopAdhan } from "@/lib/desktop";
 import { describeError } from "@/lib/errors";
+import { notifyError } from "@/lib/notify";
 import type { AdhanPrayer, AdhanPreferences } from "@/lib/settings";
 import { useAdhanPlaying } from "@/lib/use-adhan-playing";
 
@@ -36,27 +35,26 @@ export function AdhanSection({
   onChange: (update: Partial<AdhanPreferences>) => void;
 }) {
   const { playing, setPlaying } = useAdhanPlaying();
-  const [audioError, setAudioError] = useState<string | null>(null);
 
   const handlePreview = async () => {
-    setAudioError(null);
-
     try {
       await previewAdhan(adhan.volume);
       setPlaying(true);
     } catch (error) {
-      setAudioError(describeError(error));
+      notifyError("Could not preview the Adhan", {
+        description: describeError(error),
+      });
     }
   };
 
   const handleStop = async () => {
-    setAudioError(null);
-
     try {
       await stopAdhan();
       setPlaying(false);
     } catch (error) {
-      setAudioError(describeError(error));
+      notifyError("Could not stop the Adhan", {
+        description: describeError(error),
+      });
     }
   };
 
@@ -134,12 +132,6 @@ export function AdhanSection({
             </span>
           )}
         </div>
-        {audioError && (
-          <Alert variant="destructive" className="mt-3">
-            <AlertTriangle aria-hidden="true" />
-            <AlertDescription>{audioError}</AlertDescription>
-          </Alert>
-        )}
       </div>
 
       <div className="px-5 py-4">

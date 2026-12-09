@@ -10,6 +10,7 @@ import {
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { toast } from "@/components/ui/toast";
 import type { LogEntry } from "@/lib/logs";
 import { LogsSection } from "./logs-section";
 
@@ -76,9 +77,31 @@ beforeEach(() => {
 afterEach(() => {
   clearMocks();
   cleanup();
+  vi.restoreAllMocks();
 });
 
 describe("LogsSection", () => {
+  test("reports a failed log load by toast", async () => {
+    mockIPC((command) => {
+      if (command === "list_logs") {
+        throw new Error("Log file unreadable.");
+      }
+    });
+    const addToast = vi.spyOn(toast, "add");
+
+    render(<LogsSection />);
+
+    await waitFor(() => {
+      expect(addToast).toHaveBeenCalledWith(
+        expect.objectContaining({
+          title: "Could not load logs",
+          type: "error",
+          description: expect.stringContaining("Log file unreadable."),
+        }),
+      );
+    });
+  });
+
   test("loads entries newest at the bottom and filters by search text", async () => {
     const user = userEvent.setup();
     render(<LogsSection />);

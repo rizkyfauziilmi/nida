@@ -8,11 +8,11 @@ import { LocationSection } from "@/components/settings/location-section";
 import { LogsSection } from "@/components/settings/logs-section";
 import { PrayerTimesSection } from "@/components/settings/prayer-times-section";
 import { RemindersSection } from "@/components/settings/reminders-section";
-import { type SaveState, SaveStatus } from "@/components/settings/save-status";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { getLaunchAtLogin, setLaunchAtLogin } from "@/lib/desktop";
 import { describeError } from "@/lib/errors";
 import { openIssueReport } from "@/lib/logs";
+import { notifyError, notifySuccess, notifyWarning } from "@/lib/notify";
 import type {
   AdhanPreferences,
   AppSettings,
@@ -54,13 +54,9 @@ export function SettingsRoute() {
   const rerunRef = useRef(false);
   const savingPromiseRef = useRef<Promise<void> | null>(null);
   const discardRef = useRef(false);
-  const [saveState, setSaveState] = useState<SaveState>({ status: "idle" });
   const [resetting, setResetting] = useState(false);
-  const [resetError, setResetError] = useState<string | null>(null);
-  const [issueError, setIssueError] = useState<string | null>(null);
   const [launchAtLogin, setLaunchAtLoginState] = useState<boolean | null>(null);
   const [launchSaving, setLaunchSaving] = useState(false);
-  const [launchError, setLaunchError] = useState<string | null>(null);
 
   const flush = useCallback((): Promise<void> => {
     if (savingRef.current) {
@@ -76,16 +72,16 @@ export function SettingsRoute() {
       : latest;
 
     if (JSON.stringify(target) === JSON.stringify(savedRef.current)) {
-      setSaveState(
-        blocked
-          ? { status: "blocked", message: CUSTOM_ANGLES_MESSAGE }
-          : { status: "idle" },
-      );
+      if (blocked) {
+        notifyWarning("Calculation not saved", {
+          id: "settings-save",
+          description: CUSTOM_ANGLES_MESSAGE,
+        });
+      }
       return Promise.resolve();
     }
 
     savingRef.current = true;
-    setSaveState({ status: "saving" });
 
     const run = (async () => {
       try {
@@ -98,12 +94,19 @@ export function SettingsRoute() {
         }
 
         if (blocked) {
-          setSaveState({ status: "blocked", message: CUSTOM_ANGLES_MESSAGE });
+          notifyWarning("Calculation not saved", {
+            id: "settings-save",
+            description: CUSTOM_ANGLES_MESSAGE,
+          });
         } else if (revisionRef.current === revision) {
-          setSaveState({ status: "saved" });
+          notifySuccess("Settings saved", { id: "settings-save" });
         }
       } catch (error) {
-        setSaveState({ status: "error", message: describeError(error) });
+        notifyError("Could not save settings", {
+          id: "settings-save",
+          description: describeError(error),
+          action: { label: "Try again", onClick: () => void flush() },
+        });
       } finally {
         savingRef.current = false;
         savingPromiseRef.current = null;
@@ -181,20 +184,6 @@ export function SettingsRoute() {
   );
 
   useEffect(() => {
-    if (saveState.status !== "saved") {
-      return;
-    }
-
-    const timer = window.setTimeout(() => {
-      setSaveState((current) =>
-        current.status === "saved" ? { status: "idle" } : current,
-      );
-    }, 2500);
-
-    return () => window.clearTimeout(timer);
-  }, [saveState.status]);
-
-  useEffect(() => {
     let cancelled = false;
 
     getLaunchAtLogin()
@@ -206,7 +195,9 @@ export function SettingsRoute() {
       .catch((error) => {
         if (!cancelled) {
           setLaunchAtLoginState(false);
-          setLaunchError(describeError(error));
+          notifyError("Could not check launch at login", {
+            description: describeError(error),
+          });
         }
       });
 
@@ -229,22 +220,24 @@ export function SettingsRoute() {
   }, [flush]);
 
   const handleFeatureRequest = async () => {
-    setIssueError(null);
     try {
       await openIssueReport("feature");
     } catch (error) {
-      setIssueError(describeError(error));
+      notifyError("Could not open the feature request", {
+        description: describeError(error),
+      });
     }
   };
 
   const handleLaunchAtLogin = async (next: boolean) => {
     setLaunchSaving(true);
-    setLaunchError(null);
 
     try {
       setLaunchAtLoginState(await setLaunchAtLogin(next));
     } catch (error) {
-      setLaunchError(describeError(error));
+      notifyError("Could not change launch at login", {
+        description: describeError(error),
+      });
     } finally {
       setLaunchSaving(false);
     }
@@ -252,7 +245,6 @@ export function SettingsRoute() {
 
   const handleReset = async () => {
     setResetting(true);
-    setResetError(null);
     discardRef.current = true;
 
     if (pendingRef.current !== null) {
@@ -265,7 +257,9 @@ export function SettingsRoute() {
       await reset();
     } catch (error) {
       discardRef.current = false;
-      setResetError(describeError(error));
+      notifyError("Could not reset Nida", {
+        description: describeError(error),
+      });
       setResetting(false);
     }
   };
@@ -279,7 +273,6 @@ export function SettingsRoute() {
             Changes save automatically and stay on this device.
           </p>
         </div>
-        <SaveStatus state={saveState} onRetry={() => void flush()} />
       </header>
 
       <Tabs
@@ -334,7 +327,6 @@ export function SettingsRoute() {
               launchAtLogin={launchAtLogin}
               launchSaving={launchSaving}
               onLaunchChange={handleLaunchAtLogin}
-              launchError={launchError}
             />
           </TabsContent>
 
@@ -346,9 +338,6 @@ export function SettingsRoute() {
             <AboutSection
               onReset={handleReset}
               resetting={resetting}
-              error={resetError}
-              issueError={issueError}
-              onIssueError={setIssueError}
               onRequestFeature={() => void handleFeatureRequest()}
             />
           </TabsContent>

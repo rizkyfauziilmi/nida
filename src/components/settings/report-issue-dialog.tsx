@@ -14,12 +14,11 @@ import {
 import { Button } from "@/components/ui/button";
 import { describeError } from "@/lib/errors";
 import { openIssueReport } from "@/lib/logs";
+import { notifyError } from "@/lib/notify";
 
 export function ReportBugDialog({
-  onError,
   variant = "default",
 }: {
-  onError: (message: string) => void;
   variant?: "default" | "outline";
 }) {
   const [open, setOpen] = useState(false);
@@ -29,7 +28,11 @@ export function ReportBugDialog({
     setOpen(false);
     setReporting(true);
     void openIssueReport("bug", true)
-      .catch((error: unknown) => onError(describeError(error)))
+      .catch((error: unknown) => {
+        notifyError("Could not open the issue draft", {
+          description: describeError(error),
+        });
+      })
       .finally(() => setReporting(false));
   };
 

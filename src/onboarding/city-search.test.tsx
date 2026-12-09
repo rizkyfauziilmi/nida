@@ -1,7 +1,8 @@
 import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, test, vi } from "vitest";
+import { toast } from "@/components/ui/toast";
 import type { City } from "@/lib/locations";
 import { locationFromCity } from "@/lib/onboarding";
 import { CitySearch } from "./city-search";
@@ -23,6 +24,28 @@ const jakarta: City = {
 afterEach(() => {
   cleanup();
   clearMocks();
+  vi.restoreAllMocks();
+});
+
+test("reports a failed search by toast", async () => {
+  mockIPC((command) => {
+    if (command === "search_cities") {
+      throw new Error("City index unavailable.");
+    }
+  });
+  const addToast = vi.spyOn(toast, "add");
+
+  render(<CitySearch selected={null} onSelect={() => {}} />);
+
+  await waitFor(() => {
+    expect(addToast).toHaveBeenCalledWith(
+      expect.objectContaining({
+        title: "City search failed",
+        type: "error",
+        description: expect.stringContaining("City index unavailable."),
+      }),
+    );
+  });
 });
 
 test("shows the total number of matches", async () => {

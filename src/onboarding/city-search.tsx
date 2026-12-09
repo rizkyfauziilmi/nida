@@ -19,6 +19,7 @@ import {
   cityLabel,
   searchCities,
 } from "@/lib/locations";
+import { notifyError } from "@/lib/notify";
 import { locationFromCity } from "@/lib/onboarding";
 import type { LocationSelection } from "@/lib/settings";
 import { useDebouncedValue } from "@/lib/use-debounced-value";
@@ -38,13 +39,11 @@ export function CitySearch({
   const [results, setResults] = useState<City[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const [value, setValue] = useState<City | null>(null);
 
   useEffect(() => {
     let active = true;
     setLoading(true);
-    setError(null);
 
     searchCities(debouncedQuery)
       .then((result) => {
@@ -58,7 +57,9 @@ export function CitySearch({
         if (active) {
           setResults([]);
           setTotal(0);
-          setError(describeError(searchError));
+          notifyError("City search failed", {
+            description: describeError(searchError),
+          });
           setLoading(false);
         }
       });
@@ -166,9 +167,7 @@ export function CitySearch({
         </span>
       </div>
 
-      {error && <p className="text-sm text-destructive">{error}</p>}
-
-      {!error && loading && results.length === 0 && (
+      {loading && results.length === 0 && (
         <div className="flex items-center gap-2 py-6 text-sm text-muted-foreground">
           <Spinner />
           Loading cities…

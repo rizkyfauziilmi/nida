@@ -1,6 +1,5 @@
 import { listen } from "@tauri-apps/api/event";
 import {
-  AlertTriangle,
   ArrowDownToLine,
   ChevronDown,
   Minus,
@@ -11,7 +10,6 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ReportBugDialog } from "@/components/settings/report-issue-dialog";
 import { SettingsSection } from "@/components/settings/settings-section";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -52,6 +50,7 @@ import {
 import { Spinner } from "@/components/ui/spinner";
 import { describeError } from "@/lib/errors";
 import { clearLogs, type LogEntry, type LogLevel, listLogs } from "@/lib/logs";
+import { notifyError } from "@/lib/notify";
 
 const LEVELS = ["all", "error", "warn", "info", "debug"] as const;
 type LevelFilter = (typeof LEVELS)[number];
@@ -63,7 +62,6 @@ export function LogsSection() {
   const [query, setQuery] = useState("");
   const [level, setLevel] = useState<LevelFilter>("all");
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const [atBottom, setAtBottom] = useState(true);
   const viewportRef = useRef<HTMLDivElement>(null);
   const atBottomRef = useRef(true);
@@ -82,11 +80,12 @@ export function LogsSection() {
 
   const refresh = useCallback(async () => {
     setLoading(true);
-    setError(null);
     try {
       setEntries(await listLogs());
     } catch (loadError) {
-      setError(describeError(loadError));
+      notifyError("Could not load logs", {
+        description: describeError(loadError),
+      });
     } finally {
       setLoading(false);
     }
@@ -153,13 +152,14 @@ export function LogsSection() {
   }, [entries, level, query]);
 
   const handleClear = async () => {
-    setError(null);
     try {
       await clearLogs();
       setEntries([]);
       updateAtBottom(true);
     } catch (clearError) {
-      setError(describeError(clearError));
+      notifyError("Could not clear logs", {
+        description: describeError(clearError),
+      });
     }
   };
 
@@ -243,17 +243,8 @@ export function LogsSection() {
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
-        <ReportBugDialog onError={setError} />
+        <ReportBugDialog />
       </div>
-
-      {error && (
-        <div className="px-5 pb-3">
-          <Alert variant="destructive">
-            <AlertTriangle aria-hidden="true" />
-            <AlertDescription>{error}</AlertDescription>
-          </Alert>
-        </div>
-      )}
 
       <div
         className="flex items-center justify-between gap-2 px-5 py-3 text-xs text-muted-foreground"

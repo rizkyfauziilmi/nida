@@ -21,6 +21,7 @@ import {
   type NearbyCity,
   nearestCity,
 } from "@/lib/locations";
+import { notifyError } from "@/lib/notify";
 import {
   coordinatesLabel,
   locationFromCity,
@@ -53,7 +54,6 @@ export function LocationStep({
 }) {
   const defaultTab = value && value.cityId === null ? "manual" : "search";
   const [detecting, setDetecting] = useState(false);
-  const [detectError, setDetectError] = useState<string | null>(null);
   const [suggestion, setSuggestion] = useState<LocationSuggestion | null>(null);
 
   const selectLocation = (location: LocationSelection) => {
@@ -63,7 +63,6 @@ export function LocationStep({
 
   const detectLocation = async () => {
     setDetecting(true);
-    setDetectError(null);
     setSuggestion(null);
 
     try {
@@ -75,7 +74,9 @@ export function LocationStep({
       setSuggestion({ nearby, accuracy: coordinates.accuracy });
     } catch (error) {
       const geolocationFailure = isGeolocationFailure(error);
-      setDetectError(geolocationFailure ? error.message : describeError(error));
+      notifyError("Could not use your location", {
+        description: geolocationFailure ? error.message : describeError(error),
+      });
     } finally {
       setDetecting(false);
     }
@@ -125,11 +126,6 @@ export function LocationStep({
             coordinates.
           </p>
         </div>
-        {detectError && (
-          <Alert>
-            <AlertDescription>{detectError}</AlertDescription>
-          </Alert>
-        )}
         {suggestion && (
           <Alert variant={coarse ? "destructive" : "default"}>
             <LocateFixed aria-hidden="true" />
@@ -233,7 +229,6 @@ function ManualLocationForm({
   onSelect: (location: LocationSelection) => void;
 }) {
   const [timezones, setTimezones] = useState<string[]>([]);
-  const [timezoneError, setTimezoneError] = useState<string | null>(null);
 
   const form = useForm<ManualLocationInput>({
     resolver: zodResolver(manualLocationSchema),
@@ -263,7 +258,9 @@ function ManualLocationForm({
       })
       .catch((error: unknown) => {
         if (active) {
-          setTimezoneError(describeError(error));
+          notifyError("Could not load timezones", {
+            description: describeError(error),
+          });
         }
       });
 
@@ -350,8 +347,8 @@ function ManualLocationForm({
               <FieldError errors={[fieldState.error]} />
             ) : (
               <FieldDescription>
-                {timezoneError ??
-                  "IANA timezone for these coordinates. It is prefilled from this computer."}
+                IANA timezone for these coordinates. It is prefilled from this
+                computer.
               </FieldDescription>
             )}
           </Field>

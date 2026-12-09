@@ -11,6 +11,7 @@ import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { SettingsProvider } from "@/app/settings-context";
 import { ThemeProvider } from "@/components/theme-provider";
+import { toast } from "@/components/ui/toast";
 import type { AppSettings } from "@/lib/settings";
 import { SettingsRoute } from "./settings";
 
@@ -172,6 +173,7 @@ describe("SettingsRoute", () => {
 
   test("auto-saves a rounding change and reports the saved state", async () => {
     const user = userEvent.setup();
+    const addToast = vi.spyOn(toast, "add");
     const { save } = renderSettings({ section: "calculation" });
 
     await user.click(screen.getByText("Advanced calculation"));
@@ -184,26 +186,20 @@ describe("SettingsRoute", () => {
         calculation: { ...settings.calculation, rounding: "up" },
       });
     });
-    expect(await screen.findByText("Saved")).toBeInTheDocument();
-  });
-
-  test("hides the saved state shortly after saving", async () => {
-    const user = userEvent.setup();
-    renderSettings({ section: "calculation" });
-
-    await user.click(screen.getByText("Advanced calculation"));
-    await user.click(screen.getByRole("combobox", { name: "Rounding" }));
-    await user.click(await screen.findByRole("option", { name: "Round up" }));
-
-    expect(await screen.findByText("Saved")).toBeInTheDocument();
-    await waitFor(
-      () => expect(screen.queryByText("Saved")).not.toBeInTheDocument(),
-      { timeout: 3000 },
-    );
+    await waitFor(() => {
+      expect(addToast).toHaveBeenCalledWith(
+        expect.objectContaining({
+          id: "settings-save",
+          title: "Settings saved",
+          type: "success",
+        }),
+      );
+    });
   });
 
   test("blocks custom angles until both values are valid", async () => {
     const user = userEvent.setup();
+    const addToast = vi.spyOn(toast, "add");
     const { save } = renderSettings({ section: "calculation" });
 
     await user.click(
@@ -213,9 +209,15 @@ describe("SettingsRoute", () => {
       await screen.findByRole("option", { name: "Custom angles" }),
     );
 
-    expect(
-      await screen.findByText(/Calculation not saved/),
-    ).toBeInTheDocument();
+    await waitFor(() => {
+      expect(addToast).toHaveBeenCalledWith(
+        expect.objectContaining({
+          id: "settings-save",
+          title: "Calculation not saved",
+          type: "warning",
+        }),
+      );
+    });
     expect(save).not.toHaveBeenCalled();
 
     await user.type(
@@ -417,8 +419,9 @@ describe("SettingsRoute", () => {
     });
   });
 
-  test("shows a save error inline and keeps the edited value", async () => {
+  test("reports a save error by toast and keeps the edited value", async () => {
     const user = userEvent.setup();
+    const addToast = vi.spyOn(toast, "add");
     const save = vi.fn<(next: AppSettings) => Promise<AppSettings>>(
       async () => {
         throw new Error("Could not write settings");
@@ -430,9 +433,17 @@ describe("SettingsRoute", () => {
     await user.click(screen.getByRole("combobox", { name: "Rounding" }));
     await user.click(await screen.findByRole("option", { name: "Round up" }));
 
-    expect(
-      await screen.findByText(/Could not save\. Could not write settings/),
-    ).toBeInTheDocument();
+    await waitFor(() => {
+      expect(addToast).toHaveBeenCalledWith(
+        expect.objectContaining({
+          id: "settings-save",
+          title: "Could not save settings",
+          type: "error",
+          description: expect.stringContaining("Could not write settings"),
+          actionProps: expect.objectContaining({ children: "Try again" }),
+        }),
+      );
+    });
     expect(
       screen.getByRole("combobox", { name: "Rounding" }),
     ).toHaveTextContent("Round up");

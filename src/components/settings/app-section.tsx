@@ -1,10 +1,9 @@
-import { AlertTriangle, Monitor, Moon, Sun } from "lucide-react";
+import { Monitor, Moon, Sun } from "lucide-react";
 import {
   SettingRow,
   SettingsSection,
 } from "@/components/settings/settings-section";
 import { useTheme } from "@/components/theme-provider";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import {
@@ -29,14 +28,12 @@ export function AppSection({
   launchAtLogin,
   launchSaving,
   onLaunchChange,
-  launchError,
 }: {
   desktop: DesktopPreferences;
   onDesktopChange: (update: Partial<DesktopPreferences>) => void;
   launchAtLogin: boolean | null;
   launchSaving: boolean;
   onLaunchChange: (enabled: boolean) => void;
-  launchError: string | null;
 }) {
   const { theme, setTheme } = useTheme();
 
@@ -102,15 +99,6 @@ export function AppSection({
           aria-labelledby="start-hidden-label"
         />
       </SettingRow>
-
-      {launchError && (
-        <div className="px-5 py-3">
-          <Alert variant="destructive">
-            <AlertTriangle aria-hidden="true" />
-            <AlertDescription>{launchError}</AlertDescription>
-          </Alert>
-        </div>
-      )}
 
       <div className="px-5 py-4">
         <Field>
