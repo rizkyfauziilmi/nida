@@ -94,8 +94,8 @@ export function OnboardingFlow({
               Welcome to Nida
             </h1>
             <CardDescription className="mt-1">
-              A calm, offline prayer companion. Three short steps to get
-              started.
+              Prayer times and reminders, made for your desktop. Three short
+              steps to get started.
             </CardDescription>
           </div>
 

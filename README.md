@@ -2,25 +2,25 @@
 
 # نِدَاء · Nida
 
-**A quiet prayer reminder for your desktop.**
+**Prayer times and reminders, made for your desktop.**
 
-Calculate prayer times offline, keep the next prayer in view, and receive local reminders without an account or tracking.
+<img src="docs/screenshot.png" alt="Nida desktop app showing today’s prayer schedule" width="720">
 
-[![Status](https://img.shields.io/badge/status-early%20development-orange?style=flat-square)](#status)
-[![Platforms](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-4B5563?style=flat-square)](#requirements)
-[![Tauri](https://img.shields.io/badge/Tauri-2-24C8DB?style=flat-square&logo=tauri&logoColor=white)](https://tauri.app)
-[![License](https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-blue?style=flat-square)](LICENSE)
-[![CI](https://github.com/rizkyfauziilmi/nida/actions/workflows/ci.yml/badge.svg)](https://github.com/rizkyfauziilmi/nida/actions/workflows/ci.yml)
-
-## Screenshots
-
-Screenshots will be added with the first MVP build.
 
 </div>
 
----
 
+<p align="center">
+<a href="#status"><img src="https://img.shields.io/badge/status-early%20development-orange?style=flat-square" alt="Status"></a>
+<a href="#requirements"><img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-4B5563?style=flat-square" alt="Platforms"></a>
+<a href="https://tauri.app"><img src="https://img.shields.io/badge/Tauri-2-24C8DB?style=flat-square&logo=tauri&logoColor=white" alt="Tauri"></a>
+<a href="LICENSE"><img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-8250DF" alt="License"></a>
+<a href="https://github.com/rizkyfauziilmi/nida/actions/workflows/ci.yml"><img src="https://github.com/rizkyfauziilmi/nida/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+</p>
+
+<p align="center">
 Nida (Arabic: **نِدَاء**, “the call”) is a cross-platform desktop companion for the five daily prayers. It calculates times on your device, keeps reminders running in the system tray, and gives you control over calculation and notification preferences.
+</p>
 
 > **Early development:** features and interfaces may change. Nida is for Windows, macOS, and Linux desktops; there is no mobile build.
 
