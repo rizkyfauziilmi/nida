@@ -50,7 +50,7 @@ export function AboutSection({
   return (
     <SettingsSection
       title="About"
-      description="Nida is a calm, offline prayer reminder for this computer."
+      description="Prayer times and reminders, made for your desktop."
     >
       <div className="flex items-start gap-3 px-5 py-4">
         <FileText
