@@ -50,8 +50,6 @@ Nida targets Windows, macOS, and Linux desktops only. It has no mobile build or 
 | Qibla direction | ✅ Available |
 | Bounded local application logs with search, level filters, structured details, and live updates | ✅ Available |
 | Reviewable GitHub bug reports with diagnostic log excerpt and feature requests | ✅ Available |
-| Hijri calendar | 💡 Roadmap |
-| Iqamah offsets | 💡 Roadmap |
 | Automatic updates | 💡 Roadmap |
 
 The goal for **v0.1** is a quiet, dependable core: accurate times, a clear next-prayer view, and notifications that work even when the window is closed.
@@ -346,8 +344,6 @@ Nida is a reminder tool, not a replacement for your local prayer schedule. When 
 - [x] Optional device location suggests the nearest bundled city for confirmation (Windows and Linux)
 - [x] Adhan audio, volume, and per-prayer mute (desktop only)
 - [x] Qibla direction
-- [ ] Hijri calendar
-- [ ] Iqamah offsets
 - [ ] Auto-update and signed releases
 - [ ] Localization (Indonesian, English, Arabic)
 
