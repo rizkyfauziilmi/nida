@@ -1,7 +1,7 @@
 # Nida Release Plan
 
-Status: Phase 1 is implemented. Signing is not active. No certificate, release,
-or tag exists yet.
+Status: Phase 1 is implemented and `v0.1.0` is published. Signing is not active.
+No signing certificate or secret exists yet.
 
 Goal: one Git tag produces a draft GitHub Release with macOS, Linux, and
 Windows installers that users can download. Signing is used where an option
@@ -15,9 +15,9 @@ scope.
 | Trigger | Push tag `v*` (for example `v0.1.0`), plus `workflow_dispatch` |
 | Runner | `macos-latest`, `ubuntu-22.04`, `windows-latest` |
 | macOS target | One universal DMG (`--target universal-apple-darwin`) |
-| Windows target | NSIS `.exe` (primary) and MSI `.msi` (enterprise) |
+| Windows target | NSIS `.exe` (primary) and MSI `.msi` (enterprise); Windows 10 or newer |
 | Linux target | AppImage, `.deb`, `.rpm` |
-| WebView2 | `offlineInstaller` (embeds ~127 MB, no internet needed) |
+| WebView2 | `embedBootstrapper` (embeds ~1.8 MB, downloads the runtime when missing) |
 | macOS signing | Developer ID Application + notarization + stapling |
 | Windows signing | Authenticode; depends on the available certificate |
 | Linux signing | Not required; GPG/checksums are optional only |
@@ -40,6 +40,10 @@ built on 24.04 need glibc 2.39 and fail on older distributions.
 
 The Tauri bundler decides the exact names. Do not hardcode names in the
 workflow; let `tauri-action` upload from `bundle/`.
+
+Windows 10 is the minimum supported version. Tauri 2.12 dropped official Windows
+7 support, and the current WebView2 installer no longer runs there, so do not
+offer a Windows 7 build.
 
 ## 3. Distribution mechanism
 
@@ -168,7 +172,7 @@ Notes:
     "license": "PolyForm-Noncommercial-1.0.0",
     "licenseFile": "../LICENSE",
     "windows": {
-      "webviewInstallMode": { "type": "offlineInstaller" }
+      "webviewInstallMode": { "type": "embedBootstrapper" }
     },
     "linux": {
       "deb": {
@@ -194,10 +198,11 @@ Reasons:
 - `publisher` is used for MSI/NSIS metadata.
 - `category` and the descriptions are used for `.deb`, `.rpm`, and `.desktop`
   metadata.
-- `offlineInstaller` keeps the offline-first promise when installing on Windows
-  machines that do not have WebView2 yet. Consequence: the installer grows by
-  about 127 MB. The `embedBootstrapper` alternative (+1.8 MB) still needs
-  internet during install.
+- `embedBootstrapper` keeps the installer near 10 MB. It embeds the WebView2
+  bootstrapper and downloads the runtime only when it is missing, so the first
+  install needs an internet connection. Windows 10 (April 2018 or later) and
+  Windows 11 usually ship WebView2 already. The `offlineInstaller` alternative
+  (+127 MB) is the only way to install without a network.
 - The bundler does not detect `libasound.so.2` from Rodio, so the Linux packages
   declare it manually: `libasound2 | libasound2t64` for Debian/Ubuntu and
   `alsa-lib` for RPM. The AppImage does not bundle ALSA and uses the host
@@ -210,7 +215,7 @@ For Windows signing, add this once a certificate exists:
   "certificateThumbprint": "<thumbprint>",
   "digestAlgorithm": "sha256",
   "timestampUrl": "<timestamp CA>",
-  "webviewInstallMode": { "type": "offlineInstaller" }
+  "webviewInstallMode": { "type": "embedBootstrapper" }
 }
 ```
 
@@ -252,7 +257,9 @@ Get-AuthenticodeSignature .\Nida_<version>_x64-setup.exe | Format-List
 Get-AuthenticodeSignature .\Nida_<version>_x64_en-US.msi | Format-List
 ```
 
-Also test installing without internet to confirm the offline WebView2 works.
+Also test installing with and without an internet connection: with WebView2
+present the install must work offline; without it, the bootstrapper needs the
+network.
 
 Linux (clean VM, one per distribution):
 
@@ -299,7 +306,8 @@ Maintenance:
 | macOS unsigned | Gatekeeper blocks, "app is damaged" on Apple Silicon | Make macOS signing the priority phase |
 | Windows unsigned | SmartScreen warning | Document it; sign once a certificate exists |
 | Runner 24.04 | Binaries need glibc 2.39 | Use `ubuntu-22.04` |
-| Default WebView2 | Install fails without internet | `offlineInstaller` |
+| Bootstrapper WebView2 | Install fails without internet when WebView2 is missing | `embedBootstrapper`; document the requirement |
+| Windows 7 | Not supported by Tauri 2.12+ and the current WebView2 installer | State Windows 10 as the minimum |
 | Slow/failed notarization | Draft never finishes | Monitor the job; retry with `workflow_dispatch` |
 | Windows pfx certificate | Modern CAs use HSMs | Prepare the `signCommand` route |
 | Version mismatch | Tag and artifacts differ | Consistency check in the workflow |

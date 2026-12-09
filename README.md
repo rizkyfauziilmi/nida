@@ -22,7 +22,7 @@
 Nida (Arabic: **نِدَاء**, “the call”) is a cross-platform desktop companion for the five daily prayers. It calculates times on your device, keeps reminders running in the system tray, and gives you control over calculation and notification preferences.
 </p>
 
-> **Early development:** features and interfaces may change. Nida is for Windows, macOS, and Linux desktops; there is no mobile build.
+> **Early development:** features and interfaces may change. Nida is for Windows 10 or newer, macOS, and Linux desktops; there is no mobile build.
 
 ### Platform testing
 
@@ -45,7 +45,7 @@ Installers are attached to [GitHub Releases](https://github.com/rizkyfauziilmi/n
 | Linux | `Nida_<version>_amd64.deb` | Debian and Ubuntu |
 | Linux | `Nida-<version>-1.x86_64.rpm` | Fedora and RHEL |
 
-The Windows installers include the WebView2 runtime, so installation does not need an internet connection.
+The Windows installers include the WebView2 bootstrapper. Windows 10 or newer is required; if WebView2 is not already installed, the installer downloads it, so the first install needs an internet connection.
 
 Release builds are not code-signed yet. On macOS, allow the app in **System Settings > Privacy & Security** after the first launch attempt, or right-click > **Open** on older versions, or run `xattr -dr com.apple.quarantine /Applications/Nida.app` if macOS reports the app as damaged. On Windows, SmartScreen may show a warning; choose **More info** > **Run anyway**. Verify that the download came from this repository before bypassing a warning.
 
@@ -86,7 +86,7 @@ Notifications and Adhan audio are separate settings. Audio is off by default and
 - pnpm 10 or newer (`corepack enable` can install the package manager)
 - Rust stable 1.85 or newer, installed with [rustup](https://rustup.rs)
 - Native prerequisites for Tauri:
-  - **Windows:** Microsoft C++ Build Tools with *Desktop development with C++*, and WebView2. See the [Tauri Windows prerequisites](https://tauri.app/start/prerequisites/#windows).
+  - **Windows:** Windows 10 or newer, Microsoft C++ Build Tools with *Desktop development with C++*, and WebView2. See the [Tauri Windows prerequisites](https://tauri.app/start/prerequisites/#windows).
   - **macOS:** Xcode Command Line Tools. See the [Tauri macOS prerequisites](https://tauri.app/start/prerequisites/#macos).
   - **Linux:**
     - Install Tauri's required packages, such as GTK 3, WebKitGTK 4.1, and build libraries. See the [Tauri Linux prerequisites](https://tauri.app/start/prerequisites/#linux) for package names and installation steps for each distribution.
