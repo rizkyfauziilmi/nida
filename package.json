@@ -16,6 +16,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "dataset:cities": "node scripts/build-city-dataset.mjs",
+    "icons": "node scripts/generate-icons.mjs",
     "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm build"
   },
   "dependencies": {

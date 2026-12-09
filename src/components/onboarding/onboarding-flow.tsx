@@ -1,5 +1,6 @@
-import { ArrowLeft, ArrowRight, Check, MoonStar } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { useState } from "react";
+import { BrandMark } from "@/components/brand-mark";
 import { CalculationStep } from "@/components/onboarding/calculation-step";
 import { LocationStep } from "@/components/onboarding/location-step";
 import { ReviewStep } from "@/components/onboarding/review-step";
@@ -80,10 +81,8 @@ export function OnboardingFlow({
     <div className="flex min-h-svh items-start justify-center bg-background px-4 py-10 sm:items-center">
       <Card className="w-full max-w-2xl shadow-sm">
         <CardHeader className="gap-5">
-          <div className="flex items-center gap-3">
-            <span className="flex size-9 items-center justify-center rounded-xl bg-secondary text-foreground">
-              <MoonStar className="size-4" aria-hidden="true" />
-            </span>
+          <div className="flex items-center gap-2">
+            <BrandMark />
             <div>
               <p className="text-sm font-semibold tracking-tight">Nida</p>
               <p className="text-xs text-muted-foreground">Prayer, quietly.</p>

@@ -153,6 +153,7 @@ pnpm tauri dev
 | `pnpm test:watch` | Run the frontend unit tests in watch mode |
 | `pnpm check` | Run typecheck, lint, tests, and production build |
 | `pnpm dataset:cities` | Rebuild the bundled city list from GeoNames (needs network) |
+| `pnpm icons` | Regenerate app and tray icons from `public/only-logo.png` (needs ImageMagick) |
 | `pnpm tauri dev` | Run the full desktop app in development |
 | `pnpm tauri build` | Build production installers for the current OS |
 
@@ -190,7 +191,8 @@ nida/
 │   ├── ISSUE_TEMPLATE/         # Bug and feature request forms
 │   └── workflows/ci.yml        # Lint, test, and build pipeline
 ├── scripts/
-│   └── build-city-dataset.mjs  # Regenerates the bundled GeoNames subset
+│   ├── build-city-dataset.mjs  # Regenerates the bundled GeoNames subset
+│   └── generate-icons.mjs      # Regenerates app icons from the logo
 ├── src/                        # React frontend
 │   ├── app/
 │   │   ├── app-shell.tsx       # Routed layout (header and main)

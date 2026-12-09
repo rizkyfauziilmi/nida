@@ -1,5 +1,6 @@
-import { AlertTriangle, MoonStar, ShieldAlert } from "lucide-react";
+import { AlertTriangle, ShieldAlert } from "lucide-react";
 import { type ReactNode, useState } from "react";
+import { BrandMark } from "@/components/brand-mark";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
@@ -21,10 +22,8 @@ export function BootScreen({ children }: { children: ReactNode }) {
 
 export function BootBrand() {
   return (
-    <div className="flex items-center gap-3">
-      <span className="flex size-9 items-center justify-center rounded-xl bg-secondary text-foreground">
-        <MoonStar className="size-4" aria-hidden="true" />
-      </span>
+    <div className="flex items-center gap-2">
+      <BrandMark />
       <span className="text-sm font-semibold tracking-tight text-foreground">
         Nida
       </span>

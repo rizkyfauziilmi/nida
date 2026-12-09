@@ -1,5 +1,5 @@
-import { MoonStar } from "lucide-react";
 import { NavLink, Outlet, useLocation } from "react-router";
+import { BrandMark } from "@/components/brand-mark";
 import { cn } from "@/lib/utils";
 
 export function AppShell() {
@@ -15,11 +15,9 @@ export function AppShell() {
           <NavLink
             to="/"
             end
-            className="flex items-center gap-3 rounded-lg focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+            className="flex items-center gap-2 rounded-lg focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
           >
-            <span className="flex size-9 items-center justify-center rounded-xl bg-secondary text-foreground">
-              <MoonStar className="size-4" aria-hidden="true" />
-            </span>
+            <BrandMark />
             <span className="text-sm font-semibold tracking-tight">Nida</span>
           </NavLink>
 
