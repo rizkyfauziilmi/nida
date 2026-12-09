@@ -1,130 +1,89 @@
 <div align="center">
 
-<h1>نِدَاء · Nida</h1>
+# نِدَاء · Nida
 
-<p><strong>A calm, cross-platform prayer reminder for your desktop.</strong></p>
+**A quiet prayer reminder for your desktop.**
+
+Calculate prayer times offline, keep the next prayer in view, and receive local reminders without an account or tracking.
 
 [![Status](https://img.shields.io/badge/status-early%20development-orange?style=flat-square)](#status)
 [![Platforms](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-4B5563?style=flat-square)](#requirements)
 [![Tauri](https://img.shields.io/badge/Tauri-2-24C8DB?style=flat-square&logo=tauri&logoColor=white)](https://tauri.app)
-[![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev)
-[![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
-[![Rust](https://img.shields.io/badge/Rust-stable-000000?style=flat-square&logo=rust&logoColor=white)](https://www.rust-lang.org)
 [![License](https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-blue?style=flat-square)](LICENSE)
 [![CI](https://github.com/rizkyfauziilmi/nida/actions/workflows/ci.yml/badge.svg)](https://github.com/rizkyfauziilmi/nida/actions/workflows/ci.yml)
+
+## Screenshots
+
+Screenshots will be added with the first MVP build.
 
 </div>
 
 ---
 
-Nida (Arabic: **نِدَاء**, "the call") is a lightweight desktop companion that keeps the five daily prayers close at hand — without getting in your way.
+Nida (Arabic: **نِدَاء**, “the call”) is a cross-platform desktop companion for the five daily prayers. It calculates times on your device, keeps reminders running in the system tray, and gives you control over calculation and notification preferences.
 
-Prayer times are calculated **locally on your machine**, so Nida works offline and your location never leaves your device. No account, no telemetry, no noise.
+> **Early development:** features and interfaces may change. Nida is for Windows, macOS, and Linux desktops; there is no mobile build.
 
-## Status
+### Platform testing
 
-> [!IMPORTANT]
-> **Nida is in early development.** The desktop shell, local prayer-time engine, first-run onboarding with offline city search, local settings persistence, today view, settings page, qibla direction, system tray, launch at login, and native prayer notifications are in place. The tray shows today's prayer times and the countdown to the next prayer. Adhan audio is desktop-only. Interfaces and behavior may change.
+| OS | Environment | Testing status |
+| --- | --- | --- |
+| Linux | Fedora 45 Workstation | ✅ Tested |
+| Windows | — | 🧪 Testing in progress |
+| macOS | — | ⏳ Not tested yet |
 
-Nida targets Windows, macOS, and Linux desktops only. It has no mobile build or mobile notification actions.
+## At a glance
+
+- **Offline by default:** prayer times and city search use data bundled with the app.
+- **Private:** no accounts, analytics, telemetry, or coordinate uploads.
+- **Made for desktop:** tray schedule, native notifications, optional local Adhan playback, and launch at login.
+- **Configurable:** choose calculation method, Asr method, high-latitude rule, rounding, and per-prayer adjustments.
 
 ## Features
 
-| Capability | Status |
+| Available | Planned |
 | --- | --- |
-| Cross-platform desktop shell (Windows, macOS, Linux) | ✅ Available |
-| Light, dark, and system themes | ✅ Available |
-| Local prayer-time engine in Rust (unit-tested) | ✅ Available |
-| Five daily prayers + sunrise, calculated offline | ✅ Available |
-| First-run onboarding with a location and calculation review | ✅ Available |
-| Offline city search (GeoNames subset) and manual coordinates | ✅ Available |
-| Device location suggests the nearest bundled city for confirmation (Windows and Linux) | ✅ Available |
-| Calculation method, Asr, and high-latitude settings | ✅ Available |
-| Reactive, auto-saved settings with reset and corrupt-file recovery | ✅ Available |
-| Today view with the next prayer and a countdown | ✅ Available |
-| System tray (show window, quit) | ✅ Available |
-| Tray prayer schedule with next-prayer countdown | ✅ Available |
-| Launch at login | ✅ Available |
-| Native notifications with configurable pre-reminders | ✅ Available |
-| Adhan audio, per-prayer mute, and volume (desktop only) | ✅ Available |
-| Qibla direction | ✅ Available |
-| Bounded local application logs with search, level filters, structured details, and live updates | ✅ Available |
-| Reviewable GitHub bug reports with diagnostic log excerpt and feature requests | ✅ Available |
-| Automatic updates | 💡 Roadmap |
+| Prayer times for five prayers and sunrise, calculated locally in Rust | Automatic updates and signed releases |
+| First-run setup with offline city search, manual coordinates, and calculation review | Indonesian, English, and Arabic localization |
+| Device location can suggest a nearby bundled city for confirmation (Windows and Linux) | |
+| Today view with next prayer and countdown; tray schedule and controls | |
+| Native notifications and optional pre-reminders | |
+| Optional desktop Adhan audio, per-prayer mute, and volume | |
+| Qibla direction, themes, and launch-at-login setting | |
+| Local searchable logs and reviewable GitHub report drafts | |
 
-The goal for **v0.1** is a quiet, dependable core: accurate times, a clear next-prayer view, and notifications that work even when the window is closed.
+Closing the window minimizes Nida to the tray by default so reminders can continue. Choose **Quit Application** in Settings or **Quit** from the tray menu to exit. If the tray is unavailable, closing the window exits normally.
 
-Closing the main window minimizes Nida to the tray by default, so prayer reminders keep running. Choose **Quit Application** in Settings to make closing the window exit Nida. The tray menu also has **Show Nida** and **Quit**. If the tray cannot start on your desktop, closing the window exits as usual.
+New setups enable launch at login and start hidden when launched automatically. Existing installations keep their OS startup choice. Both behaviors can be changed in Settings.
 
-New setups enable launch at login after onboarding; existing installations keep their current OS startup choice. Nida starts hidden in the tray by default. Change either behavior in Settings, or turn off **Launch at login** to remove the OS startup entry.
+Notifications and Adhan audio are separate settings. Audio is off by default and plays from a bundled recording. While scheduled Adhan is playing, use **Stop Adhan** in the tray menu; clearing an OS notification does not stop playback.
 
-When enabled, native notifications announce each prayer at its time. An optional pre-reminder can be set to 5, 10, 15, or 30 minutes. Notifications work while Nida runs in the tray, even with the window closed. A reminder missed while the computer was suspended is skipped instead of replayed.
+## Try it locally
 
-Adhan audio is separate from notifications and starts off. It uses a bundled recording, per-prayer mute controls, and an in-app volume setting. Preview requires an explicit click. While scheduled audio plays, choose **Stop Adhan** from Nida's tray menu; clearing the OS notification does not stop audio. Native notifications explain this tray control when both features are enabled, and point to Settings when the tray is unavailable. Audio playback remains desktop-only.
+### Requirements
 
-## Screenshots
+- Node.js 22 LTS or newer
+- pnpm 10 or newer (`corepack enable` can install the package manager)
+- Rust stable 1.85 or newer, installed with [rustup](https://rustup.rs)
+- Native prerequisites for Tauri:
+  - **Windows:** Microsoft C++ Build Tools with *Desktop development with C++*, and WebView2. See the [Tauri Windows prerequisites](https://tauri.app/start/prerequisites/#windows).
+  - **macOS:** Xcode Command Line Tools. See the [Tauri macOS prerequisites](https://tauri.app/start/prerequisites/#macos).
+  - **Linux:**
+    - Install Tauri's required packages, such as GTK 3, WebKitGTK 4.1, and build libraries. See the [Tauri Linux prerequisites](https://tauri.app/start/prerequisites/#linux) for package names and installation steps for each distribution.
+    - For Rodio audio playback, install the ALSA development package:
 
-> [!NOTE]
-> The interface is still taking shape. Screenshots will be added with the first MVP build.
+      ```bash
+      # Debian / Ubuntu
+      sudo apt install libasound2-dev
 
-<!--
-| Light | Dark |
-| :---: | :---: |
-| ![Nida — light](docs/screenshots/light.png) | ![Nida — dark](docs/screenshots/dark.png) |
--->
+      # Arch Linux
+      sudo pacman -S --needed alsa-lib
 
-## Tech stack
+      # Fedora
+      sudo dnf install alsa-lib-devel
+      ```
 
-| Layer | Choice |
-| --- | --- |
-| Desktop shell | [Tauri 2](https://tauri.app) |
-| UI | [React 19](https://react.dev) + [TypeScript](https://www.typescriptlang.org) |
-| Build tool | [Vite 8](https://vite.dev) |
-| Styling | [Tailwind CSS 4](https://tailwindcss.com) + [shadcn/ui](https://ui.shadcn.com) |
-| Backend | [Rust](https://www.rust-lang.org) (edition 2024) |
-| Prayer calculation | Local, on-device, in Rust ([`mawaqit`](https://crates.io/crates/mawaqit)) — no API keys, no network |
-| City search | Bundled [GeoNames](https://www.geonames.org/) subset, compiled into the binary |
-| Settings | [`tauri-plugin-store`](https://tauri.app/plugin/store/) JSON file in the app data directory |
-| Desktop lifecycle | [`tauri-plugin-single-instance`](https://tauri.app/plugin/single-instance/) |
-| Audio playback | [`rodio` 0.21.1](https://crates.io/crates/rodio) with local Ogg decoding |
-| Launch at login | [`tauri-plugin-autostart`](https://tauri.app/plugin/autostart/) |
-| Quality | [Biome](https://biomejs.dev) + [Vitest](https://vitest.dev) + [GitHub Actions](https://github.com/features/actions) |
-| Icons / type | [Lucide](https://lucide.dev) / [Geist](https://vercel.com/font) |
-
-## Requirements
-
-- **Node.js** 22 LTS or newer
-- **pnpm** 10 or newer (`corepack enable` is the easiest way to get it)
-- **Rust** stable (edition 2024 requires Rust 1.85+), installed via [rustup](https://rustup.rs)
-- Platform tooling:
-  - **Windows** — [Microsoft C++ Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/) with *Desktop development with C++*, and WebView2 (preinstalled on Windows 10/11)
-  - **macOS** — Xcode Command Line Tools (`xcode-select --install`)
-  - **Linux** — WebKitGTK 4.1, GTK 3, and the usual build tools. On Debian/Ubuntu:
-    ```bash
-    sudo apt update
-    sudo apt install libwebkit2gtk-4.1-dev build-essential curl wget file \
-      libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev libasound2-dev
-    ```
-    On Arch:
-    ```bash
-    sudo pacman -S --needed webkit2gtk-4.1 base-devel curl wget file \
-      openssl appmenu-gtk-module libappindicator-gtk3 librsvg alsa-lib
-    ```
-    On Fedora:
-    ```bash
-    sudo dnf install webkit2gtk4.1-devel openssl-devel curl wget file \
-      librsvg2-devel libayatana-appindicator-gtk3 alsa-lib-devel
-    sudo dnf group install "c-development"
-    ```
-    GNOME needs the AppIndicator extension for the tray:
-    ```bash
-    sudo dnf install gnome-shell-extension-appindicator
-    gnome-extensions enable appindicatorsupport@rgcjonas.gmail.com
-    ```
-    On Wayland, log out and back in after installing the extension.
-    Other distributions: see [Tauri prerequisites](https://tauri.app/start/prerequisites/).
-
-## Getting started
+### Run the desktop app
 
 ```bash
 git clone https://github.com/rizkyfauziilmi/nida.git
@@ -133,259 +92,83 @@ pnpm install
 pnpm tauri dev
 ```
 
-`pnpm tauri dev` starts Vite, compiles the Rust backend, and opens the desktop window with hot reload for the frontend. The first run takes a while because Cargo builds all dependencies; later runs are much faster.
+The first run compiles the Rust dependencies and can take a while. Later starts are faster. `pnpm dev` launches only the frontend in a browser; use `pnpm tauri dev` for Tauri APIs, notifications, and tray behavior.
 
-> [!TIP]
-> `pnpm dev` only starts the frontend in a browser. Use `pnpm tauri dev` whenever you need Tauri APIs, notifications, or the tray.
+## Development commands
 
-## Available scripts
-
-| Command | Description |
+| Command | Purpose |
 | --- | --- |
-| `pnpm install` | Install frontend dependencies |
-| `pnpm dev` | Run the Vite dev server only |
-| `pnpm build` | Type-check and build the frontend |
-| `pnpm preview` | Preview the production frontend build |
-| `pnpm typecheck` | Type-check the frontend without emitting files |
-| `pnpm lint` | Check formatting and lint with Biome (CI mode) |
-| `pnpm lint:fix` | Apply Biome formatting and safe lint fixes |
-| `pnpm test` | Run the frontend unit tests once |
-| `pnpm test:watch` | Run the frontend unit tests in watch mode |
-| `pnpm check` | Run typecheck, lint, tests, and production build |
-| `pnpm dataset:cities` | Rebuild the bundled city list from GeoNames (needs network) |
-| `pnpm icons` | Regenerate app and tray icons from `public/only-logo.png` (needs ImageMagick) |
-| `pnpm tauri dev` | Run the full desktop app in development |
-| `pnpm tauri build` | Build production installers for the current OS |
+| `pnpm check` | Typecheck, lint, frontend tests, and production frontend build |
+| `pnpm test` | Run frontend tests once |
+| `cargo test --manifest-path src-tauri/Cargo.toml` | Run Rust tests |
+| `cargo fmt --manifest-path src-tauri/Cargo.toml -- --check` | Check Rust formatting |
+| `cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings` | Run Rust lint checks |
+| `pnpm tauri build` | Build installers for the current OS |
+| `pnpm dataset:cities` | Regenerate bundled city data (requires network) |
+| `pnpm icons` | Regenerate icons from `public/only-logo.png` (requires ImageMagick) |
 
-## Testing
+`pnpm tauri build` writes bundles to `src-tauri/target/release/bundle/`. Build on each target OS (or use CI) for its native installer format.
 
-```bash
-pnpm test
-cargo test --manifest-path src-tauri/Cargo.toml
-```
+## Settings
 
-Frontend tests use Vitest and Testing Library; Tauri IPC is mocked with
-`@tauri-apps/api/mocks`. Rust tests cover the prayer-time domain, offline city
-search, and settings validation, and live next to the code they test. `pnpm
-check` runs the full JavaScript quality gate.
-
-## Building a release
-
-```bash
-pnpm tauri build
-```
-
-Installers are written to `src-tauri/target/release/bundle/`:
-
-- **Windows** — `.msi` (WiX) and `.exe` (NSIS)
-- **macOS** — `.app` and `.dmg`
-- **Linux** — `.deb`, `.rpm`, and `.AppImage`
-
-Build each platform on its native OS (or in CI); Tauri does not support cross-compiling every bundle format out of the box.
-
-## Project structure
-
-```text
-nida/
-├── .github/
-│   ├── ISSUE_TEMPLATE/         # Bug and feature request forms
-│   └── workflows/ci.yml        # Lint, test, and build pipeline
-├── scripts/
-│   ├── build-city-dataset.mjs  # Regenerates the bundled GeoNames subset
-│   └── generate-icons.mjs      # Regenerates app icons from the logo
-├── src/                        # React frontend
-│   ├── app/
-│   │   ├── app-shell.tsx       # Routed layout (header and main)
-│   │   ├── boot-gate.tsx       # Loading / onboarding / ready state machine
-│   │   ├── boot-screens.tsx    # Boot, brand, and recovery screens
-│   │   ├── router.tsx          # Memory router
-│   │   └── settings-context.tsx
-│   ├── components/
-│   │   ├── ui/                 # shadcn/ui primitives
-│   │   ├── calculation-fields.tsx # Shared onboarding/settings controls
-│   │   ├── onboarding/           # Three-step first-run wizard
-│   │   ├── settings/             # Settings sections, including interactive logs
-│   │   ├── today/                # Today page subcomponents
-│   │   └── theme-provider.tsx  # Light / dark / system theme
-│   ├── hooks/                  # Reusable React hooks (now, adhan, debounce, settings draft)
-│   ├── lib/
-│   │   ├── ipc/                # Typed Tauri command wrappers
-│   │   │   ├── desktop.ts      # Tray and audio commands
-│   │   │   ├── locations.ts    # City and timezone commands
-│   │   │   ├── logs.ts         # Local log and issue-report commands
-│   │   │   ├── prayer.ts       # Prayer-time commands
-│   │   │   ├── qibla.ts        # Qibla direction command
-│   │   │   └── settings.ts     # Settings commands
-│   │   ├── domain/             # Pure helpers with no Tauri or React dependency
-│   │   │   ├── calculation.ts  # Calculation choices and labels
-│   │   │   ├── datetime.ts     # Timezone-aware date helpers
-│   │   │   ├── onboarding.ts   # Onboarding draft model
-│   │   │   ├── prayer-request.ts # Prayer request builder
-│   │   │   └── prayer-view.ts  # Previous prayer and reminders labels
-│   │   ├── browser/            # Browser API adapters and global handlers
-│   │   │   ├── geolocation.ts  # One-shot device position request
-│   │   │   └── log-handlers.ts # window error/rejection logging
-│   │   ├── errors.ts           # Error description and codes
-│   │   ├── notify.ts           # Toast notification helper
-│   │   └── utils.ts            # cn and small utilities
-│   ├── routes/                 # Today, settings, and credits pages
-│   ├── test/setup.ts           # jsdom + jest-dom setup
-│   ├── App.tsx
-│   ├── main.tsx
-│   └── index.css               # Tailwind entry + design tokens
-├── src-tauri/                  # Rust backend
-│   ├── data/
-│   │   ├── README.md           # Dataset and audio provenance
-│   │   ├── Beautiful_adhan.ogg # Bundled Adhan recording
-│   │   └── cities.tsv          # Bundled GeoNames subset
-│   ├── src/
-│   │   ├── desktop/            # Tray, reminders, Adhan audio, autostart
-│   │   ├── lib.rs              # Tauri builder and command registration
-│   │   ├── main.rs
-│   │   ├── locations/          # Offline city search
-│   │   ├── logs/                # Bounded local logs and issue reports
-│   │   ├── prayer/             # Offline prayer-time engine
-│   │   ├── qibla/              # Offline qibla direction
-│   │   └── settings/           # Validation and JSON persistence
-│   ├── tests/
-│   │   ├── prayer_times_fixtures.rs
-│   │   └── fixtures/prayer-times.csv
-│   ├── capabilities/           # Tauri permission capabilities
-│   ├── icons/
-│   ├── Cargo.toml
-│   └── tauri.conf.json
-├── public/
-├── AGENTS.md                   # Instructions for AI coding agents
-├── LICENSE                     # PolyForm Noncommercial 1.0.0
-├── biome.json                  # Lint and format configuration
-├── vitest.config.ts            # Frontend test configuration
-├── index.html
-├── package.json
-└── vite.config.ts
-```
-
-The prayer-time engine lives in `src-tauri` and is exposed to the frontend through Tauri commands. Keeping the calculation on the Rust side makes it testable, reusable, and independent from the UI.
-
-## Configuration
-
-Onboarding appears the first time Nida starts and after **Reset Nida**. After
-setup, location, calculation, and notification settings can be edited directly
-on the Settings page. Settings is grouped into Location, Prayer times,
-Reminders, Adhan, App, Logs, and About; Credits and Reset Nida live under About.
-Choices are stored locally in `settings.json` in the app data directory;
-nothing is uploaded.
+Onboarding runs on first launch and after **Reset Nida**. After setup, change options in Settings. Preferences are saved locally in the app data directory.
 
 | Setting | Default | Notes |
 | --- | --- | --- |
-| Location | — | Offline city search, manual coordinates, or device location mapped to the nearest bundled city; stored with an IANA timezone |
-| Calculation method | Muslim World League | All named methods are selectable, plus Kemenag RI and a custom Fajr/Isha angle method |
-| Asr juristic method | Shafi'i | Hanafi is available |
+| Location | — | Offline city search, manual coordinates, or device location mapped to a bundled city; saved with an IANA timezone |
+| Calculation method | Muslim World League | Other named methods, Kemenag RI, and a custom Fajr/Isha angle method are available |
+| Asr method | Shafi'i | Hanafi is available |
 | High-latitude rule | Recommended | Resolved from latitude using the MWL 2009 zones |
-| Polar day/night | Nearest latitude | Estimated times are labelled, never silently treated as exact |
-| Rounding | Method default | Editable in Settings: method default, nearest, up, or none |
-| Per-prayer adjustment | 0 minutes | Editable in Settings for each prayer, from -60 to +60 minutes |
-| Notifications | On | Toggle native prayer-time notifications and optional pre-reminders in Settings |
-| Adhan audio | Off, 70% volume | Desktop-only local playback, independent of notifications; mute each prayer separately |
-| Pre-reminder | On, 10 minutes | Disable it or choose 5, 10, 15, or 30 minutes before prayer; never plays Adhan |
-| Launch at login | On for new setups | Managed by the OS from Settings; existing installations keep their current state |
-| Start hidden in the system tray | On | Applies to automatic startup; manual launches show the window |
-| When closing the window | Minimize to tray | Choose **Quit Application** to exit instead |
+| Polar day/night | Nearest latitude | Estimated times are labelled |
+| Rounding | Method default | Method default, nearest, up, or none |
+| Prayer adjustments | 0 minutes | Each prayer can be adjusted by -60 to +60 minutes |
+| Notifications | On | Native notifications; optional pre-reminders at 5, 10, 15, or 30 minutes |
+| Adhan audio | Off, 70% volume | Local desktop playback, independent of notifications; mute prayers separately |
+| Launch at login | On for new setups | Managed by the OS; existing installations retain their choice |
+| Start hidden in tray | On | Applies to automatic startup; manual launches show the window |
+| Close window | Minimize to tray | Choose **Quit Application** to exit instead |
 
-Launch at login is not stored in `settings.json`; the operating system entry is
-the source of truth. In development the entry points at the current build, so
-disable it before switching back to a release build.
-
-On Linux, a desktop notification daemon is required (GNOME and KDE ship one).
+Launch at login is managed by the operating system, not stored in Nida's settings file. In development, its startup entry points to the current build; disable it before switching back to a release build. Linux desktop notifications require a notification daemon.
 
 ## Privacy
 
-Nida is designed to stay out of your data:
+- Nida has no account, analytics, telemetry, or crash reporting.
+- Prayer calculations and city search run locally using bundled data.
+- **Use my location** runs only after you click it. Nida does not send the result anywhere. Your OS location service may use Wi-Fi or network data according to your system privacy settings. macOS does not expose device location to Nida, so the app explains this and falls back to search.
+- Logs stay on-device. Up to 5,000 entries (2 MB) are retained; older entries are compacted during rotation. Debug entries are included.
+- When you ask to draft a bug report, Nida asks before opening GitHub. The draft masks coordinates, location labels, timezone, accuracy, city id, and search queries. No issue is submitted automatically; GitHub receives the draft text only when the browser opens.
+- The core experience does not need an internet connection.
 
-- No account and no sign-in.
-- No analytics, telemetry, or crash reporting.
-- Prayer times are computed on-device; your coordinates are not uploaded.
-- City search uses a dataset bundled inside the app, not a remote service.
-- **Use my location** runs only after a click and asks your operating system for a
-  coarse position. Nida does not send it anywhere. The OS location service may
-  use Wi-Fi or network data to resolve it, subject to your system privacy
-  settings. macOS does not expose device location to the app, so the button
-  explains that and falls back to search.
-- All log levels (debug, info, warn, error), including debug, are stored locally.
-- Up to 5,000 log entries (2 MB) are kept on your computer; older entries are compacted on rotation.
-- The Logs tab shows raw local entries. Bug reports from Logs and About ask before adding recent entries to a GitHub issue form.
-- The issue gets the newest entries that fit the URL limit. Older entries are marked as omitted; local logs stay complete.
-- Before GitHub opens, the issue copy masks coordinates, location labels, timezone, accuracy, city id, and search queries. Calculation methods and other diagnostics stay readable.
-- Logs and diagnostics never contain an account or telemetry. GitHub receives draft text when the browser opens; no issue is created until you submit it.
-- Nida never uses a GitHub token or submits issues automatically.
-- An internet connection is not required for the core experience.
+Any future network feature, such as optional update checks, will be opt-in and documented here.
 
-If a future feature needs the network (for example, optional update checks), it will be opt-in and documented here.
+## Prayer-time accuracy
 
-## Prayer time accuracy
-
-Prayer times are astronomical calculations. They can differ by a few minutes from your local mosque or religious authority because of rounding, elevation, atmospheric conditions, and the calculation method used.
-
-Nida is a reminder tool, not a replacement for your local prayer schedule. When in doubt, follow your community.
-
-## Roadmap
-
-- [x] Tauri 2 + React + TypeScript scaffold
-- [x] Tailwind CSS 4 + shadcn/ui setup
-- [x] Light / dark / system theme
-- [x] Biome formatting and linting
-- [x] Vitest test harness
-- [x] GitHub Actions CI
-- [x] Local prayer-time engine in Rust (unit-tested)
-- [x] First-run onboarding with offline city search
-- [x] Location and calculation settings
-- [x] Rounding and per-prayer adjustment controls
-- [x] Desktop notifications and pre-reminders
-- [x] System tray menu (show window, quit)
-- [x] Tray prayer schedule and next-prayer countdown
-- [x] Launch at login
-- [x] Optional device location suggests the nearest bundled city for confirmation (Windows and Linux)
-- [x] Adhan audio, volume, and per-prayer mute (desktop only)
-- [x] Qibla direction
-- [ ] Auto-update and signed releases
-- [ ] Localization (Indonesian, English, Arabic)
-
-Use Settings → Logs or About to draft a bug report or feature request. Review every draft before submitting; the [GitHub issue forms](https://github.com/rizkyfauziilmi/nida/issues) are also available directly.
+Prayer times are astronomical calculations and may differ by a few minutes from a local mosque or religious authority due to rounding, elevation, atmospheric conditions, and calculation method. Nida is a reminder tool, not a replacement for your local prayer schedule. When in doubt, follow your community.
 
 ## Contributing
 
-Contributions are welcome — bug reports, prayer-time edge cases, translations, and UI polish alike.
+Bug reports, prayer-time edge cases, translations, and UI improvements are welcome. For larger changes, open an issue first to discuss the approach.
 
-1. Fork the repository and create a branch: `feat/tray-countdown` or `fix/fajr-rounding`.
-2. Keep changes focused and match the existing code style.
-3. Before opening a pull request, run:
-   ```bash
-   pnpm check
-   cargo fmt --manifest-path src-tauri/Cargo.toml -- --check
-   cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
-   cargo test --manifest-path src-tauri/Cargo.toml
-   ```
-   For native or bundling changes, also run `pnpm tauri build --no-bundle`.
-4. Describe **what** changed and **why** in the pull request.
+Before opening a pull request, run:
 
-For larger changes, please open an issue first so we can agree on the approach.
+```bash
+pnpm check
+cargo fmt --manifest-path src-tauri/Cargo.toml -- --check
+cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
+cargo test --manifest-path src-tauri/Cargo.toml
+```
 
-## Disclaimer
-
-Nida is an independent project and is not affiliated with any mosque, Islamic authority, or organization. Prayer time calculations should be verified against your local authority.
+For native or bundling changes, also run `pnpm tauri build --no-bundle`. Keep changes focused and describe what changed and why in the pull request. Bug and feature report forms are available in [GitHub Issues](https://github.com/rizkyfauziilmi/nida/issues).
 
 ## License
 
-Nida is **source-available** under the [PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0).
+Nida is source-available under the [PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0). Personal, educational, and other noncommercial use, modification, and sharing are allowed. Commercial use requires prior written permission. This is not an OSI-approved open-source license; see [`LICENSE`](LICENSE) for the full terms.
 
-You may use, modify, and share Nida for personal, educational, and other noncommercial purposes. **Commercial use is not permitted** without prior written permission from the author.
+## Credits
 
-Because it restricts commercial use, this is not an OSI-approved open-source license. See [`LICENSE`](LICENSE) for the full text.
+See the in-app **Credits** page for third-party libraries, licenses, and bundled asset attribution. GeoNames source and regeneration details are in [`src-tauri/data/README.md`](src-tauri/data/README.md).
 
-## Acknowledgements
-
-- See the in-app **Credits** page for third-party libraries, licenses, and bundled-data attribution.
-- See [`src-tauri/data/README.md`](src-tauri/data/README.md) for GeoNames provenance and regeneration steps.
-- Everyone who tests Nida and reports the small differences that matter.
+Nida is an independent project and is not affiliated with any mosque, Islamic authority, or organization.
 
 ---
 

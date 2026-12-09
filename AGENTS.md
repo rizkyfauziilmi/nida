@@ -307,15 +307,45 @@ current environment, name the command and explain why.
 
 ## Documentation and roadmap sync
 
-Update documentation in the same change, not later:
+Keep `README.md` aligned with the product and use its existing section
+structure. Update it in the same change when user-facing behavior or project
+guidance changes; skip README edits for internal changes that do not affect
+readers.
 
-- Mark roadmap items as done only after tests and build pass.
-- Move behavior between **Available**, **Planned for v0.1**, and **Roadmap** in
-  `README.md` when it changes.
-- Update the scripts table and configuration table when commands or defaults
-  change.
-- Update the project structure when files or directories move.
-- Keep `README.md` honest: do not claim a feature works before it does.
+Use these rules for the README sections:
+
+- **Screenshots:** add or update images only when real screenshots are
+  available; do not imply screenshots exist while the placeholder remains.
+- **Platform testing:** preserve the three-column table `OS`, `Environment`,
+  and `Testing status`, with one row each for Linux, Windows, and macOS. Record
+  the confirmed distribution/version in `Environment`, or `—` if unknown. Use
+  a clear emoji and status wording (`✅ Tested`, `🧪 Testing in progress`, or
+  `⏳ Not tested yet`). Change statuses only from confirmed testing information.
+- **At a glance** and **Features:** reflect shipped behavior accurately. Move
+  features between Available and Planned as their implementation state changes.
+  Do not mark roadmap work complete until required tests and builds pass.
+- **Try it locally:** keep runtime versions and OS prerequisites current. Link
+  to official Tauri prerequisites for platform-specific package installation;
+  mention project-specific dependencies such as Rodio's ALSA development
+  package. Keep setup commands and development commands consistent with
+  `package.json` and the Rust project.
+- **Settings:** document user-facing defaults and options when they change.
+- **Privacy:** update this section whenever data collection, local storage,
+  logging, location handling, or network behavior changes. Preserve the
+  privacy-by-default description and never claim data stays local if behavior
+  changes.
+- **Prayer-time accuracy:** update when calculation assumptions or user-facing
+  accuracy guidance changes; do not present Nida as a religious authority.
+- **Contributing:** keep issue-reporting and verification instructions aligned
+  with the current repository workflow.
+- **License** and **Credits:** keep license terms accurate. Update the in-app
+  Credits page and relevant README/data attribution in the same change when a
+  shipped dependency or bundled asset/data changes.
+- **Project structure:** this section is maintained in this `AGENTS.md` under
+  Architecture and file placement. Update it when files or directories move.
+
+Keep README claims verifiable and avoid duplicating implementation details that
+belong in code or this contributor guide.
 
 ## Git and collaboration
 
