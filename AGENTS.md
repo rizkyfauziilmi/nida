@@ -372,9 +372,11 @@ belong in code or this contributor guide.
   and rejects a tag that does not match.
 - Build Linux on `ubuntu-22.04`. Newer runners raise the glibc requirement and
   break older distributions.
-- Windows installers embed the WebView2 offline installer so installation
-  works without a network. This adds roughly 127 MB; do not switch it back to
-  the bootstrapper without approval.
+- Windows installers use the WebView2 bootstrapper so installation works when
+  the runtime is already present. Windows 10 or newer is required: Tauri 2.12
+  dropped Windows 7 support. If WebView2 is missing, the bootstrapper downloads
+  it, so a first install needs a network connection. Do not switch to
+  `offlineInstaller` without approval; it adds roughly 127 MB.
 - Signing stays disabled until certificates exist. `MACOS_SIGNING` and
   `WINDOWS_SIGNING` repository variables gate the certificate import steps.
   Certificate material, passwords, and signing identities are GitHub Secrets;
