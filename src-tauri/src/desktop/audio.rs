@@ -2,7 +2,8 @@
 
 use std::{
     io::Cursor,
-    sync::{Mutex, MutexGuard},
+    sync::{Mutex, MutexGuard, mpsc},
+    thread,
 };
 
 use rodio::{Decoder, OutputStream, OutputStreamBuilder, Sink};
@@ -11,15 +12,39 @@ use crate::{prayer::Prayer, settings::AdhanPreferences};
 
 static ADHAN_AUDIO: &[u8] = include_bytes!("../../data/Beautiful_adhan.ogg");
 
-#[derive(Default)]
+/// The output stream is not `Send` on every platform (macOS CoreAudio), so a
+/// dedicated thread owns it and builds sinks on request.
+enum Command {
+    Play {
+        volume: u8,
+        reply: mpsc::Sender<Result<Sink, String>>,
+    },
+}
+
 pub struct AdhanPlayer {
     current: Mutex<Option<Playback>>,
+    commands: Option<mpsc::Sender<Command>>,
 }
 
 struct Playback {
-    _stream: OutputStream,
     sink: Sink,
     prayer: Option<Prayer>,
+}
+
+impl Default for AdhanPlayer {
+    fn default() -> Self {
+        let (commands, receiver) = mpsc::channel();
+        let commands = thread::Builder::new()
+            .name("adhan-audio".to_string())
+            .spawn(move || audio_thread(&receiver))
+            .ok()
+            .map(|_| commands);
+
+        Self {
+            current: Mutex::new(None),
+            commands,
+        }
+    }
 }
 
 impl AdhanPlayer {
@@ -28,27 +53,26 @@ impl AdhanPlayer {
             return Err("Adhan volume must be between 0 and 100".to_string());
         }
 
-        // Open the device and decode before locking, so Stop is not blocked by it.
-        let mut stream = OutputStreamBuilder::open_default_stream()
-            .map_err(|error| format!("could not open audio output: {error}"))?;
-        stream.log_on_drop(false);
+        let Some(commands) = self.commands.as_ref() else {
+            return Err("Adhan audio is unavailable".to_string());
+        };
 
-        let sink = Sink::connect_new(stream.mixer());
-        let source = Decoder::try_from(Cursor::new(ADHAN_AUDIO))
-            .map_err(|error| format!("could not decode bundled Adhan: {error}"))?;
-        sink.set_volume(f32::from(volume) / 100.0);
-        sink.append(source);
+        // Decode and open the device on the audio thread, without holding the
+        // lock, so Stop is not blocked by it.
+        let (reply, response) = mpsc::channel();
+        commands
+            .send(Command::Play { volume, reply })
+            .map_err(|_| "Adhan audio is unavailable".to_string())?;
+        let sink = response
+            .recv()
+            .map_err(|_| "Adhan audio is unavailable".to_string())??;
 
         let mut current = self.current();
         if let Some(playback) = current.take() {
             playback.sink.stop();
         }
 
-        *current = Some(Playback {
-            _stream: stream,
-            sink,
-            prayer,
-        });
+        *current = Some(Playback { sink, prayer });
 
         Ok(())
     }
@@ -97,6 +121,42 @@ impl AdhanPlayer {
     }
 }
 
+fn audio_thread(receiver: &mpsc::Receiver<Command>) {
+    let mut stream: Option<OutputStream> = None;
+
+    while let Ok(Command::Play { volume, reply }) = receiver.recv() {
+        let result = match &stream {
+            Some(open) => start_playback(open, volume),
+            None => match open_stream() {
+                Ok(open) => {
+                    let result = start_playback(&open, volume);
+                    stream = Some(open);
+                    result
+                }
+                Err(error) => Err(error),
+            },
+        };
+
+        let _ = reply.send(result);
+    }
+}
+
+fn open_stream() -> Result<OutputStream, String> {
+    let mut stream = OutputStreamBuilder::open_default_stream()
+        .map_err(|error| format!("could not open audio output: {error}"))?;
+    stream.log_on_drop(false);
+    Ok(stream)
+}
+
+fn start_playback(stream: &OutputStream, volume: u8) -> Result<Sink, String> {
+    let sink = Sink::connect_new(stream.mixer());
+    let source = Decoder::try_from(Cursor::new(ADHAN_AUDIO))
+        .map_err(|error| format!("could not decode bundled Adhan: {error}"))?;
+    sink.set_volume(f32::from(volume) / 100.0);
+    sink.append(source);
+    Ok(sink)
+}
+
 /// Turning Adhan off stops every playback, preview included. A mute only stops
 /// the prayer it names.
 fn stops_playback(preferences: &AdhanPreferences, prayer: Option<Prayer>) -> bool {
@@ -106,6 +166,12 @@ fn stops_playback(preferences: &AdhanPreferences, prayer: Option<Prayer>) -> boo
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn player_is_send_and_sync() {
+        fn assert_send_sync<T: Send + Sync>() {}
+        assert_send_sync::<AdhanPlayer>();
+    }
 
     #[test]
     fn bundled_recording_decodes() {
