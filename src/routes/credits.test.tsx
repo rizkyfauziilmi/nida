@@ -1,7 +1,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, test } from "vitest";
-import { CreditsRoute } from "./credits";
+import { CreditsRoute } from "@/routes/credits";
 
 function renderCredits() {
   render(

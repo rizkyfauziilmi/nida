@@ -12,17 +12,17 @@ import {
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { InputGroupAddon } from "@/components/ui/input-group";
 import { Spinner } from "@/components/ui/spinner";
+import { useDebouncedValue } from "@/hooks/use-debounced-value";
+import { locationFromCity } from "@/lib/domain/onboarding";
 import { describeError } from "@/lib/errors";
 import {
   type City,
   cityDetail,
   cityLabel,
   searchCities,
-} from "@/lib/locations";
+} from "@/lib/ipc/locations";
+import type { LocationSelection } from "@/lib/ipc/settings";
 import { notifyError } from "@/lib/notify";
-import { locationFromCity } from "@/lib/onboarding";
-import type { LocationSelection } from "@/lib/settings";
-import { useDebouncedValue } from "@/lib/use-debounced-value";
 export function CitySearch({
   selected,
   onSelect,

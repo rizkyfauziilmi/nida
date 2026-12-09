@@ -1,4 +1,4 @@
-import { appendLog } from "./logs";
+import { appendLog } from "@/lib/ipc/logs";
 
 export type GeolocationFailureCode =
   | "unsupported"

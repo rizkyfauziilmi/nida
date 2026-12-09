@@ -1,10 +1,10 @@
 import { MapPin } from "lucide-react";
 import { useState } from "react";
+import { LocationStep } from "@/components/onboarding/location-step";
 import { SettingsSection } from "@/components/settings/settings-section";
 import { Button } from "@/components/ui/button";
-import { coordinatesLabel } from "@/lib/onboarding";
-import type { LocationSelection } from "@/lib/settings";
-import { LocationStep } from "@/onboarding/location-step";
+import { coordinatesLabel } from "@/lib/domain/onboarding";
+import type { LocationSelection } from "@/lib/ipc/settings";
 
 export function LocationSection({
   location,

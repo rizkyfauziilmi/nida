@@ -12,8 +12,8 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { SettingsProvider } from "@/app/settings-context";
 import { ThemeProvider } from "@/components/theme-provider";
 import { toast } from "@/components/ui/toast";
-import type { AppSettings } from "@/lib/settings";
-import { SettingsRoute } from "./settings";
+import type { AppSettings } from "@/lib/ipc/settings";
+import { SettingsRoute } from "@/routes/settings";
 
 vi.mock("@tauri-apps/api/event", () => ({
   listen: vi.fn(async () => () => undefined),

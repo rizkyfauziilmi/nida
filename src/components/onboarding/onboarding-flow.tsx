@@ -1,5 +1,8 @@
 import { ArrowLeft, ArrowRight, Check, MoonStar } from "lucide-react";
 import { useState } from "react";
+import { CalculationStep } from "@/components/onboarding/calculation-step";
+import { LocationStep } from "@/components/onboarding/location-step";
+import { ReviewStep } from "@/components/onboarding/review-step";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -9,13 +12,10 @@ import {
   CardHeader,
 } from "@/components/ui/card";
 import { toast } from "@/components/ui/toast";
+import { draftToSettings, type OnboardingDraft } from "@/lib/domain/onboarding";
 import { describeError } from "@/lib/errors";
-import { draftToSettings, type OnboardingDraft } from "@/lib/onboarding";
-import type { AppSettings } from "@/lib/settings";
+import type { AppSettings } from "@/lib/ipc/settings";
 import { cn } from "@/lib/utils";
-import { CalculationStep } from "./calculation-step";
-import { LocationStep } from "./location-step";
-import { ReviewStep } from "./review-step";
 
 const STEPS = [
   { id: "location", title: "Location" },

@@ -25,14 +25,14 @@ import {
   HIGH_LATITUDE_OPTIONS,
   MADHAB_OPTIONS,
   POLAR_ESTIMATION_OPTIONS,
-} from "@/lib/calculation";
+} from "@/lib/domain/calculation";
 import type {
   CalculationMethod,
   PolarEstimation,
   Prayer,
   Rounding,
-} from "@/lib/prayer";
-import type { CalculationPreferences } from "@/lib/settings";
+} from "@/lib/ipc/prayer";
+import type { CalculationPreferences } from "@/lib/ipc/settings";
 
 const ROUNDING_OPTIONS: {
   value: Rounding | "default";

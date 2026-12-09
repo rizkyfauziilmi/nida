@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getAdhanPlaying } from "./desktop";
+import { getAdhanPlaying } from "@/lib/ipc/desktop";
 
 /** Poll the backend because playback can start or stop outside the UI. */
 export function useAdhanPlaying() {

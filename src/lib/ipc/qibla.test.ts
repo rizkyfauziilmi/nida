@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { cardinalDirection, normalizeDegrees } from "./qibla";
+import { cardinalDirection, normalizeDegrees } from "@/lib/ipc/qibla";
 
 describe("qibla helpers", () => {
   test("normalizes negative and wrapped bearings", () => {

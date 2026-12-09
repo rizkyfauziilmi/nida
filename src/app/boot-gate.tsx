@@ -1,12 +1,9 @@
-import { AlertTriangle, MoonStar, RefreshCw, ShieldAlert } from "lucide-react";
-import {
-  type ReactNode,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { RefreshCw } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { BootBrand, BootScreen, RecoveryScreen } from "@/app/boot-screens";
+import { AppRouter } from "@/app/router";
+import { SettingsProvider } from "@/app/settings-context";
+import { OnboardingFlow } from "@/components/onboarding/onboarding-flow";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -15,19 +12,15 @@ import {
   CardHeader,
 } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
-import { toast } from "@/components/ui/toast";
-import { setLaunchAtLogin } from "@/lib/desktop";
+import { freshDraft, type OnboardingDraft } from "@/lib/domain/onboarding";
 import { describeError, errorCode } from "@/lib/errors";
-import { freshDraft, type OnboardingDraft } from "@/lib/onboarding";
+import { setLaunchAtLogin } from "@/lib/ipc/desktop";
 import {
   type AppSettings,
   getSettings,
   resetSettings,
   saveSettings,
-} from "@/lib/settings";
-import { OnboardingFlow } from "@/onboarding/onboarding-flow";
-import { AppRouter } from "./router";
-import { SettingsProvider } from "./settings-context";
+} from "@/lib/ipc/settings";
 
 type BootState =
   | { status: "loading" }
@@ -156,82 +149,5 @@ export function BootGate() {
     >
       <AppRouter />
     </SettingsProvider>
-  );
-}
-
-function BootScreen({ children }: { children: ReactNode }) {
-  return (
-    <div className="flex min-h-svh flex-col items-center justify-center gap-6 bg-background px-4 py-10 text-sm text-muted-foreground">
-      {children}
-    </div>
-  );
-}
-
-function BootBrand() {
-  return (
-    <div className="flex items-center gap-3">
-      <span className="flex size-9 items-center justify-center rounded-xl bg-secondary text-foreground">
-        <MoonStar className="size-4" aria-hidden="true" />
-      </span>
-      <span className="text-sm font-semibold tracking-tight text-foreground">
-        Nida
-      </span>
-    </div>
-  );
-}
-
-function RecoveryScreen({
-  message,
-  onReset,
-}: {
-  message: string;
-  onReset: () => Promise<void>;
-}) {
-  const [resetting, setResetting] = useState(false);
-
-  const handleReset = async () => {
-    setResetting(true);
-
-    try {
-      await onReset();
-    } catch (resetError) {
-      toast.add({
-        id: "recovery-feedback",
-        title: "Settings could not be reset",
-        description: describeError(resetError),
-        type: "error",
-      });
-      setResetting(false);
-    }
-  };
-
-  return (
-    <BootScreen>
-      <Card className="w-full max-w-md">
-        <CardHeader>
-          <BootBrand />
-          <h1 className="flex items-center gap-2 font-heading text-base leading-snug font-medium">
-            <ShieldAlert className="size-5" aria-hidden="true" />
-            Settings need attention
-          </h1>
-          <CardDescription>
-            Nida found a settings file it cannot read, probably because it was
-            edited by hand or written by a newer version. Resetting removes only
-            your saved location and calculation choices.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-4">
-          <Alert>
-            <AlertTriangle aria-hidden="true" />
-            <AlertTitle>What happened</AlertTitle>
-            <AlertDescription>{message}</AlertDescription>
-          </Alert>
-
-          <Button onClick={handleReset} disabled={resetting}>
-            {resetting ? "Resetting…" : "Reset settings and continue"}
-          </Button>
-        </CardContent>
-      </Card>
-    </BootScreen>
   );
 }

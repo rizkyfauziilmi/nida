@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { createMemoryRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
-import { AppShell } from "@/components/app-shell";
+import { AppShell } from "@/app/app-shell";
 import { CreditsRoute } from "@/routes/credits";
 import { SettingsRoute } from "@/routes/settings";
 import { TodayRoute } from "@/routes/today";

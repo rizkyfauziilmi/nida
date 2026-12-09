@@ -5,7 +5,7 @@ import {
   formatDateLabel,
   nextPrayerIndex,
   todayInTimeZone,
-} from "./datetime";
+} from "@/lib/domain/datetime";
 
 describe("todayInTimeZone", () => {
   test("uses the civil date in the requested timezone", () => {

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { type City, cityLabel } from "./locations";
+import { type City, cityLabel } from "@/lib/ipc/locations";
 import {
   type AppSettings,
   type CalculationPreferences,
@@ -8,7 +8,7 @@ import {
   defaultDesktop,
   defaultNotifications,
   type LocationSelection,
-} from "./settings";
+} from "@/lib/ipc/settings";
 
 export type OnboardingDraft = {
   location: LocationSelection | null;

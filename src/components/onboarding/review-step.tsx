@@ -6,8 +6,11 @@ import {
   methodLabel,
   polarEstimationLabel,
   roundingLabel,
-} from "@/lib/calculation";
-import { coordinatesLabel, type OnboardingDraft } from "@/lib/onboarding";
+} from "@/lib/domain/calculation";
+import {
+  coordinatesLabel,
+  type OnboardingDraft,
+} from "@/lib/domain/onboarding";
 
 export function ReviewStep({ draft }: { draft: OnboardingDraft }) {
   const { location, calculation } = draft;

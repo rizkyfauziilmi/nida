@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { describeError } from "@/lib/errors";
-import { openIssueReport } from "@/lib/logs";
+import { openIssueReport } from "@/lib/ipc/logs";
 import { notifyError } from "@/lib/notify";
 
 export function ReportBugDialog({

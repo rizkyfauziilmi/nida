@@ -2,9 +2,9 @@ import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, test } from "vitest";
+import { BootGate } from "@/app/boot-gate";
 import { ThemeProvider } from "@/components/theme-provider";
-import type { AppSettings } from "@/lib/settings";
-import { BootGate } from "./boot-gate";
+import type { AppSettings } from "@/lib/ipc/settings";
 
 const settings: AppSettings = {
   location: {
@@ -150,6 +150,7 @@ describe("BootGate", () => {
         };
       }
       if (command === "list_timezones") return ["Asia/Jakarta", "UTC"];
+      if (command === "get_prayer_times") return emptyPrayerTimes;
       if (command === "save_settings") return settings;
       if (command === "set_launch_at_login") {
         launchAtLogin = (payload as { enabled: boolean }).enabled;

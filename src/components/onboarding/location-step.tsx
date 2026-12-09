@@ -2,6 +2,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { LocateFixed, MapPin } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
+import { CitySearch } from "@/components/onboarding/city-search";
+import { TimezoneCombobox } from "@/components/onboarding/timezone-combobox";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
@@ -13,25 +15,26 @@ import {
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { describeError } from "@/lib/errors";
-import { deviceCoordinates, isGeolocationFailure } from "@/lib/geolocation";
 import {
-  cityLabel,
-  listTimezones,
-  type NearbyCity,
-  nearestCity,
-} from "@/lib/locations";
-import { notifyError } from "@/lib/notify";
+  deviceCoordinates,
+  isGeolocationFailure,
+} from "@/lib/browser/geolocation";
 import {
   coordinatesLabel,
   locationFromCity,
   locationFromManualInput,
   type ManualLocationInput,
   manualLocationSchema,
-} from "@/lib/onboarding";
-import type { LocationSelection } from "@/lib/settings";
-import { CitySearch } from "./city-search";
-import { TimezoneCombobox } from "./timezone-combobox";
+} from "@/lib/domain/onboarding";
+import { describeError } from "@/lib/errors";
+import {
+  cityLabel,
+  listTimezones,
+  type NearbyCity,
+  nearestCity,
+} from "@/lib/ipc/locations";
+import type { LocationSelection } from "@/lib/ipc/settings";
+import { notifyError } from "@/lib/notify";
 
 const COARSE_ACCURACY_METERS = 20_000;
 const FAR_DISTANCE_KM = 25;

@@ -2,10 +2,10 @@ import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, test, vi } from "vitest";
+import { LocationStep } from "@/components/onboarding/location-step";
 import { toast } from "@/components/ui/toast";
-import type { City } from "@/lib/locations";
-import type { LocationSelection } from "@/lib/settings";
-import { LocationStep } from "./location-step";
+import type { City } from "@/lib/ipc/locations";
+import type { LocationSelection } from "@/lib/ipc/settings";
 
 function mockTimezones() {
   mockIPC((command, payload) => {

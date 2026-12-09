@@ -1,4 +1,4 @@
-import { appendLog, type LogDetail } from "@/lib/logs";
+import { appendLog, type LogDetail } from "@/lib/ipc/logs";
 
 function record(level: "warn" | "error", message: string, detail?: LogDetail) {
   void appendLog(level, "ui", message, detail).catch(() => undefined);

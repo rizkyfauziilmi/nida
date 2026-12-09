@@ -49,7 +49,12 @@ import {
 } from "@/components/ui/select";
 import { Spinner } from "@/components/ui/spinner";
 import { describeError } from "@/lib/errors";
-import { clearLogs, type LogEntry, type LogLevel, listLogs } from "@/lib/logs";
+import {
+  clearLogs,
+  type LogEntry,
+  type LogLevel,
+  listLogs,
+} from "@/lib/ipc/logs";
 import { notifyError } from "@/lib/notify";
 
 const LEVELS = ["all", "error", "warn", "info", "debug"] as const;

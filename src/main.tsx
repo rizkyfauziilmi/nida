@@ -1,7 +1,7 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
-import { installLogHandlers } from "@/lib/log-handlers";
-import App from "./App";
+import App from "@/App";
+import { installLogHandlers } from "@/lib/browser/log-handlers";
 import "./index.css";
 
 installLogHandlers();

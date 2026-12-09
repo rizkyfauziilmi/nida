@@ -60,17 +60,32 @@ of inventing a workaround.
 ## Architecture and file placement
 
 - `src/` — React frontend. Components in `src/components`, shared helpers in
-  `src/lib`, shadcn primitives in `src/components/ui`.
+  `src/lib`, React hooks in `src/hooks`, shadcn primitives in
+  `src/components/ui`.
 - `src/app/` — app lifecycle. `boot-gate.tsx` owns the loading, onboarding,
-  ready, recovery, and error states; `router.tsx` holds the memory router and
-  app shell; `settings-context.tsx` exposes the active settings and actions.
-- `src/onboarding/` — the three-step first-run wizard (location, calculation,
-  review). Keep pure draft logic in `src/lib/onboarding.ts`.
-- `src/routes/` — routed pages (`today`, `settings`). Pages read settings from
-  the context and call typed wrappers from `src/lib`, never `invoke` directly.
-- `src/lib/` — typed IPC wrappers (`settings.ts`, `locations.ts`, `prayer.ts`,
-  `qibla.ts`, `logs.ts`) plus pure helpers (`datetime.ts`, `calculation.ts`,
-  `onboarding.ts`). Import everything with the `@/` alias.
+  ready, recovery, and error states; `boot-screens.tsx` holds the boot, brand,
+  and recovery screens; `router.tsx` holds the memory router; `app-shell.tsx` is
+  the routed layout; `settings-context.tsx` exposes the active settings and
+  actions.
+- `src/components/onboarding/` — the three-step first-run wizard (location,
+  calculation, review). Keep pure draft logic in `src/lib/domain/onboarding.ts`.
+- `src/routes/` — routed pages (`today.tsx`, `settings.tsx`, `credits.tsx`).
+  They hold containers and views only. Credits data lives in `credits-data.ts`.
+  Pages read settings from the context and call typed wrappers from
+  `src/lib/ipc`, never `invoke` directly.
+- `src/components/today/` — today page subcomponents (`today-content.tsx`).
+- `src/hooks/` — reusable React hooks (`use-now.ts`, `use-adhan-playing.ts`,
+  `use-debounced-value.ts`, `use-settings-draft.ts`).
+- `src/lib/ipc/` — typed IPC wrappers for Tauri commands (`settings.ts`,
+  `locations.ts`, `prayer.ts`, `qibla.ts`, `logs.ts`, `desktop.ts`). Never call
+  `invoke` outside this folder.
+- `src/lib/domain/` — pure helpers with no Tauri or React dependency
+  (`datetime.ts`, `calculation.ts`, `onboarding.ts`, `prayer-request.ts`,
+  `prayer-view.ts`).
+- `src/lib/browser/` — browser API adapters and global handlers (`geolocation.ts`,
+  `log-handlers.ts`).
+- `src/lib/` — cross-cutting helpers (`errors.ts`, `utils.ts`, `notify.ts`).
+  Import everything with the `@/` alias.
 - `src-tauri/src/` — Rust backend. Keep pure domain logic in its own modules,
   separate from Tauri command handlers, so it can be unit-tested without a
   running app.
@@ -126,7 +141,7 @@ When adding a backend feature:
 2. Add unit tests for the pure logic.
 3. Expose a thin `#[tauri::command]` wrapper with serde-compatible input/output.
 4. Register the command in `lib.rs`.
-5. Add a typed frontend wrapper in `src/lib/` rather than calling `invoke`
+5. Add a typed frontend wrapper in `src/lib/ipc/` rather than calling `invoke`
    directly from components.
 6. Add the minimum capability/permission required, if any.
 
@@ -190,7 +205,7 @@ add a fixture and explain the difference in the pull request.
 - Location settings store a display label, coordinates, and an IANA timezone.
   Never rely on the host timezone.
 - Onboarding is a state machine outside the router. Keep the draft model pure
-  (`src/lib/onboarding.ts`) so the flow can be tested without Tauri.
+  (`src/lib/domain/onboarding.ts`) so the flow can be tested without Tauri.
 - Preserve the user's existing settings when a reconfigure is cancelled, and
   restore them if saving fails.
 - Add a migration when the on-disk shape changes; never silently discard

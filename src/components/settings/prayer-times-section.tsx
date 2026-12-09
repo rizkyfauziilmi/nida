@@ -1,6 +1,6 @@
 import { CalculationFields } from "@/components/calculation-fields";
 import { SettingsSection } from "@/components/settings/settings-section";
-import type { CalculationPreferences } from "@/lib/settings";
+import type { CalculationPreferences } from "@/lib/ipc/settings";
 
 export function PrayerTimesSection({
   calculation,

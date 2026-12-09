@@ -13,11 +13,11 @@ import {
   ItemTitle,
 } from "@/components/ui/item";
 import { Switch } from "@/components/ui/switch";
-import { previewAdhan, stopAdhan } from "@/lib/desktop";
+import { useAdhanPlaying } from "@/hooks/use-adhan-playing";
 import { describeError } from "@/lib/errors";
+import { previewAdhan, stopAdhan } from "@/lib/ipc/desktop";
+import type { AdhanPrayer, AdhanPreferences } from "@/lib/ipc/settings";
 import { notifyError } from "@/lib/notify";
-import type { AdhanPrayer, AdhanPreferences } from "@/lib/settings";
-import { useAdhanPlaying } from "@/lib/use-adhan-playing";
 
 const ADHAN_PRAYERS: { id: AdhanPrayer; label: string }[] = [
   { id: "fajr", label: "Fajr" },

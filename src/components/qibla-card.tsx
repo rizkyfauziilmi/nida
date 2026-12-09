@@ -16,7 +16,7 @@ import {
   cardinalDirection,
   getQiblaDirection,
   normalizeDegrees,
-} from "@/lib/qibla";
+} from "@/lib/ipc/qibla";
 
 type QiblaState =
   | { status: "loading" }

@@ -8,7 +8,7 @@ import type {
   PolarEstimation,
   Prayer,
   Rounding,
-} from "./prayer";
+} from "@/lib/ipc/prayer";
 
 export type LocationSelection = {
   /** GeoNames id when the location came from city search. */

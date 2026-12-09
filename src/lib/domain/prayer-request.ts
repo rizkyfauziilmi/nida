@@ -1,5 +1,5 @@
-import type { PrayerTimesRequest } from "./prayer";
-import type { AppSettings } from "./settings";
+import type { PrayerTimesRequest } from "@/lib/ipc/prayer";
+import type { AppSettings } from "@/lib/ipc/settings";
 
 /** Build the engine request for a saved location and civil date. */
 export function prayerTimesRequest(

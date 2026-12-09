@@ -1,5 +1,5 @@
 import { createContext, type ReactNode, useContext } from "react";
-import type { AppSettings } from "@/lib/settings";
+import type { AppSettings } from "@/lib/ipc/settings";
 
 type SettingsContextValue = {
   settings: AppSettings;

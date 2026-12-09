@@ -2,11 +2,11 @@ import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, test, vi } from "vitest";
+import { OnboardingFlow } from "@/components/onboarding/onboarding-flow";
 import { toast } from "@/components/ui/toast";
-import type { City } from "@/lib/locations";
-import { freshDraft } from "@/lib/onboarding";
-import type { AppSettings } from "@/lib/settings";
-import { OnboardingFlow } from "./onboarding-flow";
+import { freshDraft } from "@/lib/domain/onboarding";
+import type { City } from "@/lib/ipc/locations";
+import type { AppSettings } from "@/lib/ipc/settings";
 
 const jakarta: City = {
   id: 1_642_911,

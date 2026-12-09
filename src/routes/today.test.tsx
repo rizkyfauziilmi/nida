@@ -5,9 +5,9 @@ import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { SettingsProvider } from "@/app/settings-context";
 import { toast } from "@/components/ui/toast";
-import type { PrayerTimesResponse } from "@/lib/prayer";
-import type { AppSettings } from "@/lib/settings";
-import { TodayRoute } from "./today";
+import type { PrayerTimesResponse } from "@/lib/ipc/prayer";
+import type { AppSettings } from "@/lib/ipc/settings";
+import { TodayRoute } from "@/routes/today";
 
 const settings: AppSettings = {
   location: {

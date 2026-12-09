@@ -7,7 +7,7 @@ import {
   PRAYER_LABELS,
   type Prayer,
   type Rounding,
-} from "./prayer";
+} from "@/lib/ipc/prayer";
 
 type Option<Value extends string> = {
   value: Value;

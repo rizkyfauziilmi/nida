@@ -1,12 +1,12 @@
 import { describe, expect, test } from "vitest";
-import type { City } from "./locations";
 import {
   coordinatesLabel,
   draftToSettings,
   freshDraft,
   locationFromCity,
   locationFromManualInput,
-} from "./onboarding";
+} from "@/lib/domain/onboarding";
+import type { City } from "@/lib/ipc/locations";
 
 const jakarta: City = {
   id: 1_642_911,

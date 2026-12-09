@@ -11,7 +11,10 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import type { NotificationPreferences, ReminderMinutes } from "@/lib/settings";
+import type {
+  NotificationPreferences,
+  ReminderMinutes,
+} from "@/lib/ipc/settings";
 
 const PRE_REMINDER_MINUTES: ReminderMinutes[] = [5, 10, 15, 30];
 

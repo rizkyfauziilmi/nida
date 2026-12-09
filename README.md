@@ -195,26 +195,39 @@ nida/
 │   └── build-city-dataset.mjs  # Regenerates the bundled GeoNames subset
 ├── src/                        # React frontend
 │   ├── app/
+│   │   ├── app-shell.tsx       # Routed layout (header and main)
 │   │   ├── boot-gate.tsx       # Loading / onboarding / ready state machine
-│   │   ├── router.tsx          # Memory router and app shell
+│   │   ├── boot-screens.tsx    # Boot, brand, and recovery screens
+│   │   ├── router.tsx          # Memory router
 │   │   └── settings-context.tsx
 │   ├── components/
 │   │   ├── ui/                 # shadcn/ui primitives
 │   │   ├── calculation-fields.tsx # Shared onboarding/settings controls
+│   │   ├── onboarding/           # Three-step first-run wizard
 │   │   ├── settings/             # Settings sections, including interactive logs
+│   │   ├── today/                # Today page subcomponents
 │   │   └── theme-provider.tsx  # Light / dark / system theme
-│   ├── lib/                    # Typed IPC wrappers and pure helpers
-│   │   ├── calculation.ts      # Calculation choices and labels
-│   │   ├── datetime.ts         # Timezone-aware date helpers
-│   │   ├── geolocation.ts      # One-shot device position request
-│   │   ├── locations.ts        # City and timezone commands
-│   │   ├── onboarding.ts       # Onboarding draft model
-│   │   ├── prayer.ts           # Prayer-time commands
-│   │   ├── qibla.ts            # Qibla direction command
-│   │   ├── settings.ts         # Settings commands
-│   │   ├── desktop.ts          # Tray and audio commands
-│   │   └── logs.ts             # Local log and issue-report commands
-│   ├── onboarding/             # Three-step first-run wizard
+│   ├── hooks/                  # Reusable React hooks (now, adhan, debounce, settings draft)
+│   ├── lib/
+│   │   ├── ipc/                # Typed Tauri command wrappers
+│   │   │   ├── desktop.ts      # Tray and audio commands
+│   │   │   ├── locations.ts    # City and timezone commands
+│   │   │   ├── logs.ts         # Local log and issue-report commands
+│   │   │   ├── prayer.ts       # Prayer-time commands
+│   │   │   ├── qibla.ts        # Qibla direction command
+│   │   │   └── settings.ts     # Settings commands
+│   │   ├── domain/             # Pure helpers with no Tauri or React dependency
+│   │   │   ├── calculation.ts  # Calculation choices and labels
+│   │   │   ├── datetime.ts     # Timezone-aware date helpers
+│   │   │   ├── onboarding.ts   # Onboarding draft model
+│   │   │   ├── prayer-request.ts # Prayer request builder
+│   │   │   └── prayer-view.ts  # Previous prayer and reminders labels
+│   │   ├── browser/            # Browser API adapters and global handlers
+│   │   │   ├── geolocation.ts  # One-shot device position request
+│   │   │   └── log-handlers.ts # window error/rejection logging
+│   │   ├── errors.ts           # Error description and codes
+│   │   ├── notify.ts           # Toast notification helper
+│   │   └── utils.ts            # cn and small utilities
 │   ├── routes/                 # Today, settings, and credits pages
 │   ├── test/setup.ts           # jsdom + jest-dom setup
 │   ├── App.tsx

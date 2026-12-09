@@ -1,5 +1,5 @@
 import { CalculationFields } from "@/components/calculation-fields";
-import type { CalculationPreferences } from "@/lib/settings";
+import type { CalculationPreferences } from "@/lib/ipc/settings";
 
 export function CalculationStep({
   value,

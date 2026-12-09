@@ -14,7 +14,10 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import type { DesktopPreferences, WindowCloseBehavior } from "@/lib/settings";
+import type {
+  DesktopPreferences,
+  WindowCloseBehavior,
+} from "@/lib/ipc/settings";
 
 const THEMES = [
   { value: "light", label: "Light", icon: Sun },

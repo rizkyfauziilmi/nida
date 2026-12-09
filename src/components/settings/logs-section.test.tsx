@@ -10,9 +10,9 @@ import {
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { LogsSection } from "@/components/settings/logs-section";
 import { toast } from "@/components/ui/toast";
-import type { LogEntry } from "@/lib/logs";
-import { LogsSection } from "./logs-section";
+import type { LogEntry } from "@/lib/ipc/logs";
 
 const { listeners } = vi.hoisted(() => ({
   listeners: [] as Array<(event: { payload: LogEntry }) => void>,
