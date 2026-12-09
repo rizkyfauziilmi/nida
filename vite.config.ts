@@ -15,6 +15,34 @@ export default defineConfig(() => ({
     },
   },
 
+  build: {
+    rolldownOptions: {
+      output: {
+        // Keep each vendor chunk under Vite's 500 kB warning limit so the
+        // build stays quiet without raising the threshold.
+        codeSplitting: {
+          groups: [
+            {
+              name: "react",
+              test: /node_modules[\\/](react|react-dom|scheduler|react-router)[\\/]/,
+              priority: 20,
+            },
+            {
+              name: "base-ui",
+              test: /node_modules[\\/]@base-ui[\\/]/,
+              priority: 15,
+            },
+            {
+              name: "vendor",
+              test: /node_modules[\\/]/,
+              priority: 10,
+            },
+          ],
+        },
+      },
+    },
+  },
+
   // Vite options tailored for Tauri development and only applied in `tauri dev` or `tauri build`
   //
   // 1. prevent Vite from obscuring rust errors
