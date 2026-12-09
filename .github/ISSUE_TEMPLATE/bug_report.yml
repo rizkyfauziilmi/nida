@@ -1,0 +1,46 @@
+name: Bug report
+description: Report broken or unexpected behavior in Nida.
+title: "[Bug] "
+labels: [bug]
+body:
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened?
+      description: Describe the problem and when it occurs.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open…
+        2. Choose…
+        3. See…
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Nida version
+    validations:
+      required: false
+  - type: input
+    id: os
+    attributes:
+      label: Operating system and architecture
+    validations:
+      required: false
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs
+      description: Remove private information before sharing. Logs are optional.
+      render: shell

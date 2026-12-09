@@ -1,241 +1,143 @@
-import {
-  Compass,
-  MapPin,
-  Monitor,
-  Moon,
-  RotateCcw,
-  ShieldCheck,
-  SlidersHorizontal,
-  Sun,
-} from "lucide-react";
-import { useState } from "react";
-import { useSettings } from "@/app/settings-context";
-import { useTheme } from "@/components/theme-provider";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
-import {
-  adjustmentSummary,
-  highLatitudeLabel,
-  madhabLabel,
-  methodLabel,
-  roundingLabel,
-} from "@/lib/calculation";
+import { useSearchParams } from "react-router";
+import { AboutSection } from "@/components/settings/about-section";
+import { AdhanSection } from "@/components/settings/adhan-section";
+import { AppSection } from "@/components/settings/app-section";
+import { LocationSection } from "@/components/settings/location-section";
+import { LogsSection } from "@/components/settings/logs-section";
+import { PrayerTimesSection } from "@/components/settings/prayer-times-section";
+import { RemindersSection } from "@/components/settings/reminders-section";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useSettingsDraft } from "@/hooks/use-settings-draft";
 import { describeError } from "@/lib/errors";
-import { coordinatesLabel } from "@/lib/onboarding";
+import { openIssueReport } from "@/lib/ipc/logs";
+import { notifyError } from "@/lib/notify";
 
-const THEMES = [
-  { value: "light", label: "Light", icon: Sun },
-  { value: "dark", label: "Dark", icon: Moon },
-  { value: "system", label: "System", icon: Monitor },
+const SECTIONS = [
+  { id: "location", label: "Location" },
+  { id: "calculation", label: "Prayer times" },
+  { id: "reminders", label: "Reminders" },
+  { id: "adhan", label: "Adhan" },
+  { id: "app", label: "App" },
+  { id: "logs", label: "Logs" },
+  { id: "about", label: "About" },
 ] as const;
 
+type SectionId = (typeof SECTIONS)[number]["id"];
+
 export function SettingsRoute() {
-  const { settings, reconfigure, reset } = useSettings();
-  const { theme, setTheme } = useTheme();
-  const [resetError, setResetError] = useState<string | null>(null);
-  const [resetting, setResetting] = useState(false);
+  const [params, setParams] = useSearchParams();
+  const requestedSection = params.get("section");
+  const section: SectionId = isSection(requestedSection)
+    ? requestedSection
+    : "location";
 
-  const handleReset = async () => {
-    setResetting(true);
-    setResetError(null);
+  const {
+    draft,
+    resetting,
+    launchAtLogin,
+    launchSaving,
+    updateCalculation,
+    updateLocation,
+    updateNotifications,
+    updateAdhan,
+    updateDesktop,
+    handleLaunchAtLogin,
+    handleReset,
+  } = useSettingsDraft();
 
+  const handleFeatureRequest = async () => {
     try {
-      await reset();
+      await openIssueReport("feature");
     } catch (error) {
-      setResetError(describeError(error));
-      setResetting(false);
+      notifyError("Could not open the feature request", {
+        description: describeError(error),
+      });
     }
   };
 
   return (
-    <div className="flex flex-col gap-6">
-      <header>
-        <h1 className="text-2xl font-semibold tracking-tight">Settings</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Everything stays on this device.
-        </p>
+    <div className="flex flex-col gap-5">
+      <header className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-semibold tracking-tight">Settings</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Changes save automatically and stay on this device.
+          </p>
+        </div>
       </header>
 
-      {resetError && (
-        <Alert variant="destructive">
-          <ShieldCheck aria-hidden="true" />
-          <AlertTitle>Settings could not be reset</AlertTitle>
-          <AlertDescription>{resetError}</AlertDescription>
-        </Alert>
-      )}
+      <Tabs
+        orientation="vertical"
+        value={section}
+        onValueChange={(value) => {
+          setParams({ section: String(value) }, { replace: true });
+        }}
+        className="flex-col gap-5 md:flex-row md:gap-6"
+      >
+        <TabsList
+          variant="line"
+          className="h-auto w-full shrink-0 items-stretch overflow-x-auto md:sticky md:top-20 md:w-44 md:self-start"
+        >
+          {SECTIONS.map((item) => (
+            <TabsTrigger key={item.id} value={item.id}>
+              {item.label}
+            </TabsTrigger>
+          ))}
+        </TabsList>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <MapPin className="size-4" aria-hidden="true" />
-            Location
-          </CardTitle>
-          <CardDescription>{settings.location.label}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <dl className="divide-y divide-border/60">
-            <Detail
-              label="Coordinates"
-              value={coordinatesLabel(settings.location)}
+        <div className="min-w-0 flex-1">
+          <TabsContent value="location" keepMounted>
+            <LocationSection
+              location={draft.location}
+              onChange={updateLocation}
             />
-            <Detail label="Timezone" value={settings.location.timezone} />
-          </dl>
-        </CardContent>
-        <CardFooter className="justify-end">
-          <Button variant="outline" onClick={reconfigure}>
-            <Compass aria-hidden="true" />
-            Change setup
-          </Button>
-        </CardFooter>
-      </Card>
+          </TabsContent>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <SlidersHorizontal className="size-4" aria-hidden="true" />
-            Calculation
-          </CardTitle>
-          <CardDescription>
-            These choices were saved during onboarding.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <dl className="divide-y divide-border/60">
-            <Detail
-              label="Method"
-              value={methodLabel(settings.calculation.method)}
+          <TabsContent value="calculation" keepMounted>
+            <PrayerTimesSection
+              calculation={draft.calculation}
+              onChange={updateCalculation}
             />
-            <Detail
-              label="Asr"
-              value={madhabLabel(settings.calculation.madhab)}
-            />
-            <Detail
-              label="High latitude"
-              value={highLatitudeLabel(settings.calculation.highLatitudeRule)}
-            />
-            <Detail
-              label="Rounding"
-              value={roundingLabel(settings.calculation.rounding)}
-            />
-            <Detail
-              label="Adjustments"
-              value={adjustmentSummary(settings.calculation.adjustmentsMinutes)}
-            />
-          </dl>
-        </CardContent>
-      </Card>
+          </TabsContent>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Sun className="size-4" aria-hidden="true" />
-            Appearance
-          </CardTitle>
-          <CardDescription>Follow the system or pick a theme.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <fieldset className="flex flex-wrap gap-2">
-            <legend className="sr-only">Theme</legend>
-            {THEMES.map((option) => {
-              const Icon = option.icon;
-              const active = theme === option.value;
+          <TabsContent value="reminders" keepMounted>
+            <RemindersSection
+              notifications={draft.notifications}
+              onChange={updateNotifications}
+            />
+          </TabsContent>
 
-              return (
-                <Button
-                  key={option.value}
-                  type="button"
-                  size="sm"
-                  variant={active ? "default" : "outline"}
-                  aria-pressed={active}
-                  onClick={() => setTheme(option.value)}
-                >
-                  <Icon aria-hidden="true" />
-                  {option.label}
-                </Button>
-              );
-            })}
-          </fieldset>
-        </CardContent>
-      </Card>
+          <TabsContent value="adhan" keepMounted>
+            <AdhanSection adhan={draft.adhan} onChange={updateAdhan} />
+          </TabsContent>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <ShieldCheck className="size-4" aria-hidden="true" />
-            Privacy and data
-          </CardTitle>
-          <CardDescription>
-            No accounts, analytics, telemetry, or location uploads.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-4">
-          <p className="text-sm text-muted-foreground">
-            Nida calculates prayer times on this device and stores your choices
-            in a local settings file. Nothing is sent anywhere.
-          </p>
-          <Separator />
-          <p className="text-xs text-muted-foreground">
-            City search uses a bundled subset of GeoNames, licensed under CC BY
-            4.0.
-          </p>
-        </CardContent>
-        <CardFooter className="justify-end">
-          <AlertDialog>
-            <AlertDialogTrigger render={<Button variant="destructive" />}>
-              <RotateCcw aria-hidden="true" />
-              Reset Nida
-            </AlertDialogTrigger>
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>Reset Nida?</AlertDialogTitle>
-                <AlertDialogDescription>
-                  This removes your saved location and calculation choices from
-                  this device. You will return to onboarding.
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                <AlertDialogAction
-                  variant="destructive"
-                  disabled={resetting}
-                  onClick={handleReset}
-                >
-                  {resetting ? "Resetting…" : "Reset"}
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
-        </CardFooter>
-      </Card>
+          <TabsContent value="app" keepMounted>
+            <AppSection
+              desktop={draft.desktop}
+              onDesktopChange={updateDesktop}
+              launchAtLogin={launchAtLogin}
+              launchSaving={launchSaving}
+              onLaunchChange={handleLaunchAtLogin}
+            />
+          </TabsContent>
+
+          <TabsContent value="logs" keepMounted>
+            <LogsSection />
+          </TabsContent>
+
+          <TabsContent value="about" keepMounted>
+            <AboutSection
+              onReset={handleReset}
+              resetting={resetting}
+              onRequestFeature={() => void handleFeatureRequest()}
+            />
+          </TabsContent>
+        </div>
+      </Tabs>
     </div>
   );
 }
 
-function Detail({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="flex items-start justify-between gap-4 py-2">
-      <dt className="text-sm text-muted-foreground">{label}</dt>
-      <dd className="text-right text-sm font-medium">{value}</dd>
-    </div>
-  );
+function isSection(value: string | null): value is SectionId {
+  return SECTIONS.some((item) => item.id === value);
 }

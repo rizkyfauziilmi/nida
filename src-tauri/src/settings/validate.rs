@@ -17,6 +17,8 @@ const MAX_LABEL_CHARS: usize = 120;
 pub fn validate(settings: &AppSettings) -> Result<(), SettingsError> {
     validate_location(settings)?;
     validate_calculation(settings)?;
+    validate_notifications(settings)?;
+    validate_adhan(settings)?;
 
     Ok(())
 }
@@ -60,6 +62,36 @@ fn validate_location(settings: &AppSettings) -> Result<(), SettingsError> {
     location.timezone.parse::<Tz>().map_err(|_| {
         SettingsError::invalid_timezone(format!("unknown IANA timezone: {:?}", location.timezone))
     })?;
+
+    Ok(())
+}
+
+fn validate_notifications(settings: &AppSettings) -> Result<(), SettingsError> {
+    if ![5, 10, 15, 30].contains(&settings.notifications.pre_reminder_minutes) {
+        return Err(SettingsError::invalid_notifications(
+            "pre-reminder minutes must be one of 5, 10, 15, or 30",
+        ));
+    }
+
+    Ok(())
+}
+
+fn validate_adhan(settings: &AppSettings) -> Result<(), SettingsError> {
+    if settings.adhan.volume > 100 {
+        return Err(SettingsError::invalid_adhan(
+            "Adhan volume must be between 0 and 100",
+        ));
+    }
+
+    for (index, prayer) in settings.adhan.muted_prayers.iter().enumerate() {
+        if *prayer == crate::prayer::Prayer::Sunrise
+            || settings.adhan.muted_prayers[..index].contains(prayer)
+        {
+            return Err(SettingsError::invalid_adhan(
+                "muted prayers must be unique daily prayers",
+            ));
+        }
+    }
 
     Ok(())
 }
@@ -114,7 +146,7 @@ fn validate_calculation(settings: &AppSettings) -> Result<(), SettingsError> {
 
 #[cfg(test)]
 mod tests {
-    use crate::prayer::{CustomAngles, Madhab};
+    use crate::prayer::{CustomAngles, Madhab, Prayer};
 
     use super::super::model::{CalculationPreferences, LocationSelection};
     use super::*;
@@ -129,6 +161,9 @@ mod tests {
                 timezone: "Asia/Jakarta".to_string(),
             },
             calculation: CalculationPreferences::default(),
+            notifications: Default::default(),
+            adhan: Default::default(),
+            desktop: Default::default(),
         }
     }
 
@@ -204,6 +239,46 @@ mod tests {
         assert_eq!(
             error.code,
             super::super::error::SettingsErrorCode::InvalidAdjustment
+        );
+    }
+
+    #[test]
+    fn rejects_unsupported_pre_reminder_minutes() {
+        let mut input = settings();
+        input.notifications.pre_reminder_minutes = 7;
+
+        let error = validate(&input).expect_err("pre-reminder minutes must use a preset");
+
+        assert_eq!(
+            error.code,
+            super::super::error::SettingsErrorCode::InvalidNotifications
+        );
+    }
+
+    #[test]
+    fn rejects_invalid_adhan_preferences() {
+        let mut input = settings();
+        input.adhan.volume = 101;
+
+        let error = validate(&input).expect_err("volume must not exceed 100");
+        assert_eq!(
+            error.code,
+            super::super::error::SettingsErrorCode::InvalidAdhan
+        );
+
+        input.adhan.volume = 70;
+        input.adhan.muted_prayers = vec![Prayer::Sunrise];
+        let error = validate(&input).expect_err("sunrise is not a prayer");
+        assert_eq!(
+            error.code,
+            super::super::error::SettingsErrorCode::InvalidAdhan
+        );
+
+        input.adhan.muted_prayers = vec![Prayer::Fajr, Prayer::Fajr];
+        let error = validate(&input).expect_err("muted prayers must be unique");
+        assert_eq!(
+            error.code,
+            super::super::error::SettingsErrorCode::InvalidAdhan
         );
     }
 

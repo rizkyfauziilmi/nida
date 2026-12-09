@@ -2,9 +2,9 @@ import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, test } from "vitest";
+import { BootGate } from "@/app/boot-gate";
 import { ThemeProvider } from "@/components/theme-provider";
-import type { AppSettings } from "@/lib/settings";
-import { BootGate } from "./boot-gate";
+import type { AppSettings } from "@/lib/ipc/settings";
 
 const settings: AppSettings = {
   location: {
@@ -29,6 +29,16 @@ const settings: AppSettings = {
     },
     rounding: null,
     customAngles: null,
+  },
+  notifications: {
+    enabled: true,
+    preReminderEnabled: true,
+    preReminderMinutes: 10,
+  },
+  adhan: { enabled: false, volume: 70, mutedPrayers: [] },
+  desktop: {
+    startHidden: true,
+    closeBehavior: "minimizeToTray",
   },
 };
 
@@ -60,6 +70,10 @@ function mockBackend(overrides: {
 
     if (command === "list_timezones") {
       return ["Asia/Jakarta", "UTC"];
+    }
+
+    if (command === "list_logs") {
+      return [];
     }
 
     if (command === "save_settings") {
@@ -110,7 +124,56 @@ describe("BootGate", () => {
     expect(screen.getByRole("link", { name: "Settings" })).toBeInTheDocument();
   });
 
-  test("restores the saved settings when a reconfigure is cancelled", async () => {
+  test("enables launch at login after first setup", async () => {
+    const user = userEvent.setup();
+    let launchAtLogin = false;
+    mockIPC((command, payload) => {
+      if (command === "get_settings") return null;
+      if (command === "search_cities") {
+        return {
+          cities: [
+            {
+              id: 1_642_911,
+              name: "Jakarta",
+              asciiname: "Jakarta",
+              countryCode: "ID",
+              countryName: "Indonesia",
+              admin1: "Jakarta",
+              latitude: -6.21462,
+              longitude: 106.84513,
+              timezone: "Asia/Jakarta",
+              population: 8_540_121,
+              capital: true,
+            },
+          ],
+          total: 1,
+        };
+      }
+      if (command === "list_timezones") return ["Asia/Jakarta", "UTC"];
+      if (command === "get_prayer_times") return emptyPrayerTimes;
+      if (command === "save_settings") return settings;
+      if (command === "set_launch_at_login") {
+        launchAtLogin = (payload as { enabled: boolean }).enabled;
+        return launchAtLogin;
+      }
+      return undefined;
+    });
+
+    renderBootGate();
+
+    const citySearch = await screen.findByRole("combobox", {
+      name: "Search city",
+    });
+    await user.click(citySearch);
+    await user.click(await screen.findByRole("option", { name: /Jakarta/ }));
+    await user.click(screen.getByRole("button", { name: /continue/i }));
+    await user.click(screen.getByRole("button", { name: /continue/i }));
+    await user.click(screen.getByRole("button", { name: "Start Nida" }));
+
+    expect(launchAtLogin).toBe(true);
+  });
+
+  test("only returns to onboarding after Reset Nida", async () => {
     const user = userEvent.setup();
 
     mockBackend({ getSettings: () => settings });
@@ -119,18 +182,16 @@ describe("BootGate", () => {
 
     await screen.findByRole("heading", { name: "Jakarta, Indonesia" });
     await user.click(screen.getByRole("link", { name: "Settings" }));
-    await user.click(
-      await screen.findByRole("button", { name: "Change setup" }),
-    );
+    await user.click(screen.getByRole("tab", { name: "About" }));
+    expect(
+      screen.queryByRole("button", { name: "Change setup" }),
+    ).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Reset Nida" }));
+    await user.click(screen.getByRole("button", { name: "Reset" }));
 
     expect(
-      await screen.findByRole("heading", { name: "Update your setup" }),
-    ).toBeInTheDocument();
-
-    await user.click(screen.getByRole("button", { name: "Cancel" }));
-
-    expect(
-      await screen.findByRole("heading", { name: "Jakarta, Indonesia" }),
+      await screen.findByRole("heading", { name: "Welcome to Nida" }),
     ).toBeInTheDocument();
   });
 

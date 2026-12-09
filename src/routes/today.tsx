@@ -1,60 +1,79 @@
 import { AlertTriangle, MapPin, RefreshCw } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSettings } from "@/app/settings-context";
+import {
+  TodayContent,
+  TodaySkeleton,
+  type TomorrowState,
+} from "@/components/today/today-content";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { useAdhanPlaying } from "@/hooks/use-adhan-playing";
+import { useNow } from "@/hooks/use-now";
 import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyTitle,
-} from "@/components/ui/empty";
-import { Spinner } from "@/components/ui/spinner";
-import { highLatitudeLabel, madhabLabel, methodLabel } from "@/lib/calculation";
-import {
-  describeCountdown,
-  formatClock,
+  addDays,
   formatDateLabel,
-  nextPrayerIndex,
   todayInTimeZone,
-} from "@/lib/datetime";
+} from "@/lib/domain/datetime";
+import { prayerTimesRequest } from "@/lib/domain/prayer-request";
+import { previousPrayer } from "@/lib/domain/prayer-view";
 import { describeError } from "@/lib/errors";
-import {
-  getPrayerTimes,
-  PRAYER_LABELS,
-  type PrayerTimesResponse,
-} from "@/lib/prayer";
-import { prayerTimesRequest } from "@/lib/prayer-request";
-import { useNow } from "@/lib/use-now";
-import { cn } from "@/lib/utils";
+import { stopAdhan } from "@/lib/ipc/desktop";
+import { getPrayerTimes, type PrayerTimesResponse } from "@/lib/ipc/prayer";
+import { notifyError } from "@/lib/notify";
 
-type LoadState =
+type TodayState =
   | { status: "loading" }
   | { status: "error"; message: string }
-  | { status: "ready"; data: PrayerTimesResponse };
+  | {
+      status: "ready";
+      data: PrayerTimesResponse;
+      updating: boolean;
+    };
 
 export function TodayRoute() {
   const { settings } = useSettings();
   const now = useNow(30_000);
   const date = todayInTimeZone(settings.location.timezone, new Date(now));
   const requestRef = useRef(0);
-  const [state, setState] = useState<LoadState>({ status: "loading" });
+  const tomorrowRequestRef = useRef(0);
+  const tomorrowKeyRef = useRef<string | null>(null);
+  const readyRef = useRef(false);
+  const [state, setState] = useState<TodayState>({ status: "loading" });
+  const [tomorrow, setTomorrow] = useState<TomorrowState>({ status: "idle" });
+  const { playing, setPlaying } = useAdhanPlaying();
 
   const load = useCallback(() => {
     const requestId = ++requestRef.current;
-    setState({ status: "loading" });
+    setState((current) =>
+      current.status === "ready"
+        ? { ...current, updating: true }
+        : { status: "loading" },
+    );
 
     getPrayerTimes(prayerTimesRequest(settings, date))
       .then((data) => {
         if (requestRef.current === requestId) {
-          setState({ status: "ready", data });
+          readyRef.current = true;
+          setState({ status: "ready", data, updating: false });
         }
       })
       .catch((error: unknown) => {
-        if (requestRef.current === requestId) {
-          setState({ status: "error", message: describeError(error) });
+        if (requestRef.current !== requestId) {
+          return;
+        }
+
+        setState((current) =>
+          current.status === "ready"
+            ? { ...current, updating: false }
+            : { status: "error", message: describeError(error) },
+        );
+
+        if (readyRef.current) {
+          notifyError("Could not refresh prayer times", {
+            description: describeError(error),
+            action: { label: "Try again", onClick: load },
+          });
         }
       });
   }, [settings, date]);
@@ -67,11 +86,66 @@ export function TodayRoute() {
     };
   }, [load]);
 
+  const loadTomorrow = useCallback(() => {
+    const target = addDays(date, 1);
+    const requestId = ++tomorrowRequestRef.current;
+    setTomorrow({ status: "loading" });
+
+    getPrayerTimes(prayerTimesRequest(settings, target))
+      .then((data) => {
+        if (tomorrowRequestRef.current === requestId) {
+          setTomorrow({ status: "ready", data });
+        }
+      })
+      .catch((error: unknown) => {
+        if (tomorrowRequestRef.current === requestId) {
+          setTomorrow({ status: "error", message: describeError(error) });
+        }
+      });
+  }, [date, settings]);
+
+  const lastPrayer =
+    state.status === "ready"
+      ? previousPrayer(state.data.times, state.data.times.length)
+      : undefined;
+  const dayComplete = lastPrayer !== undefined && lastPrayer.epochMs <= now;
+
+  useEffect(() => {
+    if (!dayComplete) {
+      return;
+    }
+
+    const target = addDays(date, 1);
+    // Settings can change the schedule; a new key reloads tomorrow.
+    const key = `${target}|${JSON.stringify(settings)}`;
+    if (tomorrowKeyRef.current !== key) {
+      tomorrowKeyRef.current = key;
+      loadTomorrow();
+    }
+  }, [dayComplete, date, settings, loadTomorrow]);
+
+  useEffect(() => {
+    return () => {
+      tomorrowRequestRef.current += 1;
+    };
+  }, []);
+
+  const handleStopAdhan = async () => {
+    try {
+      await stopAdhan();
+      setPlaying(false);
+    } catch (error) {
+      notifyError("Could not stop the Adhan", {
+        description: describeError(error),
+      });
+    }
+  };
+
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <header>
         <p className="text-sm text-muted-foreground">{formatDateLabel(date)}</p>
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight">
+        <h1 className="mt-1 text-xl font-semibold tracking-tight">
           {settings.location.label}
         </h1>
         <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
@@ -80,14 +154,7 @@ export function TodayRoute() {
         </p>
       </header>
 
-      {state.status === "loading" && (
-        <Card>
-          <CardContent className="flex items-center gap-3 p-6 text-sm text-muted-foreground">
-            <Spinner />
-            Calculating today's prayer times…
-          </CardContent>
-        </Card>
-      )}
+      {state.status === "loading" && <TodaySkeleton />}
 
       {state.status === "error" && (
         <Alert variant="destructive">
@@ -110,136 +177,16 @@ export function TodayRoute() {
       )}
 
       {state.status === "ready" && (
-        <TodayContent data={state.data} settings={settings} now={now} />
+        <TodayContent
+          data={state.data}
+          settings={settings}
+          now={now}
+          tomorrow={tomorrow}
+          onRetryTomorrow={loadTomorrow}
+          adhanPlaying={playing}
+          onStopAdhan={handleStopAdhan}
+        />
       )}
     </div>
-  );
-}
-
-function TodayContent({
-  data,
-  settings,
-  now,
-}: {
-  data: PrayerTimesResponse;
-  settings: ReturnType<typeof useSettings>["settings"];
-  now: number;
-}) {
-  const nextIndex = nextPrayerIndex(data.times, now);
-  const next = nextIndex >= 0 ? data.times[nextIndex] : undefined;
-
-  if (data.times.length === 0) {
-    return (
-      <Empty className="border">
-        <EmptyHeader>
-          <EmptyTitle>No times for today</EmptyTitle>
-          <EmptyDescription>
-            The engine returned an empty schedule. Try a different location or
-            calculation method.
-          </EmptyDescription>
-        </EmptyHeader>
-      </Empty>
-    );
-  }
-
-  return (
-    <>
-      <Card className="border-primary/20 bg-primary/[0.03]">
-        <CardContent className="p-6">
-          <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-            {next ? "Next prayer" : "Today's prayers"}
-          </p>
-
-          {next ? (
-            <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <p className="text-3xl font-semibold tracking-tight">
-                  {PRAYER_LABELS[next.prayer]}
-                </p>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  {formatClock(next.local, data.timezone)} · in{" "}
-                  {describeCountdown(next.epochMs, now)}
-                </p>
-              </div>
-              {next.status !== "actual" && <StatusBadge status={next.status} />}
-            </div>
-          ) : (
-            <p className="mt-2 text-lg font-medium">
-              All prayers for today are complete.
-            </p>
-          )}
-        </CardContent>
-      </Card>
-
-      <ul className="overflow-hidden rounded-xl border border-border/70 bg-card">
-        {data.times.map((time, index) => {
-          const isNext = index === nextIndex;
-
-          return (
-            <li
-              key={time.prayer}
-              aria-current={isNext ? "time" : undefined}
-              className={cn(
-                "flex items-center justify-between gap-4 border-b border-border/60 px-4 py-3 last:border-b-0",
-                isNext && "bg-secondary/60",
-              )}
-            >
-              <div className="flex items-center gap-2">
-                <span
-                  className={cn(
-                    "text-sm",
-                    isNext ? "font-semibold" : "font-medium",
-                  )}
-                >
-                  {PRAYER_LABELS[time.prayer]}
-                </span>
-                {time.status !== "actual" && (
-                  <StatusBadge status={time.status} />
-                )}
-              </div>
-
-              <div className="text-right">
-                <p className="text-sm tabular-nums">
-                  {formatClock(time.local, data.timezone)}
-                </p>
-                {isNext && (
-                  <p className="text-xs text-muted-foreground">
-                    in {describeCountdown(time.epochMs, now)}
-                  </p>
-                )}
-              </div>
-            </li>
-          );
-        })}
-      </ul>
-
-      {data.notes.length > 0 && (
-        <Alert>
-          <AlertTriangle aria-hidden="true" />
-          <AlertTitle>Calculation note</AlertTitle>
-          <AlertDescription>
-            <ul className="list-disc space-y-1 pl-4">
-              {data.notes.map((note) => (
-                <li key={note}>{note}</li>
-              ))}
-            </ul>
-          </AlertDescription>
-        </Alert>
-      )}
-
-      <p className="text-xs text-muted-foreground">
-        {methodLabel(settings.calculation.method)} ·{" "}
-        {madhabLabel(settings.calculation.madhab)} ·{" "}
-        {highLatitudeLabel(settings.calculation.highLatitudeRule)}
-      </p>
-    </>
-  );
-}
-
-function StatusBadge({ status }: { status: string }) {
-  return (
-    <Badge variant={status === "estimated" ? "outline" : "secondary"}>
-      {status === "estimated" ? "Estimated" : "Adjusted"}
-    </Badge>
   );
 }

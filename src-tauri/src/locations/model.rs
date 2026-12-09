@@ -33,3 +33,12 @@ pub struct CitySearchResult {
     /// Total matches before the limit was applied.
     pub total: usize,
 }
+
+/// The nearest bundled city and how far it is from the requested point.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct NearbyCity {
+    pub city: City,
+    /// Great-circle distance from the requested coordinate, in kilometres.
+    pub distance_km: f64,
+}

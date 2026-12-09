@@ -1,12 +1,9 @@
-import { AlertTriangle, MoonStar, RefreshCw, ShieldAlert } from "lucide-react";
-import {
-  type ReactNode,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { RefreshCw } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { BootBrand, BootScreen, RecoveryScreen } from "@/app/boot-screens";
+import { AppRouter } from "@/app/router";
+import { SettingsProvider } from "@/app/settings-context";
+import { OnboardingFlow } from "@/components/onboarding/onboarding-flow";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -15,30 +12,19 @@ import {
   CardHeader,
 } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
+import { freshDraft, type OnboardingDraft } from "@/lib/domain/onboarding";
 import { describeError, errorCode } from "@/lib/errors";
-import {
-  draftFromSettings,
-  freshDraft,
-  type OnboardingDraft,
-} from "@/lib/onboarding";
+import { setLaunchAtLogin } from "@/lib/ipc/desktop";
 import {
   type AppSettings,
   getSettings,
   resetSettings,
   saveSettings,
-} from "@/lib/settings";
-import { OnboardingFlow } from "@/onboarding/onboarding-flow";
-import { AppRouter } from "./router";
-import { SettingsProvider } from "./settings-context";
+} from "@/lib/ipc/settings";
 
 type BootState =
   | { status: "loading" }
-  | {
-      status: "onboarding";
-      initial: OnboardingDraft;
-      /** Settings to restore if the user cancels a reconfigure. */
-      original: AppSettings | null;
-    }
+  | { status: "onboarding"; initial: OnboardingDraft }
   | { status: "ready"; settings: AppSettings }
   | { status: "recovery"; message: string }
   | { status: "error"; message: string };
@@ -60,11 +46,7 @@ export function BootGate() {
         setState(
           settings
             ? { status: "ready", settings }
-            : {
-                status: "onboarding",
-                initial: freshDraft(),
-                original: null,
-              },
+            : { status: "onboarding", initial: freshDraft() },
         );
       })
       .catch((error: unknown) => {
@@ -91,16 +73,13 @@ export function BootGate() {
     };
   }, [load]);
 
-  const startOnboarding = (
-    initial: OnboardingDraft,
-    original: AppSettings | null,
-  ) => {
-    setState({ status: "onboarding", initial, original });
-  };
-
-  const handleSave = async (settings: AppSettings) => {
+  const persistSettings = async (settings: AppSettings) => {
     const saved = await saveSettings(settings);
+    if (state.status === "onboarding") {
+      await setLaunchAtLogin(true);
+    }
     setState({ status: "ready", settings: saved });
+    return saved;
   };
 
   if (state.status === "loading") {
@@ -140,24 +119,19 @@ export function BootGate() {
         message={state.message}
         onReset={async () => {
           await resetSettings();
-          startOnboarding(freshDraft(), null);
+          setState({ status: "onboarding", initial: freshDraft() });
         }}
       />
     );
   }
 
   if (state.status === "onboarding") {
-    const original = state.original;
-
     return (
       <OnboardingFlow
         initial={state.initial}
-        onSubmit={handleSave}
-        onCancel={
-          original
-            ? () => setState({ status: "ready", settings: original })
-            : undefined
-        }
+        onSubmit={async (settings) => {
+          await persistSettings(settings);
+        }}
       />
     );
   }
@@ -166,95 +140,14 @@ export function BootGate() {
     <SettingsProvider
       value={{
         settings: state.settings,
-        reconfigure: () =>
-          startOnboarding(draftFromSettings(state.settings), state.settings),
+        save: persistSettings,
         reset: async () => {
           await resetSettings();
-          startOnboarding(freshDraft(), null);
+          setState({ status: "onboarding", initial: freshDraft() });
         },
       }}
     >
       <AppRouter />
     </SettingsProvider>
-  );
-}
-
-function BootScreen({ children }: { children: ReactNode }) {
-  return (
-    <div className="flex min-h-svh flex-col items-center justify-center gap-6 bg-background px-4 py-10 text-sm text-muted-foreground">
-      {children}
-    </div>
-  );
-}
-
-function BootBrand() {
-  return (
-    <div className="flex items-center gap-3">
-      <span className="flex size-9 items-center justify-center rounded-xl bg-secondary text-foreground">
-        <MoonStar className="size-4" aria-hidden="true" />
-      </span>
-      <span className="text-sm font-semibold tracking-tight text-foreground">
-        Nida
-      </span>
-    </div>
-  );
-}
-
-function RecoveryScreen({
-  message,
-  onReset,
-}: {
-  message: string;
-  onReset: () => Promise<void>;
-}) {
-  const [resetting, setResetting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const handleReset = async () => {
-    setResetting(true);
-    setError(null);
-
-    try {
-      await onReset();
-    } catch (resetError) {
-      setError(describeError(resetError));
-      setResetting(false);
-    }
-  };
-
-  return (
-    <BootScreen>
-      <Card className="w-full max-w-md">
-        <CardHeader>
-          <BootBrand />
-          <h1 className="flex items-center gap-2 font-heading text-base leading-snug font-medium">
-            <ShieldAlert className="size-5" aria-hidden="true" />
-            Settings need attention
-          </h1>
-          <CardDescription>
-            Nida found a settings file it cannot read, probably because it was
-            edited by hand or written by a newer version. Resetting removes only
-            your saved location and calculation choices.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-4">
-          <Alert>
-            <AlertTriangle aria-hidden="true" />
-            <AlertTitle>What happened</AlertTitle>
-            <AlertDescription>{message}</AlertDescription>
-          </Alert>
-
-          {error && (
-            <p role="alert" className="text-sm text-destructive">
-              {error}
-            </p>
-          )}
-
-          <Button onClick={handleReset} disabled={resetting}>
-            {resetting ? "Resetting…" : "Reset settings and continue"}
-          </Button>
-        </CardContent>
-      </Card>
-    </BootScreen>
   );
 }

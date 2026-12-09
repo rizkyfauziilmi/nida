@@ -16,6 +16,8 @@ pub enum SettingsErrorCode {
     InvalidTimezone,
     InvalidAdjustment,
     InvalidCustomAngles,
+    InvalidNotifications,
+    InvalidAdhan,
     /// The store or filesystem rejected an operation.
     Storage,
 }
@@ -57,6 +59,14 @@ impl SettingsError {
 
     pub(crate) fn invalid_custom_angles(message: impl Into<String>) -> Self {
         Self::new(SettingsErrorCode::InvalidCustomAngles, message)
+    }
+
+    pub(crate) fn invalid_notifications(message: impl Into<String>) -> Self {
+        Self::new(SettingsErrorCode::InvalidNotifications, message)
+    }
+
+    pub(crate) fn invalid_adhan(message: impl Into<String>) -> Self {
+        Self::new(SettingsErrorCode::InvalidAdhan, message)
     }
 
     pub(crate) fn storage(message: impl Into<String>) -> Self {

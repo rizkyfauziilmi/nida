@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::prayer::{
     Adjustments, CalculationMethod, CustomAngles, HighLatitudeRule, Madhab, PolarEstimation,
-    Rounding,
+    Prayer, Rounding,
 };
 
 /// Everything Nida needs to start without asking the user again.
@@ -17,6 +17,75 @@ use crate::prayer::{
 pub struct AppSettings {
     pub location: LocationSelection,
     pub calculation: CalculationPreferences,
+    #[serde(default)]
+    pub notifications: NotificationPreferences,
+    #[serde(default)]
+    pub adhan: AdhanPreferences,
+    #[serde(default)]
+    pub desktop: DesktopPreferences,
+}
+
+/// Desktop startup and window-close preferences.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DesktopPreferences {
+    pub start_hidden: bool,
+    pub close_behavior: WindowCloseBehavior,
+}
+
+impl Default for DesktopPreferences {
+    fn default() -> Self {
+        Self {
+            start_hidden: true,
+            close_behavior: WindowCloseBehavior::MinimizeToTray,
+        }
+    }
+}
+
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum WindowCloseBehavior {
+    #[default]
+    MinimizeToTray,
+    QuitApplication,
+}
+
+/// Native prayer notification preferences.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct NotificationPreferences {
+    pub enabled: bool,
+    pub pre_reminder_enabled: bool,
+    pub pre_reminder_minutes: u8,
+}
+
+impl Default for NotificationPreferences {
+    fn default() -> Self {
+        Self {
+            enabled: true,
+            pre_reminder_enabled: true,
+            pre_reminder_minutes: 10,
+        }
+    }
+}
+
+/// Local Adhan playback preferences. Audio never follows notification state.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AdhanPreferences {
+    pub enabled: bool,
+    pub volume: u8,
+    pub muted_prayers: Vec<Prayer>,
+}
+
+impl Default for AdhanPreferences {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            volume: 70,
+            muted_prayers: Vec::new(),
+        }
+    }
 }
 
 /// The location the user chose, plus a display label.
@@ -92,6 +161,9 @@ mod tests {
                 isha: 18.0
             })
         );
+        assert_eq!(settings.notifications, NotificationPreferences::default());
+        assert_eq!(settings.adhan, AdhanPreferences::default());
+        assert_eq!(settings.desktop, DesktopPreferences::default());
     }
 
     #[test]

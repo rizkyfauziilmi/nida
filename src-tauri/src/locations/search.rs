@@ -2,7 +2,7 @@
 
 use super::dataset;
 use super::error::LocationError;
-use super::model::{City, CitySearchResult};
+use super::model::{City, CitySearchResult, NearbyCity};
 
 /// Search the bundled city list.
 ///
@@ -13,11 +13,60 @@ pub fn search(query: &str, limit: usize) -> Result<CitySearchResult, LocationErr
     Ok(rank(cities, query, limit))
 }
 
+/// The bundled city closest to a coordinate, by great-circle distance.
+///
+/// Ties prefer capitals, then the larger population, so the result is stable.
+pub fn nearest(latitude: f64, longitude: f64) -> Result<NearbyCity, LocationError> {
+    let cities = dataset::cities()?;
+    let city = nearest_from(cities, latitude, longitude)
+        .cloned()
+        .ok_or_else(|| LocationError::dataset("city dataset has no rows"))?;
+    let distance_km = distance_km(latitude, longitude, city.latitude, city.longitude);
+
+    Ok(NearbyCity { city, distance_km })
+}
+
+fn nearest_from(cities: &[City], latitude: f64, longitude: f64) -> Option<&City> {
+    cities.iter().min_by(|left, right| {
+        distance_km(latitude, longitude, left.latitude, left.longitude)
+            .total_cmp(&distance_km(
+                latitude,
+                longitude,
+                right.latitude,
+                right.longitude,
+            ))
+            .then_with(|| right.capital.cmp(&left.capital))
+            .then_with(|| right.population.cmp(&left.population))
+            .then_with(|| left.name.cmp(&right.name))
+            .then_with(|| left.id.cmp(&right.id))
+    })
+}
+
+/// Haversine distance in kilometres. Periodic in longitude, so the
+/// antimeridian needs no special case.
+fn distance_km(lat1: f64, lon1: f64, lat2: f64, lon2: f64) -> f64 {
+    const EARTH_RADIUS_KM: f64 = 6_371.0;
+
+    let phi1 = lat1.to_radians();
+    let phi2 = lat2.to_radians();
+    let delta_phi = (lat2 - lat1).to_radians();
+    let delta_lambda = (lon2 - lon1).to_radians();
+
+    let a = (delta_phi / 2.0).sin().powi(2)
+        + phi1.cos() * phi2.cos() * (delta_lambda / 2.0).sin().powi(2);
+
+    2.0 * EARTH_RADIUS_KM * a.clamp(0.0, 1.0).sqrt().asin()
+}
+
 fn rank(cities: &[City], query: &str, limit: usize) -> CitySearchResult {
     let needle = normalize(query);
+    let terms = needle
+        .split(|character: char| !character.is_alphanumeric())
+        .filter(|term| !term.is_empty())
+        .collect::<Vec<_>>();
     let mut matches: Vec<(u8, &City)> = cities
         .iter()
-        .filter_map(|city| score(city, &needle).map(|score| (score, city)))
+        .filter_map(|city| score(city, &needle, &terms).map(|score| (score, city)))
         .collect();
 
     matches.sort_by(|(left_score, left), (right_score, right)| {
@@ -47,7 +96,7 @@ fn normalize(value: &str) -> String {
         .join(" ")
 }
 
-fn score(city: &City, needle: &str) -> Option<u8> {
+fn score(city: &City, needle: &str, terms: &[&str]) -> Option<u8> {
     if needle.is_empty() {
         return Some(0);
     }
@@ -80,6 +129,17 @@ fn score(city: &City, needle: &str) -> Option<u8> {
 
     if admin1.contains(needle) || country.contains(needle) {
         return Some(5);
+    }
+
+    if terms.len() > 1
+        && terms.iter().all(|term| {
+            starts_a_word(&name, term)
+                || starts_a_word(&ascii, term)
+                || starts_a_word(&admin1, term)
+                || starts_a_word(&country, term)
+        })
+    {
+        return Some(3);
     }
 
     None
@@ -145,6 +205,14 @@ mod tests {
     }
 
     #[test]
+    fn selected_city_label_matches_name_and_country_terms() {
+        let result = rank(&sample(), "Jakarta, Indonesia", 10);
+
+        assert_eq!(result.total, 1);
+        assert_eq!(result.cities[0].name, "Jakarta");
+    }
+
+    #[test]
     fn empty_query_returns_populous_cities_first() {
         let results = rank(&sample(), "   ", 2).cities;
 
@@ -176,5 +244,58 @@ mod tests {
             result.cities.iter().all(|city| city.country_code != "IL"),
             "excluded country leaked into search results"
         );
+    }
+
+    fn city_at(id: u32, name: &str, latitude: f64, longitude: f64) -> City {
+        City {
+            latitude,
+            longitude,
+            ..city(id, name, "Indonesia", "", 0)
+        }
+    }
+
+    #[test]
+    fn nearest_uses_the_bundled_dataset() {
+        let nearby = nearest(-6.2, 106.8).expect("nearest city should work");
+
+        assert_eq!(nearby.city.name, "Jakarta");
+        assert_eq!(nearby.city.timezone, "Asia/Jakarta");
+        assert!(nearby.distance_km > 0.0);
+        assert!(nearby.distance_km < 10.0);
+    }
+
+    #[test]
+    fn nearest_prefers_capitals_on_equal_distance() {
+        let mut capital = city_at(1, "Capital", 0.0, 0.0);
+        capital.capital = true;
+        capital.population = 10;
+        let bigger = city_at(2, "Bigger", 0.0, 0.0);
+
+        let cities = [bigger, capital];
+        let city = nearest_from(&cities, 0.0, 0.0).expect("a city");
+
+        assert_eq!(city.name, "Capital");
+    }
+
+    #[test]
+    fn nearest_handles_the_antimeridian() {
+        let cities = vec![
+            city_at(1, "East", 0.0, 179.0),
+            city_at(2, "West", 0.0, -179.0),
+        ];
+
+        assert_eq!(
+            nearest_from(&cities, 0.0, 178.5).expect("a city").name,
+            "East"
+        );
+        assert_eq!(
+            nearest_from(&cities, 0.0, -178.5).expect("a city").name,
+            "West"
+        );
+    }
+
+    #[test]
+    fn distance_is_zero_for_the_same_point() {
+        assert!(distance_km(-6.2, 106.8, -6.2, 106.8) < f64::EPSILON);
     }
 }

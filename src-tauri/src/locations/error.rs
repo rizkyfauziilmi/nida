@@ -11,6 +11,8 @@ pub enum LocationErrorCode {
     /// The bundled dataset could not be parsed. This is a programming error,
     /// not something the user can fix.
     Dataset,
+    /// A coordinate argument is outside the valid latitude/longitude range.
+    InvalidCoordinates,
 }
 
 /// Error payload for the location commands.
@@ -30,6 +32,10 @@ impl LocationError {
 
     pub(crate) fn dataset(message: impl Into<String>) -> Self {
         Self::new(LocationErrorCode::Dataset, message)
+    }
+
+    pub(crate) fn invalid_coordinates(message: impl Into<String>) -> Self {
+        Self::new(LocationErrorCode::InvalidCoordinates, message)
     }
 }
 

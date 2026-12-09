@@ -11,7 +11,8 @@ This file covers how to change the code safely.
 - **Shell:** Tauri 2 (Rust backend, system webview)
 - **Frontend:** React 19, TypeScript 6, Vite 8
 - **Styling:** Tailwind CSS 4, shadcn/ui (Base UI variant), Lucide icons
-- **Backend:** Rust (edition 2024), local prayer-time calculation
+- **Backend:** Rust (edition 2024), local prayer-time calculation and audio playback
+- **Platform:** Desktop only (Windows, macOS, and Linux; no mobile target)
 - **Package manager:** pnpm only (do not use npm or yarn)
 - **Node.js:** 22 LTS or newer
 - **Rust:** stable, edition 2024 (1.85+)
@@ -23,8 +24,9 @@ Core invariants:
 2. **Private by default.** No accounts, analytics, telemetry, crash reporting,
    or coordinate uploads. Do not add any without explicit approval.
 3. **Rust owns the domain.** Prayer-time math, scheduling, persistence,
-   notifications, and tray behavior belong in `src-tauri`. React renders the UI
-   and calls Tauri commands; it must not duplicate calculation logic.
+   notifications, audio playback, and tray behavior belong in `src-tauri`. React
+   renders the UI and calls Tauri commands; it must not duplicate calculation
+   logic.
 
 ## Research before writing code
 
@@ -58,17 +60,32 @@ of inventing a workaround.
 ## Architecture and file placement
 
 - `src/` — React frontend. Components in `src/components`, shared helpers in
-  `src/lib`, shadcn primitives in `src/components/ui`.
+  `src/lib`, React hooks in `src/hooks`, shadcn primitives in
+  `src/components/ui`.
 - `src/app/` — app lifecycle. `boot-gate.tsx` owns the loading, onboarding,
-  ready, recovery, and error states; `router.tsx` holds the memory router and
-  app shell; `settings-context.tsx` exposes the active settings and actions.
-- `src/onboarding/` — the three-step first-run wizard (location, calculation,
-  review). Keep pure draft logic in `src/lib/onboarding.ts`.
-- `src/routes/` — routed pages (`today`, `settings`). Pages read settings from
-  the context and call typed wrappers from `src/lib`, never `invoke` directly.
-- `src/lib/` — typed IPC wrappers (`settings.ts`, `locations.ts`, `prayer.ts`)
-  plus pure helpers (`datetime.ts`, `calculation.ts`, `onboarding.ts`). Import
-  everything with the `@/` alias.
+  ready, recovery, and error states; `boot-screens.tsx` holds the boot, brand,
+  and recovery screens; `router.tsx` holds the memory router; `app-shell.tsx` is
+  the routed layout; `settings-context.tsx` exposes the active settings and
+  actions.
+- `src/components/onboarding/` — the three-step first-run wizard (location,
+  calculation, review). Keep pure draft logic in `src/lib/domain/onboarding.ts`.
+- `src/routes/` — routed pages (`today.tsx`, `settings.tsx`, `credits.tsx`).
+  They hold containers and views only. Credits data lives in `credits-data.ts`.
+  Pages read settings from the context and call typed wrappers from
+  `src/lib/ipc`, never `invoke` directly.
+- `src/components/today/` — today page subcomponents (`today-content.tsx`).
+- `src/hooks/` — reusable React hooks (`use-now.ts`, `use-adhan-playing.ts`,
+  `use-debounced-value.ts`, `use-settings-draft.ts`).
+- `src/lib/ipc/` — typed IPC wrappers for Tauri commands (`settings.ts`,
+  `locations.ts`, `prayer.ts`, `qibla.ts`, `logs.ts`, `desktop.ts`). Never call
+  `invoke` outside this folder.
+- `src/lib/domain/` — pure helpers with no Tauri or React dependency
+  (`datetime.ts`, `calculation.ts`, `onboarding.ts`, `prayer-request.ts`,
+  `prayer-view.ts`).
+- `src/lib/browser/` — browser API adapters and global handlers (`geolocation.ts`,
+  `log-handlers.ts`).
+- `src/lib/` — cross-cutting helpers (`errors.ts`, `utils.ts`, `notify.ts`).
+  Import everything with the `@/` alias.
 - `src-tauri/src/` — Rust backend. Keep pure domain logic in its own modules,
   separate from Tauri command handlers, so it can be unit-tested without a
   running app.
@@ -77,12 +94,21 @@ of inventing a workaround.
   `commands.rs` is the thin Tauri wrapper, and `error.rs` holds typed errors.
   Keep the calculation crate behind this module; do not leak its types into the
   IPC schema.
+- `src-tauri/src/qibla/` — offline qibla direction. `model.rs` holds the IPC
+  types and fixed Kaaba position, `engine.rs` is the pure great-circle bearing
+  calculation, `commands.rs` is the thin Tauri wrapper, and `error.rs` holds
+  typed errors. Bearing is measured from true north; the desktop app has no
+  magnetometer, so do not present it as a live device heading.
 - `src-tauri/src/locations/` — offline city search and timezone listing. The
   dataset is compiled into the binary with `include_str!`; do not fetch city
   data at runtime.
 - `src-tauri/src/settings/` — settings model, validation, and JSON persistence.
   Persistence goes through the `SettingsBackend` trait so round-trip and
   migration behavior can be tested without touching the real app data directory.
+- `src-tauri/src/logs/` — bounded JSONL application logs, typed IPC commands,
+  and user-reviewed GitHub issue drafts. Logs stay local. They may include
+  location and settings values for diagnostics, but the GitHub issue copy must
+  mask privacy fields before it opens.
 - `src-tauri/data/` — bundled GeoNames subset and its provenance. Regenerate
   `cities.tsv` with `pnpm dataset:cities`; review the diff before committing.
 - `scripts/build-city-dataset.mjs` — downloads the GeoNames exports and applies
@@ -91,6 +117,17 @@ of inventing a workaround.
   must come from an upstream implementation or authority, not from Nida itself.
 - `src-tauri/src/lib.rs` — Tauri builder and command registration. The
   single-instance plugin must stay first.
+- `src-tauri/src/desktop/` — tray icon, prayer schedule and countdown,
+  close-to-tray lifecycle, launch at login, native reminders, and local Adhan
+  playback. `mod.rs` owns the tray, window behavior, the 30-second updater,
+  notification delivery, and the tray Stop Adhan action; `audio.rs` owns Rodio
+  playback; `schedule.rs` is the pure display model; `reminders.rs` decides
+  which notifications and audio are due and must stay pure (no clock, no system
+  calls); `commands.rs` exposes desktop commands; `error.rs` holds typed command
+  errors. Do not add mobile-only notification action buttons: Nida is desktop-only.
+  The OS is the source of truth for autostart; do not duplicate it in
+  `AppSettings`. Reminders run in-process: do not rely on desktop scheduler
+  APIs, because they are unreliable and can outlive the app.
 - `src-tauri/capabilities/default.json` — permissions for the main window. Add
   only the permissions a feature actually needs.
 - `src-tauri/tauri.conf.json` — window, bundle, and security configuration. Keep
@@ -104,7 +141,7 @@ When adding a backend feature:
 2. Add unit tests for the pure logic.
 3. Expose a thin `#[tauri::command]` wrapper with serde-compatible input/output.
 4. Register the command in `lib.rs`.
-5. Add a typed frontend wrapper in `src/lib/` rather than calling `invoke`
+5. Add a typed frontend wrapper in `src/lib/ipc/` rather than calling `invoke`
    directly from components.
 6. Add the minimum capability/permission required, if any.
 
@@ -127,6 +164,11 @@ payloads small, typed, and validated on the Rust side.
   `cn` package.
 - Treat `src/components/ui` as vendored shadcn primitives. Keep local edits
   minimal and explain non-obvious changes.
+- Prefer an existing shadcn primitive from `src/components/ui` whenever it fits
+  the intent, for example `Alert` for status messages, `Button` for actions,
+  `Field` for form rows, and `Combobox` for searchable lists. Do not hand-roll
+  markup that a primitive already provides; add a primitive only when nothing
+  fits, and follow the shadcn/Base UI pattern.
 
 ### Rust
 
@@ -158,16 +200,56 @@ add a fixture and explain the difference in the pull request.
 
 - Settings are versioned and validated on the Rust side before they are saved.
   Keep `AppSettings` serializable and reject unsupported versions explicitly.
+- Adhan audio preferences stay independent from notification preferences, default
+  off, and apply to desktop playback only.
 - Location settings store a display label, coordinates, and an IANA timezone.
   Never rely on the host timezone.
 - Onboarding is a state machine outside the router. Keep the draft model pure
-  (`src/lib/onboarding.ts`) so the flow can be tested without Tauri.
+  (`src/lib/domain/onboarding.ts`) so the flow can be tested without Tauri.
 - Preserve the user's existing settings when a reconfigure is cancelled, and
   restore them if saving fails.
 - Add a migration when the on-disk shape changes; never silently discard
   settings.
 - The bundled city dataset must stay offline. Record its source, license, and
   regeneration steps in `src-tauri/data/README.md`.
+
+## Third-party credits and licenses
+
+- Keep `src/routes/credits.tsx` in sync with direct dependencies and assets/data
+  that contribute to the shipped app. Record resolved versions from lockfiles,
+  purpose, upstream source, license identifier, and required attribution.
+- Before adding or updating a dependency, verify its license and notice terms
+  from package/crate metadata and the upstream project. Never guess or treat
+  unknown license metadata as approval.
+- Exclude dependencies used only for development, testing, or building from the
+  in-app Credits page unless they ship with the app or require user-facing
+  notices. Include any required license texts or notices with release materials.
+- Update the Credits page in the same change as a dependency or bundled asset
+  change. Keep bundled-data provenance and regeneration details beside the data,
+  such as `src-tauri/data/README.md`.
+- If license terms, required notices, or compatibility with Nida's license are
+  unclear, stop and report the issue before adding or distributing the component.
+
+## Logging
+
+- Log in Rust. Add an entry at the layer that owns the operation: success at
+  `info` or `debug`, failure at `warn` or `error`. Do not add frontend log calls
+  when a Tauri command already owns the work.
+- Frontend logging is allowed only for browser-only events that never reach
+  Rust, such as `navigator.geolocation` results and `window` error handlers.
+- Keep `message` static and human-readable. Put variable data in `detail` as a
+  JSON object, for example `json!({ "method": "Hanafi" })`.
+- Never interpolate coordinates, labels, timezones, queries, or settings values
+  into `message`. The issue sanitizer masks keys in `detail`, not free text.
+- Sanitized issue keys live in `src-tauri/src/logs/report.rs`. Add a key there
+  when new sensitive data is logged, and add a test proving it is masked at any
+  depth.
+- Bug and feature reports prefill the GitHub issue form by field id. Keep the
+  ids in `.github/ISSUE_TEMPLATE/*.yml` in sync with `report.rs`, and keep the
+  URL under the limit. The issue gets the newest entries that fit; older ones
+  are marked as omitted.
+- When adding or changing behavior, check whether a log entry is needed. Update
+  `README.md` only when user-visible log behavior or capacity changes.
 
 ## Testing
 
@@ -239,17 +321,24 @@ Update documentation in the same change, not later:
 
 - Use Conventional Commits: `feat:`, `fix:`, `refactor:`, `test:`, `docs:`,
   `build:`, `ci:`, `chore:`.
-- Keep commits focused. Do not mix unrelated formatting or refactors with
-  behavior changes.
+- **Never commit, push, or open a pull request unless the user explicitly asks
+  for it.** Finishing a change, passing tests, or writing a plan is not
+  permission to commit. Wait for an explicit instruction.
+- Do not rewrite history or force-push.
 - Do not commit `node_modules`, `dist`, `src-tauri/target`, or generated
   artifacts.
-- Do not rewrite history, force-push, or commit unless explicitly asked.
+- When asked to commit, keep the commit focused. Do not mix unrelated
+  formatting or refactors with behavior changes.
 - Do not add dependencies casually. If a dependency is required, explain why,
   check its license, and prefer current stable versions.
 
 ## Security and privacy
 
 - No analytics, telemetry, crash reporting, or coordinate uploads.
+- Logs stay on-device. Local entries may include location and settings values for diagnostics.
+  The GitHub issue copy masks coordinates, labels, timezone, accuracy, city id, and search queries.
+  Include logs in a GitHub URL only after explicit confirmation; opening that URL transmits them to GitHub.
+  Never store GitHub tokens or submit reports automatically.
 - Any network feature must be opt-in, documented, and approved first.
 - Keep Tauri capabilities least-privilege. Do not add `shell`, filesystem, or
   HTTP permissions unless the feature requires them.
