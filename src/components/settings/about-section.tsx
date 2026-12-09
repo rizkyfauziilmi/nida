@@ -6,6 +6,8 @@ import {
   RotateCcw,
   ShieldCheck,
 } from "lucide-react";
+import { getVersion } from "@tauri-apps/api/app";
+import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { ReportBugDialog } from "@/components/settings/report-issue-dialog";
 import { SettingsSection } from "@/components/settings/settings-section";
@@ -32,11 +34,37 @@ export function AboutSection({
   resetting: boolean;
   onRequestFeature: () => void;
 }) {
+  const [version, setVersion] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    void getVersion().then((appVersion) => {
+      if (active) setVersion(appVersion);
+    });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
   return (
     <SettingsSection
       title="About"
       description="Nida is a calm, offline prayer reminder for this computer."
     >
+      <div className="flex items-start gap-3 px-5 py-4">
+        <FileText
+          className="mt-0.5 size-4 shrink-0 text-muted-foreground"
+          aria-hidden="true"
+        />
+        <div>
+          <p className="text-sm font-medium">App version</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {version ?? "Loading…"}
+          </p>
+        </div>
+      </div>
+
       <div className="flex items-start gap-3 px-5 py-4">
         <ShieldCheck
           className="mt-0.5 size-4 shrink-0 text-muted-foreground"
