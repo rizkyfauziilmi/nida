@@ -1,3 +1,4 @@
+import { getVersion } from "@tauri-apps/api/app";
 import {
   Bug,
   ExternalLink,
@@ -6,7 +7,6 @@ import {
   RotateCcw,
   ShieldCheck,
 } from "lucide-react";
-import { getVersion } from "@tauri-apps/api/app";
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { ReportBugDialog } from "@/components/settings/report-issue-dialog";
