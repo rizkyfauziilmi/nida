@@ -362,6 +362,36 @@ belong in code or this contributor guide.
 - Do not add dependencies casually. If a dependency is required, explain why,
   check its license, and prefer current stable versions.
 
+## Releases
+
+- `.github/workflows/release.yml` builds every platform from a `v*` tag and
+  writes a **draft** GitHub Release. Publish the draft manually only after
+  installing the artifacts on each OS.
+- Keep the version identical in `src-tauri/tauri.conf.json`, `package.json`,
+  and `src-tauri/Cargo.toml`. `scripts/check-release-version.mjs` enforces it
+  and rejects a tag that does not match.
+- Build Linux on `ubuntu-22.04`. Newer runners raise the glibc requirement and
+  break older distributions.
+- Windows installers embed the WebView2 offline installer so installation
+  works without a network. This adds roughly 127 MB; do not switch it back to
+  the bootstrapper without approval.
+- Signing stays disabled until certificates exist. `MACOS_SIGNING` and
+  `WINDOWS_SIGNING` repository variables gate the certificate import steps.
+  Certificate material, passwords, and signing identities are GitHub Secrets;
+  never commit them or print them in a workflow.
+- macOS produces one universal DMG. `APPLE_CERTIFICATE`,
+  `APPLE_CERTIFICATE_PASSWORD`, `KEYCHAIN_PASSWORD`,
+  `APPLE_SIGNING_IDENTITY`, `APPLE_ID`, `APPLE_PASSWORD`, and `APPLE_TEAM_ID`
+  are required before enabling macOS signing. A notarized build also needs the
+  Developer ID Application certificate.
+- Windows signing needs a certificate chosen in `docs/release-plan.md`. Put the
+  thumbprint and timestamp URL in `bundle.windows`; put passwords in Secrets.
+- Do not enable `bundle.createUpdaterArtifacts` or add an update check without
+  explicit approval. The updater needs its own signing key and privacy review.
+- Keep the Download section in `README.md`, the artifacts listed in
+  `docs/release-plan.md`, and this section in sync when the workflow changes.
+  Update Platform testing only from confirmed install results.
+
 ## Security and privacy
 
 - No analytics, telemetry, crash reporting, or coordinate uploads.

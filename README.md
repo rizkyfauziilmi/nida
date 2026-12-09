@@ -32,6 +32,25 @@ Nida (Arabic: **نِدَاء**, “the call”) is a cross-platform desktop comp
 | Windows | — | 🧪 Testing in progress |
 | macOS | — | ⏳ Not tested yet |
 
+## Download
+
+Installers are attached to [GitHub Releases](https://github.com/rizkyfauziilmi/nida/releases). Download the file for your platform:
+
+| Platform | File | Notes |
+| --- | --- | --- |
+| macOS | `Nida_<version>_universal.dmg` | Universal build for Apple Silicon and Intel |
+| Windows | `Nida_<version>_x64-setup.exe` | Recommended for most users; installs per user without admin rights |
+| Windows | `Nida_<version>_x64_en-US.msi` | For managed or enterprise deployment |
+| Linux | `Nida_<version>_amd64.AppImage` | Portable build; run it directly |
+| Linux | `Nida_<version>_amd64.deb` | Debian and Ubuntu |
+| Linux | `Nida-<version>-1.x86_64.rpm` | Fedora and RHEL |
+
+The Windows installers include the WebView2 runtime, so installation does not need an internet connection.
+
+Release builds are not code-signed yet. On macOS, allow the app in **System Settings > Privacy & Security** after the first launch attempt, or right-click > **Open** on older versions, or run `xattr -dr com.apple.quarantine /Applications/Nida.app` if macOS reports the app as damaged. On Windows, SmartScreen may show a warning; choose **More info** > **Run anyway**. Verify that the download came from this repository before bypassing a warning.
+
+The AppImage needs FUSE 2. On Ubuntu install `libfuse2t64`, on Fedora install `fuse-libs`, or run it with `--appimage-extract-and-run`. The `.rpm` package is the better choice on Fedora.
+
 ## At a glance
 
 - **Offline by default:** prayer times and city search use data bundled with the app.
@@ -43,7 +62,8 @@ Nida (Arabic: **نِدَاء**, “the call”) is a cross-platform desktop comp
 
 | Available | Planned |
 | --- | --- |
-| Prayer times for five prayers and sunrise, calculated locally in Rust | Automatic updates and signed releases |
+| Prayer times for five prayers and sunrise, calculated locally in Rust | Code signing for macOS and Windows; automatic updates |
+| Installers for macOS, Windows, and Linux published on GitHub Releases | |
 | First-run setup with offline city search, manual coordinates, and calculation review | Indonesian, English, and Arabic localization |
 | Device location can suggest a nearby bundled city for confirmation (Windows and Linux) | |
 | Today view with next prayer and countdown; tray schedule and controls | |
