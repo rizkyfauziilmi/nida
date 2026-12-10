@@ -404,7 +404,7 @@ belong in code or this contributor guide.
   timestamp URL in `bundle.windows`; put passwords in Secrets.
 - Do not enable `bundle.createUpdaterArtifacts` or add an update check without
   explicit approval. The updater needs its own signing key and privacy review.
-- Keep the Download section in `README.md`, the artifact matrix in
+- Keep the Installations section in `README.md`, the artifact matrix in
   `.github/workflows/release.yml`, and this section in sync when the workflow
   changes. Update Platform testing only from confirmed install results.
 

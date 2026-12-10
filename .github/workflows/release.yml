@@ -126,7 +126,7 @@ jobs:
           tagName: v__VERSION__
           releaseName: Nida v__VERSION__
           releaseBody: |
-            Installers for each platform are attached below. See the Download
+            Installers for each platform are attached below. See the Installations
             section in the README for install notes.
           releaseDraft: true
           prerelease: false
@@ -147,7 +147,7 @@ jobs:
           tagName: v__VERSION__
           releaseName: Nida v__VERSION__
           releaseBody: |
-            Installers for each platform are attached below. See the Download
+            Installers for each platform are attached below. See the Installations
             section in the README for install notes.
           releaseDraft: true
           prerelease: false
