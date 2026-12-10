@@ -1,7 +1,7 @@
-import { ArrowUp, Compass } from "lucide-react";
+import { Compass } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useSettings } from "@/app/settings-context";
-import { KaabaIcon } from "@/components/kaaba-icon";
+import { QiblaReading } from "@/components/qibla-reading";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import {
   Card,
@@ -12,11 +12,7 @@ import {
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { describeError } from "@/lib/errors";
-import {
-  cardinalDirection,
-  getQiblaDirection,
-  normalizeDegrees,
-} from "@/lib/ipc/qibla";
+import { getQiblaDirection } from "@/lib/ipc/qibla";
 
 type QiblaState =
   | { status: "loading" }
@@ -91,46 +87,5 @@ export function QiblaCard() {
         )}
       </CardContent>
     </Card>
-  );
-}
-
-function QiblaReading({ bearingDegrees }: { bearingDegrees: number }) {
-  const bearing = normalizeDegrees(bearingDegrees);
-  const rounded = Math.round(bearing) % 360;
-  const cardinal = cardinalDirection(bearing);
-
-  return (
-    <div className="flex items-center gap-5">
-      <div
-        role="img"
-        aria-label={`Qibla is ${rounded} degrees from true north`}
-        className="relative size-32 shrink-0 rounded-full border border-border/70 bg-secondary/30"
-      >
-        <span className="absolute top-1 left-1/2 -translate-x-1/2 text-[9px] leading-none font-medium tracking-wide text-muted-foreground">
-          N
-        </span>
-        <div
-          className="absolute inset-0"
-          style={{ transform: `rotate(${bearing}deg)` }}
-          aria-hidden="true"
-        >
-          <KaabaIcon
-            className="absolute top-3.5 left-1/2 size-5 text-primary"
-            style={{ transform: `translateX(-50%) rotate(${-bearing}deg)` }}
-          />
-          <ArrowUp className="absolute top-10 left-1/2 size-10 -translate-x-1/2 text-primary" />
-        </div>
-      </div>
-
-      <div>
-        <p className="text-3xl font-semibold tabular-nums">{rounded}°</p>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {cardinal} · from true north
-        </p>
-        <p className="mt-2 text-xs text-muted-foreground">
-          Use a compass to align. This is not a live device heading.
-        </p>
-      </div>
-    </div>
   );
 }

@@ -1,28 +1,23 @@
-import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { useState } from "react";
 import { BrandMark } from "@/components/brand-mark";
 import { CalculationStep } from "@/components/onboarding/calculation-step";
 import { LocationStep } from "@/components/onboarding/location-step";
+import { OnboardingFooter } from "@/components/onboarding/onboarding-footer";
 import { ReviewStep } from "@/components/onboarding/review-step";
-import { Button } from "@/components/ui/button";
+import {
+  ONBOARDING_STEPS,
+  SetupStepper,
+} from "@/components/onboarding/setup-stepper";
 import {
   Card,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
 } from "@/components/ui/card";
 import { toast } from "@/components/ui/toast";
 import { draftToSettings, type OnboardingDraft } from "@/lib/domain/onboarding";
 import { describeError } from "@/lib/errors";
 import type { AppSettings } from "@/lib/ipc/settings";
-import { cn } from "@/lib/utils";
-
-const STEPS = [
-  { id: "location", title: "Location" },
-  { id: "calculation", title: "Calculation" },
-  { id: "review", title: "Review" },
-] as const;
 
 export function OnboardingFlow({
   initial,
@@ -35,7 +30,7 @@ export function OnboardingFlow({
   const [stepIndex, setStepIndex] = useState(0);
   const [submitting, setSubmitting] = useState(false);
 
-  const step = STEPS[stepIndex];
+  const step = ONBOARDING_STEPS[stepIndex];
   const isReview = step.id === "review";
   const canContinue =
     step.id === "location"
@@ -99,45 +94,7 @@ export function OnboardingFlow({
             </CardDescription>
           </div>
 
-          <ol aria-label="Setup steps" className="grid grid-cols-3 gap-2">
-            {STEPS.map((item, index) => {
-              const complete = index < stepIndex;
-              const current = index === stepIndex;
-
-              return (
-                <li
-                  key={item.id}
-                  aria-current={current ? "step" : undefined}
-                  className="flex items-center gap-2"
-                >
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      "flex size-6 shrink-0 items-center justify-center rounded-full border text-xs font-medium",
-                      complete &&
-                        "border-transparent bg-primary text-primary-foreground",
-                      current && "border-foreground text-foreground",
-                      !complete &&
-                        !current &&
-                        "border-border text-muted-foreground",
-                    )}
-                  >
-                    {complete ? <Check className="size-3.5" /> : index + 1}
-                  </span>
-                  <span
-                    className={cn(
-                      "truncate text-xs",
-                      current
-                        ? "font-medium text-foreground"
-                        : "text-muted-foreground",
-                    )}
-                  >
-                    {item.title}
-                  </span>
-                </li>
-              );
-            })}
-          </ol>
+          <SetupStepper stepIndex={stepIndex} />
         </CardHeader>
 
         <CardContent className="flex flex-col gap-5">
@@ -162,41 +119,16 @@ export function OnboardingFlow({
           {step.id === "review" && <ReviewStep draft={draft} />}
         </CardContent>
 
-        <CardFooter className="justify-between gap-3 border-t border-border/60 bg-transparent">
-          <div>
-            {stepIndex > 0 ? (
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => goTo(stepIndex - 1)}
-                disabled={submitting}
-              >
-                <ArrowLeft aria-hidden="true" />
-                Back
-              </Button>
-            ) : null}
-          </div>
-
-          {isReview ? (
-            <Button
-              type="button"
-              onClick={handleSubmit}
-              disabled={submitting || draft.location === null}
-            >
-              {submitting ? "Saving…" : "Start Nida"}
-              {!submitting && <ArrowRight aria-hidden="true" />}
-            </Button>
-          ) : (
-            <Button
-              type="button"
-              onClick={() => goTo(stepIndex + 1)}
-              disabled={!canContinue}
-            >
-              Continue
-              <ArrowRight aria-hidden="true" />
-            </Button>
-          )}
-        </CardFooter>
+        <OnboardingFooter
+          stepIndex={stepIndex}
+          isReview={isReview}
+          submitting={submitting}
+          canContinue={canContinue}
+          canSubmit={draft.location !== null}
+          onBack={() => goTo(stepIndex - 1)}
+          onNext={() => goTo(stepIndex + 1)}
+          onSubmit={handleSubmit}
+        />
       </Card>
     </div>
   );

@@ -1,41 +1,23 @@
-import { Info, RefreshCw, Square } from "lucide-react";
-import { Link } from "react-router";
 import { QiblaCard } from "@/components/qibla-card";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import {
   Empty,
   EmptyDescription,
   EmptyHeader,
   EmptyTitle,
 } from "@/components/ui/empty";
-import { Skeleton } from "@/components/ui/skeleton";
-import {
-  highLatitudeLabel,
-  madhabLabel,
-  methodLabel,
-} from "@/lib/domain/calculation";
-import {
-  describeCountdown,
-  formatClock,
-  nextPrayerIndex,
-} from "@/lib/domain/datetime";
-import { previousPrayer, remindersLabel } from "@/lib/domain/prayer-view";
-import {
-  PRAYER_LABELS,
-  type PrayerTime,
-  type PrayerTimesResponse,
-  type TimeStatus,
-} from "@/lib/ipc/prayer";
+import { nextPrayerIndex } from "@/lib/domain/datetime";
+import { previousPrayer } from "@/lib/domain/prayer-view";
+import type { PrayerTimesResponse } from "@/lib/ipc/prayer";
 import type { AppSettings } from "@/lib/ipc/settings";
-import { cn } from "@/lib/utils";
+import { CalculationMeta } from "./calculation-meta";
+import { CalculationNote } from "./calculation-note";
+import { NextPrayerHero } from "./next-prayer-hero";
+import { PrayerScheduleList } from "./prayer-schedule-list";
+import { ReminderStatus } from "./reminder-status";
+import type { TomorrowState } from "./tomorrow-state";
 
-export type TomorrowState =
-  | { status: "idle" }
-  | { status: "loading" }
-  | { status: "ready"; data: PrayerTimesResponse }
-  | { status: "error"; message: string };
+export { TodaySkeleton } from "./today-skeleton";
+export type { TomorrowState } from "./tomorrow-state";
 
 export function TodayContent({
   data,
@@ -81,258 +63,34 @@ export function TodayContent({
 
   return (
     <>
-      <section
-        aria-label={next ? "Next prayer" : "Prayer status"}
-        className="rounded-xl border border-primary/20 bg-primary/[0.03] p-5"
-      >
-        {hero ? (
-          <>
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                  {next ? "Next prayer" : "Tomorrow"}
-                </p>
-                <p className="mt-1 text-3xl font-semibold tracking-tight">
-                  {PRAYER_LABELS[hero.prayer]}
-                </p>
-              </div>
-              <div className="text-right">
-                <p className="text-2xl font-medium tabular-nums">
-                  <time dateTime={hero.local}>
-                    {formatClock(hero.local, data.timezone)}
-                  </time>
-                </p>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  in {describeCountdown(hero.epochMs, now)}
-                </p>
-              </div>
-            </div>
+      <NextPrayerHero
+        hero={hero}
+        next={next}
+        previous={previous}
+        now={now}
+        timezone={data.timezone}
+        tomorrow={tomorrow}
+        onRetryTomorrow={onRetryTomorrow}
+      />
 
-            <div className="mt-3 flex items-center gap-2">
-              {!next && <Badge variant="outline">Tomorrow</Badge>}
-              {hero.status !== "actual" && <StatusBadge status={hero.status} />}
-            </div>
-
-            <PrayerProgress
-              previous={previous}
-              next={hero}
-              now={now}
-              label={PRAYER_LABELS[hero.prayer]}
-            />
-          </>
-        ) : (
-          <div className="flex flex-col gap-2">
-            <p className="text-lg font-medium">
-              All prayers for today are complete.
-            </p>
-            {tomorrow.status === "loading" && (
-              <p className="text-sm text-muted-foreground">
-                Loading tomorrow's Fajr…
-              </p>
-            )}
-            {tomorrow.status === "error" && (
-              <div className="text-sm text-muted-foreground">
-                <p>Tomorrow's Fajr could not be loaded. {tomorrow.message}</p>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="mt-2"
-                  onClick={onRetryTomorrow}
-                >
-                  <RefreshCw aria-hidden="true" />
-                  Try again
-                </Button>
-              </div>
-            )}
-          </div>
-        )}
-      </section>
-
-      <ul className="overflow-hidden rounded-xl border border-border/70 bg-card">
-        {data.times.map((time, index) => {
-          const isNext = index === nextIndex;
-          const isSunrise = time.prayer === "sunrise";
-          const isPast = time.epochMs <= now && !isNext;
-
-          return (
-            <li
-              key={time.prayer}
-              aria-current={isNext ? "time" : undefined}
-              className={cn(
-                "flex items-center justify-between gap-4 border-b border-l-2 border-border/60 border-l-transparent px-4 py-3 last:border-b-0",
-                isNext && "border-l-primary bg-secondary/40",
-                isPast && !isSunrise && "text-muted-foreground",
-                isSunrise && "text-muted-foreground",
-              )}
-            >
-              <div className="flex min-w-0 items-center gap-2">
-                <span
-                  className={cn(
-                    "text-sm",
-                    isNext ? "font-semibold" : "font-medium",
-                  )}
-                >
-                  {PRAYER_LABELS[time.prayer]}
-                </span>
-                {isSunrise && (
-                  <span className="text-xs text-muted-foreground">
-                    Not a prayer
-                  </span>
-                )}
-                {isNext && <Badge variant="secondary">Next</Badge>}
-                {time.status !== "actual" && (
-                  <StatusBadge status={time.status} />
-                )}
-              </div>
-
-              <p className="text-sm tabular-nums">
-                <time dateTime={time.local}>
-                  {formatClock(time.local, data.timezone)}
-                </time>
-              </p>
-            </li>
-          );
-        })}
-      </ul>
+      <PrayerScheduleList
+        times={data.times}
+        timezone={data.timezone}
+        now={now}
+        nextIndex={nextIndex}
+      />
 
       <QiblaCard />
 
-      {data.notes.length > 0 && (
-        <Alert>
-          <Info aria-hidden="true" />
-          <AlertTitle>Calculation note</AlertTitle>
-          <AlertDescription>
-            <ul className="list-disc space-y-1 pl-4">
-              {data.notes.map((note) => (
-                <li key={note}>{note}</li>
-              ))}
-            </ul>
-          </AlertDescription>
-        </Alert>
-      )}
+      <CalculationNote notes={data.notes} />
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border/70 bg-card px-4 py-3 text-sm">
-        <p className="text-muted-foreground">
-          <span>{remindersLabel(settings.notifications)}</span>
-          {" · "}
-          <span>{settings.adhan.enabled ? "Adhan on" : "Adhan off"}</span>
-        </p>
-        {adhanPlaying ? (
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={onStopAdhan}
-          >
-            <Square aria-hidden="true" />
-            Stop Adhan
-          </Button>
-        ) : (
-          <Link
-            to="/settings?section=reminders"
-            className="rounded-sm text-sm font-medium underline-offset-4 hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-          >
-            Change
-          </Link>
-        )}
-      </div>
-
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-        <p>
-          {methodLabel(settings.calculation.method)} ·{" "}
-          {madhabLabel(settings.calculation.madhab)} ·{" "}
-          {highLatitudeLabel(settings.calculation.highLatitudeRule)}
-        </p>
-        <Link
-          to="/settings?section=calculation"
-          className="rounded-sm font-medium text-foreground underline-offset-4 hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-        >
-          Change calculation
-        </Link>
-      </div>
-    </>
-  );
-}
-
-function PrayerProgress({
-  previous,
-  next,
-  now,
-  label,
-}: {
-  previous: PrayerTime | undefined;
-  next: PrayerTime;
-  now: number;
-  label: string;
-}) {
-  if (!previous) {
-    return null;
-  }
-
-  const total = next.epochMs - previous.epochMs;
-  if (total <= 0) {
-    return null;
-  }
-
-  const ratio = Math.min(1, Math.max(0, (now - previous.epochMs) / total));
-  const percent = Math.round(ratio * 100);
-
-  return (
-    <div
-      role="progressbar"
-      aria-label={`Time from ${PRAYER_LABELS[previous.prayer]} to ${label}`}
-      aria-valuemin={0}
-      aria-valuemax={100}
-      aria-valuenow={percent}
-      aria-valuetext={`${percent}%`}
-      className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-muted"
-    >
-      <div
-        className="h-full rounded-full bg-primary/70 transition-[width] duration-500 motion-reduce:transition-none"
-        style={{ width: `${percent}%` }}
+      <ReminderStatus
+        settings={settings}
+        adhanPlaying={adhanPlaying}
+        onStopAdhan={onStopAdhan}
       />
-    </div>
-  );
-}
 
-export function TodaySkeleton() {
-  return (
-    <div
-      role="status"
-      aria-busy="true"
-      aria-label="Calculating today's prayer times"
-      className="flex flex-col gap-4"
-    >
-      <div className="rounded-xl border border-border/70 bg-card p-5">
-        <Skeleton className="h-3 w-20" />
-        <div className="mt-3 flex items-start justify-between gap-4">
-          <Skeleton className="h-9 w-32" />
-          <Skeleton className="h-8 w-20" />
-        </div>
-        <Skeleton className="mt-3 h-4 w-24" />
-        <Skeleton className="mt-4 h-1.5 w-full" />
-      </div>
-      <div className="overflow-hidden rounded-xl border border-border/70 bg-card">
-        {["fajr", "sunrise", "dhuhr", "asr", "maghrib", "isha"].map((row) => (
-          <div
-            key={row}
-            className="flex items-center justify-between gap-4 border-b border-border/60 px-4 py-3 last:border-b-0"
-          >
-            <Skeleton className="h-4 w-20" />
-            <Skeleton className="h-4 w-12" />
-          </div>
-        ))}
-      </div>
-      <span className="sr-only">Calculating today's prayer times…</span>
-    </div>
-  );
-}
-
-function StatusBadge({ status }: { status: TimeStatus }) {
-  return (
-    <Badge variant={status === "estimated" ? "outline" : "secondary"}>
-      {status === "estimated" ? "Estimated" : "Adjusted"}
-    </Badge>
+      <CalculationMeta calculation={settings.calculation} />
+    </>
   );
 }
