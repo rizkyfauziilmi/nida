@@ -256,7 +256,9 @@ add a fixture and explain the difference in the pull request.
 CI runs two parallel Linux jobs. `Frontend quality` runs typecheck, lint, and
 frontend tests. `Desktop quality` runs Rust formatting, clippy, Rust tests, and
 `pnpm tauri build --no-bundle`, which owns the only frontend build of a run.
-Both are required status checks on `main`.
+Both are required status checks on `main`. See
+[`docs/workflows.md`](docs/workflows.md) for triggers, steps, caches, and the
+release gate.
 
 ### Rust
 
@@ -370,8 +372,9 @@ belong in code or this contributor guide.
 ## Releases
 
 - `.github/workflows/release.yml` builds every platform from a `v*` tag and
-  writes a **draft** GitHub Release. Publish the draft manually only after
-  installing the artifacts on each OS.
+  writes a **draft** GitHub Release. A `verify` job reuses `ci.yml`, so no
+  installer builds until the quality jobs pass. Publish the draft manually only
+  after installing the artifacts on each OS.
 - Keep the version identical in `src-tauri/tauri.conf.json`, `package.json`,
   `src-tauri/Cargo.toml`, and the `nida` package entry in `src-tauri/Cargo.lock`.
   `scripts/check-release-version.mjs` enforces it and rejects a tag that does not match.

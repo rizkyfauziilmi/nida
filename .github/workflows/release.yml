@@ -13,8 +13,13 @@ permissions:
   contents: write
 
 jobs:
+  verify:
+    name: Verify
+    uses: ./.github/workflows/ci.yml
+
   publish:
     name: Build ${{ matrix.name }}
+    needs: verify
     runs-on: ${{ matrix.platform }}
     timeout-minutes: 60
     strategy:
