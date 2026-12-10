@@ -9,7 +9,7 @@ const cargoVersion = read("src-tauri/Cargo.toml").match(
   /^version = "(.+)"$/m,
 )?.[1];
 const cargoLockVersion = read("src-tauri/Cargo.lock").match(
-  /\[\[package\]\]\nname = "nida"\nversion = "(.+)"/,
+  /\[\[package\]\]\r?\nname = "nida"\r?\nversion = "(.+)"/,
 )?.[1];
 
 const versions = {
