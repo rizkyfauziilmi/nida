@@ -224,8 +224,9 @@ Or use `signCommand` when using a cloud HSM.
 ## 7. Release flow
 
 1. Make sure `main` is green.
-2. Bump the version in three places: `src-tauri/tauri.conf.json`,
-   `package.json`, and `src-tauri/Cargo.toml`. The workflow rejects a mismatch.
+2. Bump the version in four places: `src-tauri/tauri.conf.json`,
+   `package.json`, `src-tauri/Cargo.toml`, and the `nida` package entry in
+   `src-tauri/Cargo.lock`. The workflow rejects a mismatch.
 3. Commit `chore: release vX.Y.Z`.
 4. Tag and push:
    ```bash

@@ -368,10 +368,10 @@ belong in code or this contributor guide.
   writes a **draft** GitHub Release. Publish the draft manually only after
   installing the artifacts on each OS.
 - Keep the version identical in `src-tauri/tauri.conf.json`, `package.json`,
-  and `src-tauri/Cargo.toml`. `scripts/check-release-version.mjs` enforces it
-  and rejects a tag that does not match.
+  `src-tauri/Cargo.toml`, and the `nida` package entry in `src-tauri/Cargo.lock`.
+  `scripts/check-release-version.mjs` enforces it and rejects a tag that does not match.
 - When a change modifies the application, increment its SemVer version in all
-  three files in the same change. Use a patch increment by default; use a minor
+  four files in the same change. Use a patch increment by default; use a minor
   or major increment when the user requests it or the change warrants it.
   Do not increment versions for documentation-only changes unless requested.
 - Write release notes by following [`docs/release-notes-template.md`](docs/release-notes-template.md).

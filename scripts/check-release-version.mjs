@@ -8,11 +8,15 @@ const packageJson = JSON.parse(read("package.json"));
 const cargoVersion = read("src-tauri/Cargo.toml").match(
   /^version = "(.+)"$/m,
 )?.[1];
+const cargoLockVersion = read("src-tauri/Cargo.lock").match(
+  /\[\[package\]\]\nname = "nida"\nversion = "(.+)"/,
+)?.[1];
 
 const versions = {
   "src-tauri/tauri.conf.json": config.version,
   "package.json": packageJson.version,
   "src-tauri/Cargo.toml": cargoVersion,
+  "src-tauri/Cargo.lock": cargoLockVersion,
 };
 
 let failed = false;
