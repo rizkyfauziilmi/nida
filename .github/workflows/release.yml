@@ -13,9 +13,15 @@ permissions:
   contents: write
 
 jobs:
+  verify:
+    name: Verify
+    uses: ./.github/workflows/ci.yml
+
   publish:
     name: Build ${{ matrix.name }}
+    needs: verify
     runs-on: ${{ matrix.platform }}
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -67,15 +73,14 @@ jobs:
         with:
           workspaces: src-tauri
 
-      - name: Install JavaScript dependencies
-        run: pnpm install --frozen-lockfile
-
       - name: Verify version consistency
         run: node scripts/check-release-version.mjs
 
+      - name: Install JavaScript dependencies
+        run: pnpm install --frozen-lockfile
+
       # Signing is off until certificates exist. Enable in a later phase by
-      # setting the repository variables and secrets documented in
-      # docs/release-plan.md.
+      # setting the repository variables and secrets documented in AGENTS.md.
       - name: Import Apple certificate
         if: matrix.platform == 'macos-latest' && vars.MACOS_SIGNING == 'true'
         env:

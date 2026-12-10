@@ -253,6 +253,13 @@ add a fixture and explain the difference in the pull request.
 
 ## Testing
 
+CI runs two parallel Linux jobs. `Frontend quality` runs typecheck, lint, and
+frontend tests. `Desktop quality` runs Rust formatting, clippy, Rust tests, and
+`pnpm tauri build --no-bundle`, which owns the only frontend build of a run.
+Both are required status checks on `main`. See
+[`docs/workflows.md`](docs/workflows.md) for triggers, steps, caches, and the
+release gate.
+
 ### Rust
 
 - Add unit tests in a `#[cfg(test)]` module next to the code, or under
@@ -365,8 +372,9 @@ belong in code or this contributor guide.
 ## Releases
 
 - `.github/workflows/release.yml` builds every platform from a `v*` tag and
-  writes a **draft** GitHub Release. Publish the draft manually only after
-  installing the artifacts on each OS.
+  writes a **draft** GitHub Release. A `verify` job reuses `ci.yml`, so no
+  installer builds until the quality jobs pass. Publish the draft manually only
+  after installing the artifacts on each OS.
 - Keep the version identical in `src-tauri/tauri.conf.json`, `package.json`,
   `src-tauri/Cargo.toml`, and the `nida` package entry in `src-tauri/Cargo.lock`.
   `scripts/check-release-version.mjs` enforces it and rejects a tag that does not match.
@@ -392,13 +400,13 @@ belong in code or this contributor guide.
   `APPLE_SIGNING_IDENTITY`, `APPLE_ID`, `APPLE_PASSWORD`, and `APPLE_TEAM_ID`
   are required before enabling macOS signing. A notarized build also needs the
   Developer ID Application certificate.
-- Windows signing needs a certificate chosen in `docs/release-plan.md`. Put the
-  thumbprint and timestamp URL in `bundle.windows`; put passwords in Secrets.
+- Windows signing needs a code-signing certificate. Put the thumbprint and
+  timestamp URL in `bundle.windows`; put passwords in Secrets.
 - Do not enable `bundle.createUpdaterArtifacts` or add an update check without
   explicit approval. The updater needs its own signing key and privacy review.
-- Keep the Download section in `README.md`, the artifacts listed in
-  `docs/release-plan.md`, and this section in sync when the workflow changes.
-  Update Platform testing only from confirmed install results.
+- Keep the Download section in `README.md`, the artifact matrix in
+  `.github/workflows/release.yml`, and this section in sync when the workflow
+  changes. Update Platform testing only from confirmed install results.
 
 ## Security and privacy
 
