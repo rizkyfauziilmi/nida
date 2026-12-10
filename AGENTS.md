@@ -253,6 +253,11 @@ add a fixture and explain the difference in the pull request.
 
 ## Testing
 
+CI runs two parallel Linux jobs. `Frontend quality` runs typecheck, lint, and
+frontend tests. `Desktop quality` runs Rust formatting, clippy, Rust tests, and
+`pnpm tauri build --no-bundle`, which owns the only frontend build of a run.
+Both are required status checks on `main`.
+
 ### Rust
 
 - Add unit tests in a `#[cfg(test)]` module next to the code, or under
@@ -392,13 +397,13 @@ belong in code or this contributor guide.
   `APPLE_SIGNING_IDENTITY`, `APPLE_ID`, `APPLE_PASSWORD`, and `APPLE_TEAM_ID`
   are required before enabling macOS signing. A notarized build also needs the
   Developer ID Application certificate.
-- Windows signing needs a certificate chosen in `docs/release-plan.md`. Put the
-  thumbprint and timestamp URL in `bundle.windows`; put passwords in Secrets.
+- Windows signing needs a code-signing certificate. Put the thumbprint and
+  timestamp URL in `bundle.windows`; put passwords in Secrets.
 - Do not enable `bundle.createUpdaterArtifacts` or add an update check without
   explicit approval. The updater needs its own signing key and privacy review.
-- Keep the Download section in `README.md`, the artifacts listed in
-  `docs/release-plan.md`, and this section in sync when the workflow changes.
-  Update Platform testing only from confirmed install results.
+- Keep the Download section in `README.md`, the artifact matrix in
+  `.github/workflows/release.yml`, and this section in sync when the workflow
+  changes. Update Platform testing only from confirmed install results.
 
 ## Security and privacy
 
