@@ -28,9 +28,11 @@ Nida (Arabic: **نِدَاء**, “the call”) is a cross-platform desktop comp
 
 | OS | Environment | Testing status |
 | --- | --- | --- |
-| Linux | Fedora 45 Workstation | ✅ Tested |
-| Windows | — | 🧪 Testing in progress |
+| Linux | Fedora 45 Workstation; Fedora KDE Plasma (VM) | ✅ Tested |
+| Windows | Windows 10 (VM) | ✅ Tested |
 | macOS | — | ⏳ Not tested yet |
+
+Windows 11 testing is in progress.
 
 ## Download
 
