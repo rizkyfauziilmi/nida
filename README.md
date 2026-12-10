@@ -24,6 +24,21 @@ Nida (Arabic: **نِدَاء**, “the call”) is a cross-platform desktop comp
 
 > **Early development:** features and interfaces may change. Nida is for Windows 10 or newer, macOS, and Linux desktops; there is no mobile build.
 
+## Table of contents
+
+- [Platform testing](#platform-testing)
+- [Installations](#installations)
+- [At a glance](#at-a-glance)
+- [Features](#features)
+- [Try it locally](#try-it-locally)
+- [Development commands](#development-commands)
+- [Settings](#settings)
+- [Privacy](#privacy)
+- [Prayer-time accuracy](#prayer-time-accuracy)
+- [Contributing](#contributing)
+- [License](#license)
+- [Credits](#credits)
+
 ### Platform testing
 
 | OS | Environment | Testing status |
@@ -34,7 +49,7 @@ Nida (Arabic: **نِدَاء**, “the call”) is a cross-platform desktop comp
 
 Windows 11 testing is in progress.
 
-## Download
+## Installations
 
 Installers are attached to [GitHub Releases](https://github.com/rizkyfauziilmi/nida/releases). Download the file for your platform:
 
