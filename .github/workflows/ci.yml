@@ -20,6 +20,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Verify version consistency
+        run: node scripts/check-release-version.mjs
+
       - name: Install Linux dependencies
         run: |
           sudo apt-get update

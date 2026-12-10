@@ -20,13 +20,19 @@ function run(command, args) {
 }
 
 try {
-  // Trim the transparent margin, then center the logo on a 1024px square.
+  // Ignore near-transparent export noise, then give the cropped logo a small
+  // safety margin so it stays legible without touching the icon canvas edge.
   run("magick", [
     source,
+    "-channel",
+    "A",
+    "-threshold",
+    "5%",
+    "+channel",
     "-trim",
     "+repage",
     "-resize",
-    "1024x1024",
+    "944x944",
     "-background",
     "none",
     "-gravity",

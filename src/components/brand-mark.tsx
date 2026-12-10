@@ -5,7 +5,7 @@ export function BrandMark() {
       src="/only-logo.png"
       alt=""
       aria-hidden="true"
-      className="size-12 shrink-0"
+      className="size-8 shrink-0"
     />
   );
 }
