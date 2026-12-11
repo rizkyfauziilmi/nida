@@ -1,9 +1,9 @@
 import { Play, Square } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
+import { usePreviewAdhan, useStopAdhan } from "@/hooks/queries/desktop";
 import { useAdhanPlaying } from "@/hooks/use-adhan-playing";
 import { describeError } from "@/lib/errors";
-import { previewAdhan, stopAdhan } from "@/lib/ipc/desktop";
 import { notifyError } from "@/lib/notify";
 
 export function AdhanPreview({
@@ -15,12 +15,13 @@ export function AdhanPreview({
   enabled: boolean;
   onVolumeChange: (volume: number) => void;
 }) {
-  const { playing, setPlaying } = useAdhanPlaying();
+  const { playing } = useAdhanPlaying();
+  const previewAdhan = usePreviewAdhan();
+  const stopAdhan = useStopAdhan();
 
   const handlePreview = async () => {
     try {
-      await previewAdhan(volume);
-      setPlaying(true);
+      await previewAdhan.mutateAsync(volume);
     } catch (error) {
       notifyError("Could not preview the Adhan", {
         description: describeError(error),
@@ -30,8 +31,7 @@ export function AdhanPreview({
 
   const handleStop = async () => {
     try {
-      await stopAdhan();
-      setPlaying(false);
+      await stopAdhan.mutateAsync();
     } catch (error) {
       notifyError("Could not stop the Adhan", {
         description: describeError(error),

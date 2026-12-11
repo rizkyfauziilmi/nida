@@ -71,14 +71,20 @@ of inventing a workaround.
   calculation, review). Keep pure draft logic in `src/lib/domain/onboarding.ts`.
 - `src/routes/` — routed pages (`today.tsx`, `settings.tsx`, `credits.tsx`).
   They hold containers and views only. Credits data lives in `credits-data.ts`.
-  Pages read settings from the context and call typed wrappers from
-  `src/lib/ipc`, never `invoke` directly.
+  Pages read settings from the context and call typed query hooks under
+  `src/hooks/queries`, never `invoke` directly.
 - `src/components/today/` — today page subcomponents (`today-content.tsx`).
 - `src/hooks/` — reusable React hooks (`use-now.ts`, `use-adhan-playing.ts`,
   `use-debounced-value.ts`, `use-settings-draft.ts`).
+- `src/hooks/queries/` — TanStack Query hooks for IPC reads and writes
+  (`settings.ts`, `prayer.ts`, `qibla.ts`, `locations.ts`, `desktop.ts`,
+  `logs.ts`). Keep command-specific cache keys in `src/lib/query/keys.ts`.
+- `src/lib/query/` — shared QueryClient and cache keys. `client.ts` disables
+  retries and window-focus refetching because IPC is local and deterministic.
 - `src/lib/ipc/` — typed IPC wrappers for Tauri commands (`settings.ts`,
   `locations.ts`, `prayer.ts`, `qibla.ts`, `logs.ts`, `desktop.ts`). Never call
-  `invoke` outside this folder.
+  `invoke` outside this folder. Add React Query hooks above this layer instead
+  of duplicating fetch state in components.
 - `src/lib/domain/` — pure helpers with no Tauri or React dependency
   (`datetime.ts`, `calculation.ts`, `onboarding.ts`, `prayer-request.ts`,
   `prayer-view.ts`).
@@ -143,7 +149,9 @@ When adding a backend feature:
 4. Register the command in `lib.rs`.
 5. Add a typed frontend wrapper in `src/lib/ipc/` rather than calling `invoke`
    directly from components.
-6. Add the minimum capability/permission required, if any.
+6. Add a query or mutation hook in `src/hooks/queries/` when the command owns
+   UI state. Keep fire-and-forget writes, such as log appends, direct.
+7. Add the minimum capability/permission required, if any.
 
 Prefer official Tauri plugins over custom shell or filesystem code. Keep IPC
 payloads small, typed, and validated on the Rust side.
@@ -277,6 +285,8 @@ release gate.
 - Test files use `*.test.ts` or `*.test.tsx` and live next to the code they
   test.
 - Use Testing Library for behavior, not snapshots alone.
+- Render components that use IPC query hooks through
+  `src/test/render.tsx`, which provides a fresh `QueryClient` per test.
 - Mock Tauri IPC with `mockIPC` from `@tauri-apps/api/mocks`. Never call a real
   backend from a unit test. Reset mocks with `clearMocks` after each test.
 - Tests must be deterministic: no network, no real clock, no real filesystem,

@@ -12,8 +12,8 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { useOpenIssueReport } from "@/hooks/queries/logs";
 import { describeError } from "@/lib/errors";
-import { openIssueReport } from "@/lib/ipc/logs";
 import { notifyError } from "@/lib/notify";
 
 export function ReportBugDialog({
@@ -22,18 +22,20 @@ export function ReportBugDialog({
   variant?: "default" | "outline";
 }) {
   const [open, setOpen] = useState(false);
-  const [reporting, setReporting] = useState(false);
+  const reportIssue = useOpenIssueReport();
 
   const confirm = () => {
     setOpen(false);
-    setReporting(true);
-    void openIssueReport("bug", true)
-      .catch((error: unknown) => {
-        notifyError("Could not open the issue draft", {
-          description: describeError(error),
-        });
-      })
-      .finally(() => setReporting(false));
+    reportIssue.mutate(
+      { kind: "bug", includeLogs: true },
+      {
+        onError: (error) => {
+          notifyError("Could not open the issue draft", {
+            description: describeError(error),
+          });
+        },
+      },
+    );
   };
 
   return (
@@ -44,7 +46,7 @@ export function ReportBugDialog({
             type="button"
             size="sm"
             variant={variant}
-            disabled={reporting}
+            disabled={reportIssue.isPending}
           />
         }
       >

@@ -1,5 +1,5 @@
 import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, test, vi } from "vitest";
@@ -8,6 +8,7 @@ import { toast } from "@/components/ui/toast";
 import type { PrayerTimesResponse } from "@/lib/ipc/prayer";
 import type { AppSettings } from "@/lib/ipc/settings";
 import { TodayRoute } from "@/routes/today";
+import { renderWithQuery } from "@/test/render";
 
 const settings: AppSettings = {
   location: {
@@ -84,7 +85,7 @@ afterEach(() => {
 });
 
 function renderToday() {
-  render(
+  renderWithQuery(
     <MemoryRouter>
       <SettingsProvider
         value={{

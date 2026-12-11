@@ -1,5 +1,5 @@
 import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { OnboardingFlow } from "@/components/onboarding/onboarding-flow";
@@ -7,6 +7,7 @@ import { toast } from "@/components/ui/toast";
 import { freshDraft } from "@/lib/domain/onboarding";
 import type { City } from "@/lib/ipc/locations";
 import type { AppSettings } from "@/lib/ipc/settings";
+import { renderWithQuery } from "@/test/render";
 
 const jakarta: City = {
   id: 1_642_911,
@@ -51,7 +52,9 @@ describe("OnboardingFlow", () => {
       async () => {},
     );
 
-    render(<OnboardingFlow initial={freshDraft()} onSubmit={onSubmit} />);
+    renderWithQuery(
+      <OnboardingFlow initial={freshDraft()} onSubmit={onSubmit} />,
+    );
 
     const continueButton = screen.getByRole("button", { name: /continue/i });
     expect(continueButton).toBeDisabled();
@@ -111,7 +114,7 @@ describe("OnboardingFlow", () => {
     mockCitySearch();
     const user = userEvent.setup();
 
-    render(
+    renderWithQuery(
       <OnboardingFlow
         initial={{
           location: {
@@ -165,7 +168,7 @@ describe("OnboardingFlow", () => {
   test("starts with the first-run onboarding flow", () => {
     mockCitySearch();
 
-    render(
+    renderWithQuery(
       <OnboardingFlow
         initial={freshDraft()}
         onSubmit={vi.fn(async () => {})}
@@ -190,7 +193,7 @@ describe("OnboardingFlow", () => {
       },
     );
 
-    render(
+    renderWithQuery(
       <OnboardingFlow
         initial={{
           location: {

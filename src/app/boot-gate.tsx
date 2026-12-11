@@ -1,5 +1,5 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { RefreshCw } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
 import { BootBrand, BootScreen, RecoveryScreen } from "@/app/boot-screens";
 import { AppRouter } from "@/app/router";
 import { SettingsProvider } from "@/app/settings-context";
@@ -12,72 +12,30 @@ import {
   CardHeader,
 } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
-import { freshDraft, type OnboardingDraft } from "@/lib/domain/onboarding";
+import {
+  useResetSettings,
+  useSaveSettings,
+  useSettingsQuery,
+} from "@/hooks/queries/settings";
+import { freshDraft } from "@/lib/domain/onboarding";
 import { describeError, errorCode } from "@/lib/errors";
 import { setLaunchAtLogin } from "@/lib/ipc/desktop";
-import {
-  type AppSettings,
-  getSettings,
-  resetSettings,
-  saveSettings,
-} from "@/lib/ipc/settings";
+import type { AppSettings } from "@/lib/ipc/settings";
 import { notifyWarning } from "@/lib/notify";
-
-type BootState =
-  | { status: "loading" }
-  | { status: "onboarding"; initial: OnboardingDraft }
-  | { status: "ready"; settings: AppSettings }
-  | { status: "recovery"; message: string }
-  | { status: "error"; message: string };
+import { queryKeys } from "@/lib/query/keys";
 
 export function BootGate() {
-  const [state, setState] = useState<BootState>({ status: "loading" });
-  const requestRef = useRef(0);
-
-  const load = useCallback(() => {
-    const requestId = ++requestRef.current;
-    setState({ status: "loading" });
-
-    getSettings()
-      .then((settings) => {
-        if (requestRef.current !== requestId) {
-          return;
-        }
-
-        setState(
-          settings
-            ? { status: "ready", settings }
-            : { status: "onboarding", initial: freshDraft() },
-        );
-      })
-      .catch((error: unknown) => {
-        if (requestRef.current !== requestId) {
-          return;
-        }
-
-        const code = errorCode(error);
-
-        if (code === "corrupt" || code === "unsupported_version") {
-          setState({ status: "recovery", message: describeError(error) });
-          return;
-        }
-
-        setState({ status: "error", message: describeError(error) });
-      });
-  }, []);
-
-  useEffect(() => {
-    load();
-
-    return () => {
-      requestRef.current += 1;
-    };
-  }, [load]);
+  const queryClient = useQueryClient();
+  const settingsQuery = useSettingsQuery();
+  const saveSettings = useSaveSettings();
+  const resetSettings = useResetSettings();
 
   const persistSettings = async (settings: AppSettings) => {
-    const saved = await saveSettings(settings);
-    if (state.status === "onboarding") {
-      // A refused lauch at login set must not block setup
+    const firstRun = settingsQuery.data == null;
+    const saved = await saveSettings.mutateAsync(settings);
+
+    if (firstRun) {
+      // A refused launch at login set must not block setup.
       try {
         await setLaunchAtLogin(true);
       } catch {
@@ -87,11 +45,16 @@ export function BootGate() {
         });
       }
     }
-    setState({ status: "ready", settings: saved });
+
+    queryClient.setQueryData(queryKeys.settings, saved);
     return saved;
   };
 
-  if (state.status === "loading") {
+  const reset = async () => {
+    await resetSettings.mutateAsync();
+  };
+
+  if (settingsQuery.isPending) {
     return (
       <BootScreen>
         <Spinner />
@@ -100,7 +63,18 @@ export function BootGate() {
     );
   }
 
-  if (state.status === "error") {
+  if (settingsQuery.isError) {
+    const code = errorCode(settingsQuery.error);
+
+    if (code === "corrupt" || code === "unsupported_version") {
+      return (
+        <RecoveryScreen
+          message={describeError(settingsQuery.error)}
+          onReset={reset}
+        />
+      );
+    }
+
     return (
       <BootScreen>
         <Card className="w-full max-w-md">
@@ -109,10 +83,12 @@ export function BootGate() {
             <h1 className="font-heading text-base leading-snug font-medium">
               Nida could not start
             </h1>
-            <CardDescription>{state.message}</CardDescription>
+            <CardDescription>
+              {describeError(settingsQuery.error)}
+            </CardDescription>
           </CardHeader>
           <CardContent>
-            <Button onClick={load}>
+            <Button onClick={() => void settingsQuery.refetch()}>
               <RefreshCw aria-hidden="true" />
               Try again
             </Button>
@@ -122,24 +98,14 @@ export function BootGate() {
     );
   }
 
-  if (state.status === "recovery") {
-    return (
-      <RecoveryScreen
-        message={state.message}
-        onReset={async () => {
-          await resetSettings();
-          setState({ status: "onboarding", initial: freshDraft() });
-        }}
-      />
-    );
-  }
+  const settings = settingsQuery.data;
 
-  if (state.status === "onboarding") {
+  if (settings == null) {
     return (
       <OnboardingFlow
-        initial={state.initial}
-        onSubmit={async (settings) => {
-          await persistSettings(settings);
+        initial={freshDraft()}
+        onSubmit={async (next) => {
+          await persistSettings(next);
         }}
       />
     );
@@ -148,12 +114,9 @@ export function BootGate() {
   return (
     <SettingsProvider
       value={{
-        settings: state.settings,
+        settings,
         save: persistSettings,
-        reset: async () => {
-          await resetSettings();
-          setState({ status: "onboarding", initial: freshDraft() });
-        },
+        reset,
       }}
     >
       <AppRouter />

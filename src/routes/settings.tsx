@@ -7,9 +7,9 @@ import { LogsSection } from "@/components/settings/logs-section";
 import { PrayerTimesSection } from "@/components/settings/prayer-times-section";
 import { RemindersSection } from "@/components/settings/reminders-section";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useOpenIssueReport } from "@/hooks/queries/logs";
 import { useSettingsDraft } from "@/hooks/use-settings-draft";
 import { describeError } from "@/lib/errors";
-import { openIssueReport } from "@/lib/ipc/logs";
 import { notifyError } from "@/lib/notify";
 
 const SECTIONS = [
@@ -44,15 +44,19 @@ export function SettingsRoute() {
     handleLaunchAtLogin,
     handleReset,
   } = useSettingsDraft();
+  const reportIssue = useOpenIssueReport();
 
-  const handleFeatureRequest = async () => {
-    try {
-      await openIssueReport("feature");
-    } catch (error) {
-      notifyError("Could not open the feature request", {
-        description: describeError(error),
-      });
-    }
+  const handleFeatureRequest = () => {
+    reportIssue.mutate(
+      { kind: "feature" },
+      {
+        onError: (error) => {
+          notifyError("Could not open the feature request", {
+            description: describeError(error),
+          });
+        },
+      },
+    );
   };
 
   return (

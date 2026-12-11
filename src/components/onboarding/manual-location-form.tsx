@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { TimezoneCombobox } from "@/components/onboarding/timezone-combobox";
 import { Button } from "@/components/ui/button";
@@ -10,15 +10,14 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { useTimezones } from "@/hooks/queries/locations";
+import { useQueryErrorToast } from "@/hooks/use-query-error-toast";
 import {
   locationFromManualInput,
   type ManualLocationInput,
   manualLocationSchema,
 } from "@/lib/domain/onboarding";
-import { describeError } from "@/lib/errors";
-import { listTimezones } from "@/lib/ipc/locations";
 import type { LocationSelection } from "@/lib/ipc/settings";
-import { notifyError } from "@/lib/notify";
 
 function defaultTimezone(): string {
   try {
@@ -35,7 +34,10 @@ export function ManualLocationForm({
   initial: LocationSelection | null;
   onSelect: (location: LocationSelection) => void;
 }) {
-  const [timezones, setTimezones] = useState<string[]>([]);
+  const timezonesQuery = useTimezones();
+  const timezones = timezonesQuery.data ?? [];
+
+  useQueryErrorToast(timezonesQuery.error, "Could not load timezones");
 
   const form = useForm<ManualLocationInput>({
     resolver: zodResolver(manualLocationSchema),
@@ -53,28 +55,6 @@ export function ManualLocationForm({
       timezone: initial?.timezone ?? defaultTimezone(),
     });
   }, [form, initial]);
-
-  useEffect(() => {
-    let active = true;
-
-    listTimezones()
-      .then((zones) => {
-        if (active) {
-          setTimezones(zones);
-        }
-      })
-      .catch((error: unknown) => {
-        if (active) {
-          notifyError("Could not load timezones", {
-            description: describeError(error),
-          });
-        }
-      });
-
-    return () => {
-      active = false;
-    };
-  }, []);
 
   const onSubmit = (values: ManualLocationInput) => {
     const result = locationFromManualInput(values);

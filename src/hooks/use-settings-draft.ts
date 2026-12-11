@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSettings } from "@/app/settings-context";
 import { toast } from "@/components/ui/toast";
+import { useLaunchAtLogin, useSetLaunchAtLogin } from "@/hooks/queries/desktop";
+import { useQueryErrorToast } from "@/hooks/use-query-error-toast";
 import { savedSettingsTitle } from "@/lib/domain/settings";
 import { describeError } from "@/lib/errors";
-import { getLaunchAtLogin, setLaunchAtLogin } from "@/lib/ipc/desktop";
 import type {
   AdhanPreferences,
   AppSettings,
@@ -30,8 +31,16 @@ export function useSettingsDraft() {
   const savingPromiseRef = useRef<Promise<void> | null>(null);
   const discardRef = useRef(false);
   const [resetting, setResetting] = useState(false);
-  const [launchAtLogin, setLaunchAtLoginState] = useState<boolean | null>(null);
-  const [launchSaving, setLaunchSaving] = useState(false);
+  const launchAtLoginQuery = useLaunchAtLogin();
+  const setLaunchAtLogin = useSetLaunchAtLogin();
+  const launchAtLogin = launchAtLoginQuery.isError
+    ? false
+    : (launchAtLoginQuery.data ?? null);
+
+  useQueryErrorToast(
+    launchAtLoginQuery.error,
+    "Could not check launch at login",
+  );
 
   const flush = useCallback((): Promise<void> => {
     if (savingRef.current) {
@@ -176,29 +185,6 @@ export function useSettingsDraft() {
   );
 
   useEffect(() => {
-    let cancelled = false;
-
-    getLaunchAtLogin()
-      .then((enabled) => {
-        if (!cancelled) {
-          setLaunchAtLoginState(enabled);
-        }
-      })
-      .catch((error) => {
-        if (!cancelled) {
-          setLaunchAtLoginState(false);
-          notifyError("Could not check launch at login", {
-            description: describeError(error),
-          });
-        }
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  useEffect(() => {
     return () => {
       if (pendingRef.current !== null) {
         window.clearTimeout(pendingRef.current);
@@ -212,15 +198,13 @@ export function useSettingsDraft() {
   }, [flush]);
 
   const handleLaunchAtLogin = async (next: boolean) => {
-    setLaunchSaving(true);
-
     try {
       const loadingToast = {
         id: "settings-save",
         title: `Turning launch at login ${next ? "on" : "off"}…`,
         priority: "low" as const,
       };
-      const enabled = await toast.promise(setLaunchAtLogin(next), {
+      const enabled = await toast.promise(setLaunchAtLogin.mutateAsync(next), {
         loading: loadingToast,
         success: (value: boolean) => ({
           title:
@@ -239,7 +223,6 @@ export function useSettingsDraft() {
           timeout: 8000,
         }),
       });
-      setLaunchAtLoginState(enabled);
 
       if (enabled !== next) {
         notifyWarning("Launch at login not changed", {
@@ -249,8 +232,6 @@ export function useSettingsDraft() {
       }
     } catch {
       // The promise toast already reports the error.
-    } finally {
-      setLaunchSaving(false);
     }
   };
 
@@ -279,7 +260,7 @@ export function useSettingsDraft() {
     draft,
     resetting,
     launchAtLogin,
-    launchSaving,
+    launchSaving: setLaunchAtLogin.isPending,
     updateCalculation,
     updateLocation,
     updateNotifications,

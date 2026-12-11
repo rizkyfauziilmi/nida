@@ -1,10 +1,11 @@
 import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, test } from "vitest";
 import { BootGate } from "@/app/boot-gate";
 import { ThemeProvider } from "@/components/theme-provider";
 import type { AppSettings } from "@/lib/ipc/settings";
+import { renderWithQuery } from "@/test/render";
 
 const settings: AppSettings = {
   location: {
@@ -101,7 +102,7 @@ afterEach(() => {
 });
 
 function renderBootGate() {
-  render(
+  renderWithQuery(
     <ThemeProvider>
       <BootGate />
     </ThemeProvider>,

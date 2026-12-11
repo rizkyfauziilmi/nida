@@ -1,5 +1,4 @@
 import { Compass } from "lucide-react";
-import { useEffect, useState } from "react";
 import { useSettings } from "@/app/settings-context";
 import { QiblaReading } from "@/components/qibla-reading";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -11,39 +10,13 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useQiblaDirection } from "@/hooks/queries/qibla";
 import { describeError } from "@/lib/errors";
-import { getQiblaDirection } from "@/lib/ipc/qibla";
-
-type QiblaState =
-  | { status: "loading" }
-  | { status: "error"; message: string }
-  | { status: "ready"; bearingDegrees: number };
 
 export function QiblaCard() {
   const { settings } = useSettings();
   const { latitude, longitude } = settings.location;
-  const [state, setState] = useState<QiblaState>({ status: "loading" });
-
-  useEffect(() => {
-    let cancelled = false;
-    setState({ status: "loading" });
-
-    getQiblaDirection({ latitude, longitude })
-      .then(({ bearingDegrees }) => {
-        if (!cancelled) {
-          setState({ status: "ready", bearingDegrees });
-        }
-      })
-      .catch((error: unknown) => {
-        if (!cancelled) {
-          setState({ status: "error", message: describeError(error) });
-        }
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [latitude, longitude]);
+  const query = useQiblaDirection({ latitude, longitude });
 
   return (
     <Card>
@@ -60,7 +33,7 @@ export function QiblaCard() {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        {state.status === "loading" && (
+        {query.isPending && (
           <div
             role="status"
             aria-busy="true"
@@ -75,15 +48,15 @@ export function QiblaCard() {
           </div>
         )}
 
-        {state.status === "error" && (
+        {query.isError && (
           <Alert variant="destructive">
             <AlertTitle>Qibla direction could not be calculated</AlertTitle>
-            <AlertDescription>{state.message}</AlertDescription>
+            <AlertDescription>{describeError(query.error)}</AlertDescription>
           </Alert>
         )}
 
-        {state.status === "ready" && (
-          <QiblaReading bearingDegrees={state.bearingDegrees} />
+        {query.data && (
+          <QiblaReading bearingDegrees={query.data.bearingDegrees} />
         )}
       </CardContent>
     </Card>

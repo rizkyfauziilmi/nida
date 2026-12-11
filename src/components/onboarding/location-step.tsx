@@ -6,13 +6,14 @@ import { ManualLocationForm } from "@/components/onboarding/manual-location-form
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useNearestCity } from "@/hooks/queries/locations";
 import {
   deviceCoordinates,
   isGeolocationFailure,
 } from "@/lib/browser/geolocation";
 import { coordinatesLabel, locationFromCity } from "@/lib/domain/onboarding";
 import { describeError } from "@/lib/errors";
-import { type NearbyCity, nearestCity } from "@/lib/ipc/locations";
+import type { NearbyCity } from "@/lib/ipc/locations";
 import type { LocationSelection } from "@/lib/ipc/settings";
 import { notifyError } from "@/lib/notify";
 
@@ -36,7 +37,7 @@ export function LocationStep({
   autoFocusSearch?: boolean;
 }) {
   const defaultTab = value && value.cityId === null ? "manual" : "search";
-  const [detecting, setDetecting] = useState(false);
+  const nearestCity = useNearestCity();
   const [suggestion, setSuggestion] = useState<LocationSuggestionState | null>(
     null,
   );
@@ -47,23 +48,20 @@ export function LocationStep({
   };
 
   const detectLocation = async () => {
-    setDetecting(true);
     setSuggestion(null);
 
     try {
       const coordinates = await deviceCoordinates();
-      const nearby = await nearestCity(
-        coordinates.latitude,
-        coordinates.longitude,
-      );
+      const nearby = await nearestCity.mutateAsync({
+        latitude: coordinates.latitude,
+        longitude: coordinates.longitude,
+      });
       setSuggestion({ nearby, accuracy: coordinates.accuracy });
     } catch (error) {
       const geolocationFailure = isGeolocationFailure(error);
       notifyError("Could not use your location", {
         description: geolocationFailure ? error.message : describeError(error),
       });
-    } finally {
-      setDetecting(false);
     }
   };
 
@@ -100,10 +98,16 @@ export function LocationStep({
             type="button"
             variant="outline"
             onClick={detectLocation}
-            disabled={detecting}
+            disabled={nearestCity.isPending}
           >
-            {detecting ? <Spinner /> : <LocateFixed aria-hidden="true" />}
-            {detecting ? "Finding nearest city…" : "Use my location"}
+            {nearestCity.isPending ? (
+              <Spinner />
+            ) : (
+              <LocateFixed aria-hidden="true" />
+            )}
+            {nearestCity.isPending
+              ? "Finding nearest city…"
+              : "Use my location"}
           </Button>
           <p className="text-xs text-muted-foreground">
             Uses your system location service. Nida does not upload your

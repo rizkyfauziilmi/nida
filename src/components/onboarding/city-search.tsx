@@ -12,17 +12,13 @@ import {
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { InputGroupAddon } from "@/components/ui/input-group";
 import { Spinner } from "@/components/ui/spinner";
+import { useCitySearch } from "@/hooks/queries/locations";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
+import { useQueryErrorToast } from "@/hooks/use-query-error-toast";
 import { locationFromCity } from "@/lib/domain/onboarding";
-import { describeError } from "@/lib/errors";
-import {
-  type City,
-  cityDetail,
-  cityLabel,
-  searchCities,
-} from "@/lib/ipc/locations";
+import { type City, cityDetail, cityLabel } from "@/lib/ipc/locations";
 import type { LocationSelection } from "@/lib/ipc/settings";
-import { notifyError } from "@/lib/notify";
+
 export function CitySearch({
   selected,
   onSelect,
@@ -36,38 +32,13 @@ export function CitySearch({
     selected?.cityId != null ? selected.label : "",
   );
   const debouncedQuery = useDebouncedValue(query, 180);
-  const [results, setResults] = useState<City[]>([]);
-  const [total, setTotal] = useState(0);
-  const [loading, setLoading] = useState(true);
+  const search = useCitySearch(debouncedQuery);
+  const results = search.isError ? [] : (search.data?.cities ?? []);
+  const total = search.isError ? 0 : (search.data?.total ?? 0);
+  const loading = search.isFetching;
   const [value, setValue] = useState<City | null>(null);
 
-  useEffect(() => {
-    let active = true;
-    setLoading(true);
-
-    searchCities(debouncedQuery)
-      .then((result) => {
-        if (active) {
-          setResults(result.cities);
-          setTotal(result.total);
-          setLoading(false);
-        }
-      })
-      .catch((searchError: unknown) => {
-        if (active) {
-          setResults([]);
-          setTotal(0);
-          notifyError("City search failed", {
-            description: describeError(searchError),
-          });
-          setLoading(false);
-        }
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [debouncedQuery]);
+  useQueryErrorToast(search.error, "City search failed");
 
   useEffect(() => {
     setQuery(selected?.cityId != null ? selected.label : "");

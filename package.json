@@ -1,7 +1,7 @@
 {
   "name": "nida",
   "private": true,
-  "version": "0.1.12",
+  "version": "0.1.13",
   "type": "module",
   "packageManager": "pnpm@12.26.0",
   "scripts": {
@@ -24,6 +24,7 @@
     "@fontsource-variable/geist": "^5.3.0",
     "@hookform/resolvers": "^7.0.12",
     "@tailwindcss/vite": "^4.3.5",
+    "@tanstack/react-query": "5.108.7",
     "@tauri-apps/api": "^2",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
