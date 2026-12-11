@@ -52,32 +52,68 @@ export function deviceCoordinates(
   }
 
   return new Promise((resolve, reject) => {
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        const result = {
-          latitude: position.coords.latitude,
-          longitude: position.coords.longitude,
-          accuracy: Number.isFinite(position.coords.accuracy)
-            ? position.coords.accuracy
-            : null,
-        };
-        void appendLog(
-          "debug",
-          "locations",
-          "Device coordinates received",
-          result,
-        ).catch(() => undefined);
-        resolve(result);
-      },
-      (error) => {
-        const geolocationFailure = failure(codeFor(error));
-        void appendLog("warn", "locations", "Device location lookup failed", {
-          code: geolocationFailure.code,
-        }).catch(() => undefined);
-        reject(geolocationFailure);
-      },
-      { enableHighAccuracy: true, timeout: timeoutMs, maximumAge: 0 },
-    );
+    let settled = false;
+    const timeout = setTimeout(() => {
+      if (settled) {
+        return;
+      }
+
+      settled = true;
+      const geolocationFailure = failure("timeout");
+      void appendLog("warn", "locations", "Device location lookup failed", {
+        code: geolocationFailure.code,
+      }).catch(() => undefined);
+      reject(geolocationFailure);
+    }, timeoutMs);
+
+    const finish = () => {
+      settled = true;
+      clearTimeout(timeout);
+    };
+
+    try {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          if (settled) {
+            return;
+          }
+
+          finish();
+          const result = {
+            latitude: position.coords.latitude,
+            longitude: position.coords.longitude,
+            accuracy: Number.isFinite(position.coords.accuracy)
+              ? position.coords.accuracy
+              : null,
+          };
+          void appendLog(
+            "debug",
+            "locations",
+            "Device coordinates received",
+            result,
+          ).catch(() => undefined);
+          resolve(result);
+        },
+        (error) => {
+          if (settled) {
+            return;
+          }
+
+          finish();
+          const geolocationFailure = failure(codeFor(error));
+          void appendLog("warn", "locations", "Device location lookup failed", {
+            code: geolocationFailure.code,
+          }).catch(() => undefined);
+          reject(geolocationFailure);
+        },
+        { enableHighAccuracy: true, timeout: timeoutMs, maximumAge: 0 },
+      );
+    } catch (error) {
+      if (!settled) {
+        finish();
+        reject(error);
+      }
+    }
   });
 }
 
