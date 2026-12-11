@@ -114,6 +114,10 @@ describe("TodayRoute", () => {
       if (command === "get_qibla_direction") {
         return { bearingDegrees: 295.154 };
       }
+
+      if (command === "adhan_playing") {
+        return false;
+      }
     });
 
     renderToday();
@@ -270,6 +274,10 @@ describe("TodayRoute", () => {
 
       if (command === "get_qibla_direction") {
         throw new Error("Latitude is out of range.");
+      }
+
+      if (command === "adhan_playing") {
+        return false;
       }
     });
 

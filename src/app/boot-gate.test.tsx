@@ -91,6 +91,14 @@ function mockBackend(overrides: {
       return null;
     }
 
+    if (command === "adhan_playing") {
+      return false;
+    }
+
+    if (command === "get_launch_at_login") {
+      return false;
+    }
+
     return undefined;
   });
 }
@@ -163,6 +171,7 @@ describe("BootGate", () => {
         launchAtLogin = (payload as { enabled: boolean }).enabled;
         return launchAtLogin;
       }
+      if (command === "adhan_playing") return false;
       return undefined;
     });
 
