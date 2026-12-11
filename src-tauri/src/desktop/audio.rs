@@ -2,7 +2,7 @@
 
 use std::{
     io::Cursor,
-    sync::{Mutex, MutexGuard, mpsc},
+    sync::{Arc, Mutex, MutexGuard, mpsc},
     thread,
 };
 
@@ -24,16 +24,19 @@ enum Command {
 pub struct AdhanPlayer {
     current: Mutex<Option<Playback>>,
     commands: Option<mpsc::Sender<Command>>,
+    changes: mpsc::Sender<()>,
+    change_receiver: Mutex<mpsc::Receiver<()>>,
 }
 
 struct Playback {
-    sink: Sink,
+    sink: Arc<Sink>,
     prayer: Option<Prayer>,
 }
 
 impl Default for AdhanPlayer {
     fn default() -> Self {
         let (commands, receiver) = mpsc::channel();
+        let (changes, change_receiver) = mpsc::channel();
         let commands = thread::Builder::new()
             .name("adhan-audio".to_string())
             .spawn(move || audio_thread(&receiver))
@@ -43,6 +46,8 @@ impl Default for AdhanPlayer {
         Self {
             current: Mutex::new(None),
             commands,
+            changes,
+            change_receiver: Mutex::new(change_receiver),
         }
     }
 }
@@ -67,12 +72,24 @@ impl AdhanPlayer {
             .recv()
             .map_err(|_| "Adhan audio is unavailable".to_string())??;
 
+        let sink = Arc::new(sink);
+        let watcher_sink = sink.clone();
+        let changes = self.changes.clone();
+        thread::Builder::new()
+            .name("nida-adhan-completion".to_string())
+            .spawn(move || {
+                watcher_sink.sleep_until_end();
+                let _ = changes.send(());
+            })
+            .map_err(|error| format!("could not monitor Adhan playback: {error}"))?;
+
         let mut current = self.current();
         if let Some(playback) = current.take() {
             playback.sink.stop();
         }
 
         *current = Some(Playback { sink, prayer });
+        let _ = self.changes.send(());
 
         Ok(())
     }
@@ -81,6 +98,7 @@ impl AdhanPlayer {
         if let Some(playback) = self.current().take() {
             playback.sink.stop();
         }
+        let _ = self.changes.send(());
     }
 
     pub fn is_playing(&self) -> bool {
@@ -105,12 +123,21 @@ impl AdhanPlayer {
             if let Some(playback) = current.take() {
                 playback.sink.stop();
             }
+            let _ = self.changes.send(());
             return;
         }
 
         playback
             .sink
             .set_volume(f32::from(preferences.volume) / 100.0);
+    }
+
+    pub fn wait_for_change(&self) {
+        let _ = self
+            .change_receiver
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner())
+            .recv();
     }
 
     fn current(&self) -> MutexGuard<'_, Option<Playback>> {

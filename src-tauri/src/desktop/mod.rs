@@ -19,7 +19,7 @@ use std::{
     collections::HashSet,
     sync::{
         Arc,
-        atomic::{AtomicBool, Ordering},
+        atomic::{AtomicBool, AtomicU64, Ordering},
     },
     time::Duration,
 };
@@ -45,7 +45,26 @@ use schedule::{TRAY_PRAYERS, TraySchedule};
 /// stay alive without a visible window.
 pub struct DesktopState {
     tray_ready: AtomicBool,
+    settings_revision: AtomicU64,
     audio: Arc<AdhanPlayer>,
+}
+
+struct LoadedDay {
+    date: NaiveDate,
+    timezone: Tz,
+    today: PrayerTimesResponse,
+    tomorrow: Option<PrayerTimesResponse>,
+    notifications: settings::NotificationPreferences,
+    adhan: AdhanPreferences,
+}
+
+fn day_needs_reload(
+    cached_revision: u64,
+    revision: u64,
+    day: &LoadedDay,
+    now: chrono::DateTime<Utc>,
+) -> bool {
+    cached_revision != revision || now.with_timezone(&day.timezone).date_naive() != day.date
 }
 
 struct TrayScheduleItems<R: Runtime> {
@@ -67,6 +86,12 @@ pub(crate) fn stop_audio<R: Runtime>(app: &AppHandle<R>) {
     app.state::<DesktopState>().audio.stop();
 }
 
+pub(crate) fn settings_changed<R: Runtime>(app: &AppHandle<R>) {
+    app.state::<DesktopState>()
+        .settings_revision
+        .fetch_add(1, Ordering::Relaxed);
+}
+
 pub fn setup<R: Runtime>(app: &App<R>) -> Result<(), Box<dyn std::error::Error>> {
     // Reminders are independent of the tray: a session without an appindicator
     // must still get prayer notifications and local Adhan playback.
@@ -75,6 +100,7 @@ pub fn setup<R: Runtime>(app: &App<R>) -> Result<(), Box<dyn std::error::Error>>
     let tray_ready = tray.is_ok();
     let _ = app.manage(DesktopState {
         tray_ready: AtomicBool::new(tray_ready),
+        settings_revision: AtomicU64::new(0),
         audio: audio.clone(),
     });
 
@@ -178,8 +204,8 @@ fn monitor_audio<R: Runtime>(app: AppHandle<R>, audio: Arc<AdhanPlayer>, stop_ad
         .name("nida-audio-monitor".to_string())
         .spawn(move || {
             loop {
+                audio.wait_for_change();
                 let _ = stop_adhan.set_enabled(audio.is_playing());
-                std::thread::sleep(Duration::from_secs(1));
             }
         });
 
@@ -205,16 +231,32 @@ fn spawn_updates<R: Runtime>(
         .spawn(move || {
             let mut last: Option<TraySchedule> = None;
             let mut sent = HashSet::new();
+            let mut cached_day: Option<(u64, Result<LoadedDay, &'static str>)> = None;
 
             loop {
-                let now_ms = Utc::now().timestamp_millis();
-                let day = load_day(&app);
+                let now = Utc::now();
+                let now_ms = now.timestamp_millis();
+                let revision = app
+                    .state::<DesktopState>()
+                    .settings_revision
+                    .load(Ordering::Relaxed);
+                let reload_day = match &cached_day {
+                    Some((cached_revision, Ok(day))) => {
+                        day_needs_reload(*cached_revision, revision, day, now)
+                    }
+                    _ => true,
+                };
+                if reload_day {
+                    cached_day = Some((revision, load_day(&app)));
+                }
+                let Some((_, day)) = cached_day.as_ref() else {
+                    std::thread::sleep(Duration::from_secs(30));
+                    continue;
+                };
 
                 if let Some(items) = &items {
-                    let current = match &day {
-                        Ok((today, tomorrow, _, _)) => {
-                            schedule::build(today, tomorrow.as_ref(), now_ms)
-                        }
+                    let current = match day {
+                        Ok(day) => schedule::build(&day.today, day.tomorrow.as_ref(), now_ms),
                         Err(message) => TraySchedule::unavailable(*message),
                     };
 
@@ -224,17 +266,17 @@ fn spawn_updates<R: Runtime>(
                     }
                 }
 
-                if let Ok((today, tomorrow, notifications, adhan)) = &day {
+                if let Ok(day) = day {
                     for reminder in reminders::due(
-                        today,
-                        tomorrow.as_ref(),
-                        notifications,
-                        adhan,
+                        &day.today,
+                        day.tomorrow.as_ref(),
+                        &day.notifications,
+                        &day.adhan,
                         now_ms,
                         &mut sent,
                     ) {
                         let adhan_started = if reminder.play_adhan {
-                            match audio.play(Some(reminder.prayer), adhan.volume) {
+                            match audio.play(Some(reminder.prayer), day.adhan.volume) {
                                 Ok(()) => {
                                     crate::logs::record(
                                         &app,
@@ -318,17 +360,7 @@ fn notify<R: Runtime>(app: &AppHandle<R>, reminder: &reminders::Reminder, adhan_
     }
 }
 
-fn load_day<R: Runtime>(
-    app: &AppHandle<R>,
-) -> Result<
-    (
-        PrayerTimesResponse,
-        Option<PrayerTimesResponse>,
-        settings::NotificationPreferences,
-        AdhanPreferences,
-    ),
-    &'static str,
-> {
+fn load_day<R: Runtime>(app: &AppHandle<R>) -> Result<LoadedDay, &'static str> {
     let settings = match settings::load_current(app) {
         Ok(Some(settings)) => settings,
         Ok(None) => return Err("Set up Nida to see prayer times"),
@@ -340,13 +372,20 @@ fn load_day<R: Runtime>(
     };
 
     let now = Utc::now();
-    let today = now.with_timezone(&timezone).date_naive();
-    let tomorrow = today.succ_opt();
+    let date = now.with_timezone(&timezone).date_naive();
+    let tomorrow = date.succ_opt();
     let today =
-        prayer::calculate(request(&settings, today)).map_err(|_| "Prayer times unavailable")?;
+        prayer::calculate(request(&settings, date)).map_err(|_| "Prayer times unavailable")?;
     let tomorrow = tomorrow.and_then(|date| prayer::calculate(request(&settings, date)).ok());
 
-    Ok((today, tomorrow, settings.notifications, settings.adhan))
+    Ok(LoadedDay {
+        date,
+        timezone,
+        today,
+        tomorrow,
+        notifications: settings.notifications,
+        adhan: settings.adhan,
+    })
 }
 
 fn request(settings: &AppSettings, date: NaiveDate) -> PrayerTimesRequest {
@@ -424,5 +463,46 @@ pub fn show_main_window<R: Runtime>(app: &AppHandle<R>) {
         let _ = window.unminimize();
         let _ = window.show();
         let _ = window.set_focus();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use chrono::TimeZone;
+
+    fn loaded_day(date: &str) -> LoadedDay {
+        LoadedDay {
+            date: NaiveDate::parse_from_str(date, "%Y-%m-%d").expect("valid date"),
+            timezone: "Asia/Jakarta".parse().expect("valid timezone"),
+            today: PrayerTimesResponse {
+                date: date.to_string(),
+                timezone: "Asia/Jakarta".to_string(),
+                method: crate::prayer::CalculationMethod::MuslimWorldLeague,
+                madhab: crate::prayer::Madhab::Shafi,
+                times: Vec::new(),
+                notes: Vec::new(),
+                reference_latitude: None,
+            },
+            tomorrow: None,
+            notifications: Default::default(),
+            adhan: Default::default(),
+        }
+    }
+
+    #[test]
+    fn cached_day_reloads_when_settings_revision_changes() {
+        let day = loaded_day("2026-12-10");
+        let now = Utc.with_ymd_and_hms(2026, 12, 10, 12, 0, 0).unwrap();
+
+        assert!(day_needs_reload(4, 5, &day, now));
+    }
+
+    #[test]
+    fn cached_day_reloads_at_local_midnight() {
+        let day = loaded_day("2026-12-10");
+        let now = Utc.with_ymd_and_hms(2026, 12, 10, 17, 0, 0).unwrap();
+
+        assert!(day_needs_reload(4, 4, &day, now));
     }
 }
