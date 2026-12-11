@@ -1,5 +1,6 @@
 import { MapPin } from "lucide-react";
 import { useState } from "react";
+import { useMessages } from "@/app/language-context";
 import { LocationStep } from "@/components/onboarding/location-step";
 import { SettingsSection } from "@/components/settings/settings-section";
 import { Button } from "@/components/ui/button";
@@ -13,12 +14,13 @@ export function LocationSection({
   location: LocationSelection;
   onChange: (location: LocationSelection) => void;
 }) {
+  const messages = useMessages();
   const [editing, setEditing] = useState(false);
 
   return (
     <SettingsSection
-      title="Location"
-      description="Prayer times use this place and its timezone."
+      title={messages.settings.location.title}
+      description={messages.settings.location.description}
     >
       <div className="p-5">
         {editing ? (
@@ -39,7 +41,7 @@ export function LocationSection({
                 size="sm"
                 onClick={() => setEditing(false)}
               >
-                Cancel
+                {messages.common.cancel}
               </Button>
             </div>
           </div>
@@ -66,7 +68,7 @@ export function LocationSection({
               size="sm"
               onClick={() => setEditing(true)}
             >
-              Change location
+              {messages.settings.location.change}
             </Button>
           </div>
         )}

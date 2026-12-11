@@ -20,7 +20,7 @@ use super::validate::validate;
 pub const SETTINGS_FILE: &str = "settings.json";
 const SETTINGS_KEY: &str = "settings";
 /// Bump this when the persisted shape changes and add a migration.
-pub const SETTINGS_VERSION: u32 = 4;
+pub const SETTINGS_VERSION: u32 = 5;
 const FIRST_SETTINGS_VERSION: u32 = 1;
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -183,6 +183,7 @@ mod tests {
 
     fn settings() -> AppSettings {
         AppSettings {
+            language: Default::default(),
             location: LocationSelection {
                 city_id: Some(1_642_911),
                 label: "Jakarta, Indonesia".to_string(),
@@ -246,6 +247,10 @@ mod tests {
         legacy_settings
             .as_object_mut()
             .expect("settings should be an object")
+            .remove("language");
+        legacy_settings
+            .as_object_mut()
+            .expect("settings should be an object")
             .remove("notifications");
         legacy_settings
             .as_object_mut()
@@ -271,6 +276,7 @@ mod tests {
             .expect("migrated settings should be stored");
 
         assert_eq!(migrated.calculation.method, CalculationMethod::Egyptian);
+        assert_eq!(migrated.language, super::super::model::Language::En);
         assert_eq!(migrated.notifications, Default::default());
         assert_eq!(stored["version"], json!(SETTINGS_VERSION));
     }

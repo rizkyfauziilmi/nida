@@ -13,8 +13,8 @@ mod validate;
 
 pub use error::{SettingsError, SettingsErrorCode};
 pub use model::{
-    AdhanPreferences, AppSettings, CalculationPreferences, DesktopPreferences, LocationSelection,
-    NotificationPreferences, WindowCloseBehavior,
+    AdhanPreferences, AppSettings, CalculationPreferences, DesktopPreferences, Language,
+    LocationSelection, NotificationPreferences, WindowCloseBehavior,
 };
 
 use tauri::{AppHandle, Runtime};

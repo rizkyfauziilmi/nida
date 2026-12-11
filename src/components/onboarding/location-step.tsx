@@ -1,5 +1,6 @@
 import { LocateFixed, MapPin } from "lucide-react";
 import { useState } from "react";
+import { useMessages } from "@/app/language-context";
 import { CitySearch } from "@/components/onboarding/city-search";
 import { LocationSuggestion } from "@/components/onboarding/location-suggestion";
 import { ManualLocationForm } from "@/components/onboarding/manual-location-form";
@@ -36,6 +37,7 @@ export function LocationStep({
   showHeading?: boolean;
   autoFocusSearch?: boolean;
 }) {
+  const messages = useMessages();
   const defaultTab = value && value.cityId === null ? "manual" : "search";
   const nearestCity = useNearestCity();
   const [suggestion, setSuggestion] = useState<LocationSuggestionState | null>(
@@ -59,8 +61,10 @@ export function LocationStep({
       setSuggestion({ nearby, accuracy: coordinates.accuracy });
     } catch (error) {
       const geolocationFailure = isGeolocationFailure(error);
-      notifyError("Could not use your location", {
-        description: geolocationFailure ? error.message : describeError(error),
+      notifyError(messages.onboarding.locationFailed, {
+        description: geolocationFailure
+          ? error.message
+          : describeError(error, messages.errors.generic),
       });
     }
   };
@@ -84,10 +88,10 @@ export function LocationStep({
       {showHeading && (
         <div>
           <h2 className="text-lg font-semibold tracking-tight">
-            Where do you pray?
+            {messages.onboarding.locationTitle}
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Choose a city or enter coordinates. Search works offline.
+            {messages.onboarding.locationBody}
           </p>
         </div>
       )}
@@ -106,12 +110,11 @@ export function LocationStep({
               <LocateFixed aria-hidden="true" />
             )}
             {nearestCity.isPending
-              ? "Finding nearest city…"
-              : "Use my location"}
+              ? messages.onboarding.findingNearestCity
+              : messages.onboarding.useMyLocation}
           </Button>
           <p className="text-xs text-muted-foreground">
-            Uses your system location service. Nida does not upload your
-            coordinates.
+            {messages.onboarding.locationPrivacy}
           </p>
         </div>
         {suggestion && (
@@ -127,8 +130,12 @@ export function LocationStep({
 
       <Tabs defaultValue={defaultTab} className="gap-4">
         <TabsList className="w-full">
-          <TabsTrigger value="search">Search city</TabsTrigger>
-          <TabsTrigger value="manual">Coordinates</TabsTrigger>
+          <TabsTrigger value="search">
+            {messages.onboarding.searchCityTab}
+          </TabsTrigger>
+          <TabsTrigger value="manual">
+            {messages.onboarding.coordinatesTab}
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="search">

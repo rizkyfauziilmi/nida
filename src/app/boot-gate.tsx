@@ -1,9 +1,12 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { RefreshCw } from "lucide-react";
+import { useState } from "react";
 import { BootBrand, BootScreen, RecoveryScreen } from "@/app/boot-screens";
+import { LanguageProvider, useMessages } from "@/app/language-context";
 import { AppRouter } from "@/app/router";
 import { SettingsProvider } from "@/app/settings-context";
 import { OnboardingFlow } from "@/components/onboarding/onboarding-flow";
+import { useTheme } from "@/components/theme-provider";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -19,16 +22,36 @@ import {
 } from "@/hooks/queries/settings";
 import { freshDraft } from "@/lib/domain/onboarding";
 import { describeError, errorCode } from "@/lib/errors";
+import type { Language } from "@/lib/i18n";
+import { detectLanguage } from "@/lib/i18n";
 import { setLaunchAtLogin } from "@/lib/ipc/desktop";
 import type { AppSettings } from "@/lib/ipc/settings";
 import { notifyWarning } from "@/lib/notify";
 import { queryKeys } from "@/lib/query/keys";
 
 export function BootGate() {
+  const settingsQuery = useSettingsQuery();
+  const [onboardingLanguage, setOnboardingLanguage] = useState(detectLanguage);
+  const language = settingsQuery.data?.language ?? onboardingLanguage;
+
+  return (
+    <LanguageProvider language={language}>
+      <BootGateContent onLanguageChange={setOnboardingLanguage} />
+    </LanguageProvider>
+  );
+}
+
+function BootGateContent({
+  onLanguageChange,
+}: {
+  onLanguageChange: (language: Language) => void;
+}) {
+  const messages = useMessages();
   const queryClient = useQueryClient();
   const settingsQuery = useSettingsQuery();
   const saveSettings = useSaveSettings();
   const resetSettings = useResetSettings();
+  const { theme } = useTheme();
 
   const persistSettings = async (settings: AppSettings) => {
     const firstRun = settingsQuery.data == null;
@@ -39,9 +62,8 @@ export function BootGate() {
       try {
         await setLaunchAtLogin(true);
       } catch {
-        notifyWarning("Launch at login is off", {
-          description:
-            "Nida could not add itself to your startup apps. You can turn it on later in Settings.",
+        notifyWarning(messages.onboarding.launchAtLoginOff, {
+          description: messages.onboarding.launchAtLoginOffBody,
         });
       }
     }
@@ -54,11 +76,23 @@ export function BootGate() {
     await resetSettings.mutateAsync();
   };
 
+  const enableAdhan = async () => {
+    const current = queryClient.getQueryData<AppSettings>(queryKeys.settings);
+    if (!current) {
+      throw new Error(messages.errors.generic);
+    }
+    const saved = await saveSettings.mutateAsync({
+      ...current,
+      adhan: { ...current.adhan, enabled: true },
+    });
+    queryClient.setQueryData(queryKeys.settings, saved);
+  };
+
   if (settingsQuery.isPending) {
     return (
       <BootScreen>
         <Spinner />
-        Opening Nida…
+        {messages.boot.opening}
       </BootScreen>
     );
   }
@@ -69,7 +103,7 @@ export function BootGate() {
     if (code === "corrupt" || code === "unsupported_version") {
       return (
         <RecoveryScreen
-          message={describeError(settingsQuery.error)}
+          message={describeError(settingsQuery.error, messages.errors.generic)}
           onReset={reset}
         />
       );
@@ -81,16 +115,16 @@ export function BootGate() {
           <CardHeader>
             <BootBrand />
             <h1 className="font-heading text-base leading-snug font-medium">
-              Nida could not start
+              {messages.boot.startFailed}
             </h1>
             <CardDescription>
-              {describeError(settingsQuery.error)}
+              {describeError(settingsQuery.error, messages.errors.generic)}
             </CardDescription>
           </CardHeader>
           <CardContent>
             <Button onClick={() => void settingsQuery.refetch()}>
               <RefreshCw aria-hidden="true" />
-              Try again
+              {messages.common.tryAgain}
             </Button>
           </CardContent>
         </Card>
@@ -103,7 +137,9 @@ export function BootGate() {
   if (settings == null) {
     return (
       <OnboardingFlow
-        initial={freshDraft()}
+        initial={freshDraft(theme)}
+        onLanguageChange={onLanguageChange}
+        onEnableAdhan={enableAdhan}
         onSubmit={async (next) => {
           await persistSettings(next);
         }}

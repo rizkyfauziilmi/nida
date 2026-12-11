@@ -1,5 +1,6 @@
 import { ChevronDown } from "lucide-react";
 import { useState } from "react";
+import { useMessages } from "@/app/language-context";
 import { CalculationAdvancedFields } from "@/components/calculation-advanced-fields";
 import { CustomAngleFields } from "@/components/custom-angle-fields";
 import {
@@ -21,9 +22,9 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import {
-  CALCULATION_METHOD_OPTIONS,
-  HIGH_LATITUDE_OPTIONS,
-  MADHAB_OPTIONS,
+  highLatitudeOptions,
+  madhabOptions,
+  methodOptions,
 } from "@/lib/domain/calculation";
 import type { CalculationMethod } from "@/lib/ipc/prayer";
 import type { CalculationPreferences } from "@/lib/ipc/settings";
@@ -60,16 +61,18 @@ export function CalculationFields({
   idPrefix?: string;
   advancedMode?: "inline" | "disclosure";
 }) {
+  const messages = useMessages();
+  const methods = methodOptions(messages);
+  const madhabs = madhabOptions(messages);
+  const highLatitudes = highLatitudeOptions(messages);
   const [angleDraft, setAngleDraft] = useState(() => ({
     fajr: value.customAngles ? String(value.customAngles.fajr) : "",
     isha: value.customAngles ? String(value.customAngles.isha) : "",
   }));
   const [advancedOpen, setAdvancedOpen] = useState(false);
-  const method = CALCULATION_METHOD_OPTIONS.find(
-    (option) => option.value === value.method,
-  );
-  const madhab = MADHAB_OPTIONS.find((option) => option.value === value.madhab);
-  const highLatitude = HIGH_LATITUDE_OPTIONS.find(
+  const method = methods.find((option) => option.value === value.method);
+  const madhab = madhabs.find((option) => option.value === value.madhab);
+  const highLatitude = highLatitudes.find(
     (option) => option.value === value.highLatitudeRule,
   );
   const customAnglesValid = parseAngles(angleDraft) !== null;
@@ -96,10 +99,10 @@ export function CalculationFields({
     <FieldGroup>
       <Field>
         <FieldLabel htmlFor={`${idPrefix}-method`}>
-          Calculation method
+          {messages.calculation.methodLabel}
         </FieldLabel>
         <Select
-          items={CALCULATION_METHOD_OPTIONS}
+          items={methods}
           value={value.method}
           onValueChange={(next) => {
             if (next !== null) {
@@ -116,7 +119,7 @@ export function CalculationFields({
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            {CALCULATION_METHOD_OPTIONS.map((option) => (
+            {methods.map((option) => (
               <SelectItem key={option.value} value={option.value}>
                 {option.label}
               </SelectItem>
@@ -136,9 +139,11 @@ export function CalculationFields({
       )}
 
       <Field>
-        <FieldLabel htmlFor={`${idPrefix}-madhab`}>Asr calculation</FieldLabel>
+        <FieldLabel htmlFor={`${idPrefix}-madhab`}>
+          {messages.calculation.asrLabel}
+        </FieldLabel>
         <Select
-          items={MADHAB_OPTIONS}
+          items={madhabs}
           value={value.madhab}
           onValueChange={(next) => {
             if (next !== null) {
@@ -150,7 +155,7 @@ export function CalculationFields({
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            {MADHAB_OPTIONS.map((option) => (
+            {madhabs.map((option) => (
               <SelectItem key={option.value} value={option.value}>
                 {option.label}
               </SelectItem>
@@ -162,10 +167,10 @@ export function CalculationFields({
 
       <Field>
         <FieldLabel htmlFor={`${idPrefix}-high-latitude`}>
-          High latitude rule
+          {messages.calculation.highLatitudeLabel}
         </FieldLabel>
         <Select
-          items={HIGH_LATITUDE_OPTIONS}
+          items={highLatitudes}
           value={value.highLatitudeRule}
           onValueChange={(next) => {
             if (next !== null) {
@@ -177,7 +182,7 @@ export function CalculationFields({
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            {HIGH_LATITUDE_OPTIONS.map((option) => (
+            {highLatitudes.map((option) => (
               <SelectItem key={option.value} value={option.value}>
                 {option.label}
               </SelectItem>
@@ -196,7 +201,7 @@ export function CalculationFields({
           className="rounded-lg border border-border/70 bg-muted/20 px-4 py-3"
         >
           <CollapsibleTrigger className="group/trigger flex w-full items-center justify-between gap-2 text-left text-sm font-medium select-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">
-            Advanced calculation
+            {messages.calculation.advancedSummary}
             <ChevronDown
               className="size-4 shrink-0 text-muted-foreground transition-transform group-data-[panel-open]/trigger:rotate-180 motion-reduce:transition-none"
               aria-hidden="true"
@@ -204,8 +209,7 @@ export function CalculationFields({
           </CollapsibleTrigger>
           <CollapsibleContent>
             <p className="mt-1 text-xs text-muted-foreground">
-              Polar estimation, rounding, and per-prayer adjustments. Leave
-              these alone unless your community has specific guidance.
+              {messages.calculation.advancedBody}
             </p>
             <div className="mt-4 flex flex-col gap-5">{advancedFields}</div>
           </CollapsibleContent>

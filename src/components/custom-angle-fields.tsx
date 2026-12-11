@@ -1,3 +1,4 @@
+import { useMessages } from "@/app/language-context";
 import {
   Field,
   FieldDescription,
@@ -17,12 +18,14 @@ export function CustomAngleFields({
   valid: boolean;
   onChange: (prayer: "fajr" | "isha", next: string) => void;
 }) {
+  const messages = useMessages();
+
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       {(["fajr", "isha"] as const).map((prayer) => (
         <Field key={prayer} data-invalid={!valid}>
           <FieldLabel htmlFor={`${idPrefix}-angle-${prayer}`}>
-            {prayer === "fajr" ? "Fajr" : "Isha"} angle
+            {messages.calculation.angleLabel(messages.prayers[prayer])}
           </FieldLabel>
           <Input
             id={`${idPrefix}-angle-${prayer}`}
@@ -43,14 +46,14 @@ export function CustomAngleFields({
           id={`${idPrefix}-angle-description`}
           className="sm:col-span-2"
         >
-          Enter both Fajr and Isha twilight angles between 0 and 30 degrees.
+          {messages.calculation.angleHelp}
         </FieldDescription>
       ) : (
         <FieldError
           id={`${idPrefix}-angle-description`}
           className="sm:col-span-2"
         >
-          Enter both Fajr and Isha twilight angles between 0 and 30 degrees.
+          {messages.calculation.angleHelp}
         </FieldError>
       )}
     </div>

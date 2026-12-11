@@ -1,4 +1,5 @@
 import { Compass } from "lucide-react";
+import { useMessages } from "@/app/language-context";
 import { useSettings } from "@/app/settings-context";
 import { QiblaReading } from "@/components/qibla-reading";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -14,6 +15,7 @@ import { useQiblaDirection } from "@/hooks/queries/qibla";
 import { describeError } from "@/lib/errors";
 
 export function QiblaCard() {
+  const messages = useMessages();
   const { settings } = useSettings();
   const { latitude, longitude } = settings.location;
   const query = useQiblaDirection({ latitude, longitude });
@@ -26,18 +28,16 @@ export function QiblaCard() {
             className="size-4 text-muted-foreground"
             aria-hidden="true"
           />
-          Qibla
+          {messages.qibla.title}
         </CardTitle>
-        <CardDescription>
-          Direction to the Kaaba from your saved location.
-        </CardDescription>
+        <CardDescription>{messages.qibla.description}</CardDescription>
       </CardHeader>
       <CardContent>
         {query.isPending && (
           <div
             role="status"
             aria-busy="true"
-            aria-label="Calculating the qibla direction"
+            aria-label={messages.qibla.loading}
             className="flex items-center gap-5"
           >
             <Skeleton className="size-32 rounded-full" />
@@ -50,8 +50,10 @@ export function QiblaCard() {
 
         {query.isError && (
           <Alert variant="destructive">
-            <AlertTitle>Qibla direction could not be calculated</AlertTitle>
-            <AlertDescription>{describeError(query.error)}</AlertDescription>
+            <AlertTitle>{messages.qibla.error}</AlertTitle>
+            <AlertDescription>
+              {describeError(query.error, messages.errors.generic)}
+            </AlertDescription>
           </Alert>
         )}
 

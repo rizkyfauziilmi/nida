@@ -1,11 +1,14 @@
+import { useMessages } from "@/app/language-context";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export function TodaySkeleton() {
+  const messages = useMessages();
+
   return (
     <div
       role="status"
       aria-busy="true"
-      aria-label="Calculating today's prayer times"
+      aria-label={messages.today.skeletonLabel}
       className="flex flex-col gap-4"
     >
       <div className="rounded-xl border border-border/70 bg-card p-5">
@@ -28,7 +31,7 @@ export function TodaySkeleton() {
           </div>
         ))}
       </div>
-      <span className="sr-only">Calculating today's prayer times…</span>
+      <span className="sr-only">{messages.today.skeletonBusy}</span>
     </div>
   );
 }

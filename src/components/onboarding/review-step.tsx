@@ -1,4 +1,5 @@
 import { MapPin, ShieldCheck, SlidersHorizontal } from "lucide-react";
+import { useMessages } from "@/app/language-context";
 import {
   adjustmentSummary,
   highLatitudeLabel,
@@ -13,12 +14,13 @@ import {
 } from "@/lib/domain/onboarding";
 
 export function ReviewStep({ draft }: { draft: OnboardingDraft }) {
+  const messages = useMessages();
   const { location, calculation } = draft;
 
   if (!location) {
     return (
       <p className="text-sm text-muted-foreground">
-        Choose a location before continuing.
+        {messages.onboarding.chooseLocationFirst}
       </p>
     );
   }
@@ -27,11 +29,10 @@ export function ReviewStep({ draft }: { draft: OnboardingDraft }) {
     <div className="flex flex-col gap-6">
       <div>
         <h2 className="text-lg font-semibold tracking-tight">
-          Review your setup
+          {messages.onboarding.reviewTitle}
         </h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Nida will calculate prayer times on this device with these choices.
-          You can change them later in Settings.
+          {messages.onboarding.reviewBody}
         </p>
       </div>
 
@@ -42,13 +43,19 @@ export function ReviewStep({ draft }: { draft: OnboardingDraft }) {
         <header className="flex items-center gap-2 border-b border-border/60 px-4 py-3">
           <MapPin className="size-4 text-muted-foreground" aria-hidden="true" />
           <h3 id="review-location" className="text-sm font-medium">
-            Location
+            {messages.onboarding.locationSection}
           </h3>
         </header>
         <dl className="divide-y divide-border/60 px-4">
-          <Detail label="Place" value={location.label} />
-          <Detail label="Coordinates" value={coordinatesLabel(location)} />
-          <Detail label="Timezone" value={location.timezone} />
+          <Detail label={messages.onboarding.place} value={location.label} />
+          <Detail
+            label={messages.onboarding.coordinates}
+            value={coordinatesLabel(location)}
+          />
+          <Detail
+            label={messages.onboarding.timezone}
+            value={location.timezone}
+          />
         </dl>
       </section>
 
@@ -62,33 +69,42 @@ export function ReviewStep({ draft }: { draft: OnboardingDraft }) {
             aria-hidden="true"
           />
           <h3 id="review-calculation" className="text-sm font-medium">
-            Calculation
+            {messages.onboarding.calculationSection}
           </h3>
         </header>
         <dl className="divide-y divide-border/60 px-4">
-          <Detail label="Method" value={methodLabel(calculation.method)} />
-          <Detail label="Asr" value={madhabLabel(calculation.madhab)} />
           <Detail
-            label="High latitude"
-            value={highLatitudeLabel(calculation.highLatitudeRule)}
+            label={messages.onboarding.method}
+            value={methodLabel(calculation.method, messages)}
           />
           <Detail
-            label="Polar day/night"
-            value={polarEstimationLabel(calculation.polarEstimation)}
+            label={messages.onboarding.asr}
+            value={madhabLabel(calculation.madhab, messages)}
+          />
+          <Detail
+            label={messages.onboarding.highLatitude}
+            value={highLatitudeLabel(calculation.highLatitudeRule, messages)}
+          />
+          <Detail
+            label={messages.onboarding.polarDayNight}
+            value={polarEstimationLabel(calculation.polarEstimation, messages)}
           />
           {calculation.customAngles && (
             <Detail
-              label="Custom angles"
-              value={`Fajr ${calculation.customAngles.fajr}°, Isha ${calculation.customAngles.isha}°`}
+              label={messages.onboarding.customAngles}
+              value={messages.onboarding.customAnglesValue(
+                calculation.customAngles.fajr,
+                calculation.customAngles.isha,
+              )}
             />
           )}
           <Detail
-            label="Rounding"
-            value={roundingLabel(calculation.rounding)}
+            label={messages.onboarding.rounding}
+            value={roundingLabel(calculation.rounding, messages)}
           />
           <Detail
-            label="Adjustments"
-            value={adjustmentSummary(calculation.adjustmentsMinutes)}
+            label={messages.onboarding.adjustments}
+            value={adjustmentSummary(calculation.adjustmentsMinutes, messages)}
           />
         </dl>
       </section>
@@ -99,10 +115,11 @@ export function ReviewStep({ draft }: { draft: OnboardingDraft }) {
           aria-hidden="true"
         />
         <div>
-          <p className="text-sm font-medium">Private by default</p>
+          <p className="text-sm font-medium">
+            {messages.onboarding.privateTitle}
+          </p>
           <p className="mt-0.5 text-xs text-muted-foreground">
-            No account, analytics, or location uploads. Your city and
-            calculation choices stay in a local settings file.
+            {messages.onboarding.privateBody}
           </p>
         </div>
       </div>

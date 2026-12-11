@@ -1,8 +1,10 @@
 import { NavLink, Outlet, useLocation } from "react-router";
+import { useMessages } from "@/app/language-context";
 import { BrandMark } from "@/components/brand-mark";
 import { cn } from "@/lib/utils";
 
 export function AppShell() {
+  const messages = useMessages();
   const location = useLocation();
   const settingsActive =
     location.pathname.startsWith("/settings") ||
@@ -18,10 +20,15 @@ export function AppShell() {
             className="flex items-center gap-2 rounded-lg focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
           >
             <BrandMark />
-            <span className="text-sm font-semibold tracking-tight">Nida</span>
+            <span className="text-sm font-semibold tracking-tight">
+              {messages.brand.name}
+            </span>
           </NavLink>
 
-          <nav aria-label="Main" className="flex items-center gap-1">
+          <nav
+            aria-label={messages.nav.main}
+            className="flex items-center gap-1"
+          >
             <NavLink
               to="/"
               end
@@ -32,7 +39,7 @@ export function AppShell() {
                 )
               }
             >
-              Today
+              {messages.nav.today}
             </NavLink>
             <NavLink
               to="/settings"
@@ -44,7 +51,7 @@ export function AppShell() {
                 )
               }
             >
-              Settings
+              {messages.nav.settings}
             </NavLink>
           </nav>
         </div>

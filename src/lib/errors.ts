@@ -15,7 +15,10 @@ export function isCommandError(value: unknown): value is CommandError {
 }
 
 /** A message safe to show in the UI. */
-export function describeError(error: unknown): string {
+export function describeError(
+  error: unknown,
+  fallback = "Something went wrong. Please try again.",
+): string {
   if (isCommandError(error)) {
     return error.message;
   }
@@ -28,7 +31,7 @@ export function describeError(error: unknown): string {
     return error;
   }
 
-  return "Something went wrong. Please try again.";
+  return fallback;
 }
 
 /** The stable code for errors the UI needs to branch on. */

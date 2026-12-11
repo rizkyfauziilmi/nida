@@ -15,6 +15,7 @@ vi.mock("@tauri-apps/api/event", () => ({
 }));
 
 const settings: AppSettings = {
+  language: "en",
   location: {
     cityId: 1_642_911,
     label: "Jakarta, Indonesia",

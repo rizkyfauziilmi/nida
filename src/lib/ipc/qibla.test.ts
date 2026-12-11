@@ -10,10 +10,10 @@ describe("qibla helpers", () => {
   });
 
   test("maps bearings to the nearest 8-wind cardinal", () => {
-    expect(cardinalDirection(0)).toBe("N");
-    expect(cardinalDirection(22.4)).toBe("N");
-    expect(cardinalDirection(22.5)).toBe("NE");
-    expect(cardinalDirection(295.154)).toBe("NW");
-    expect(cardinalDirection(359)).toBe("N");
+    expect(cardinalDirection(0)).toBe("n");
+    expect(cardinalDirection(22.4)).toBe("n");
+    expect(cardinalDirection(22.5)).toBe("ne");
+    expect(cardinalDirection(295.154)).toBe("nw");
+    expect(cardinalDirection(359)).toBe("n");
   });
 });

@@ -80,9 +80,26 @@ export type PrayerTimesResponse = {
   method: CalculationMethod;
   madhab: Madhab;
   times: PrayerTime[];
-  notes: string[];
+  notes: Note[];
   referenceLatitude?: number;
 };
+
+/** Why the engine substituted a reference latitude. */
+export type ReferenceLatitudeReason =
+  | "polarEstimation"
+  | "nearestLatitude"
+  | "moonsightingSummerAnchor"
+  | "other";
+
+/** A structured calculation note, translated by the interface. */
+export type Note =
+  | { code: "estimated" }
+  | {
+      code: "referenceLatitude";
+      referenceLatitude: number;
+      requestedLatitude: number;
+      reason: ReferenceLatitudeReason;
+    };
 
 export type PrayerErrorCode =
   | "invalid_coordinates"
@@ -106,12 +123,3 @@ export function getPrayerTimes(
 ): Promise<PrayerTimesResponse> {
   return invoke<PrayerTimesResponse>("get_prayer_times", { request });
 }
-
-export const PRAYER_LABELS: Record<Prayer, string> = {
-  fajr: "Fajr",
-  sunrise: "Sunrise",
-  dhuhr: "Dhuhr",
-  asr: "Asr",
-  maghrib: "Maghrib",
-  isha: "Isha",
-};

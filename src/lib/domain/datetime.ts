@@ -15,9 +15,13 @@ export function todayInTimeZone(timeZone: string, now: Date): string {
   return `${value("year")}-${value("month")}-${value("day")}`;
 }
 
-/** Format an RFC 3339 instant as a 24-hour clock time in `timeZone`. */
-export function formatClock(iso: string, timeZone: string): string {
-  return new Intl.DateTimeFormat("en-GB", {
+/** Format an RFC 3339 instant as a clock time in `timeZone` for `locale`. */
+export function formatClock(
+  iso: string,
+  timeZone: string,
+  locale: string,
+): string {
+  return new Intl.DateTimeFormat(locale, {
     timeZone,
     hour: "2-digit",
     minute: "2-digit",
@@ -34,10 +38,10 @@ export function addDays(date: string, days: number): string {
 }
 
 /** Format a `YYYY-MM-DD` civil date as "Friday, 4 December 2026". */
-export function formatDateLabel(date: string): string {
+export function formatDateLabel(date: string, locale: string): string {
   const [year, month, day] = date.split("-").map(Number);
 
-  return new Intl.DateTimeFormat("en-GB", {
+  return new Intl.DateTimeFormat(locale, {
     timeZone: "UTC",
     weekday: "long",
     day: "numeric",
@@ -56,16 +60,29 @@ export function nextPrayerIndex(
   );
 }
 
-/** A calm, coarse countdown: "in 2h 14m", "in 9m", or "less than a minute". */
-export function describeCountdown(targetMs: number, nowMs: number): string {
+/** Localized wording for a countdown. Keep the math in this module. */
+export type CountdownLabels = {
+  now: string;
+  lessThanMinute: string;
+  hours: (hours: number) => string;
+  minutes: (minutes: number) => string;
+  hoursMinutes: (hours: number, minutes: number) => string;
+};
+
+/** A calm, coarse countdown: "2h 14m", "9m", or "less than a minute". */
+export function describeCountdown(
+  targetMs: number,
+  nowMs: number,
+  labels: CountdownLabels,
+): string {
   const remaining = Math.max(0, targetMs - nowMs);
 
   if (remaining === 0) {
-    return "now";
+    return labels.now;
   }
 
   if (remaining < 60_000) {
-    return "less than a minute";
+    return labels.lessThanMinute;
   }
 
   const totalMinutes = Math.ceil(remaining / 60_000);
@@ -73,12 +90,12 @@ export function describeCountdown(targetMs: number, nowMs: number): string {
   const minutes = totalMinutes % 60;
 
   if (hours > 0 && minutes > 0) {
-    return `${hours}h ${minutes}m`;
+    return labels.hoursMinutes(hours, minutes);
   }
 
   if (hours > 0) {
-    return `${hours}h`;
+    return labels.hours(hours);
   }
 
-  return `${minutes}m`;
+  return labels.minutes(minutes);
 }

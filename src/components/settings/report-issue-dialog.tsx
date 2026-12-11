@@ -1,5 +1,6 @@
 import { Bug, ExternalLink } from "lucide-react";
 import { useState } from "react";
+import { useMessages } from "@/app/language-context";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -21,6 +22,7 @@ export function ReportBugDialog({
 }: {
   variant?: "default" | "outline";
 }) {
+  const messages = useMessages();
   const [open, setOpen] = useState(false);
   const reportIssue = useOpenIssueReport();
 
@@ -30,8 +32,8 @@ export function ReportBugDialog({
       { kind: "bug", includeLogs: true },
       {
         onError: (error) => {
-          notifyError("Could not open the issue draft", {
-            description: describeError(error),
+          notifyError(messages.settings.logs.reportFailed, {
+            description: describeError(error, messages.errors.generic),
           });
         },
       },
@@ -51,24 +53,23 @@ export function ReportBugDialog({
         }
       >
         <Bug aria-hidden="true" />
-        Report a Bug
+        {messages.settings.logs.report}
         <ExternalLink aria-hidden="true" />
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>
-            Include diagnostics in GitHub draft?
+            {messages.settings.logs.reportDialogTitle}
           </AlertDialogTitle>
           <AlertDialogDescription>
-            The newest log entries that fit are added to the issue form.
-            Coordinates, labels, timezone, and other location fields are masked
-            automatically. Older entries may be omitted. Review the logs before
-            you submit.
+            {messages.settings.logs.reportDialogBody}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <AlertDialogAction onClick={confirm}>Create Issue</AlertDialogAction>
+          <AlertDialogCancel>{messages.common.cancel}</AlertDialogCancel>
+          <AlertDialogAction onClick={confirm}>
+            {messages.settings.logs.reportAction}
+          </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

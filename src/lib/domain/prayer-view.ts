@@ -1,3 +1,4 @@
+import type { Messages } from "@/lib/i18n";
 import type { PrayerTime } from "@/lib/ipc/prayer";
 import type { NotificationPreferences } from "@/lib/ipc/settings";
 
@@ -15,14 +16,17 @@ export function previousPrayer(
   return undefined;
 }
 
-export function remindersLabel(preferences: NotificationPreferences): string {
+export function remindersLabel(
+  preferences: NotificationPreferences,
+  messages: Messages,
+): string {
   if (!preferences.enabled) {
-    return "Reminders off";
+    return messages.today.remindersOff;
   }
 
   if (!preferences.preReminderEnabled) {
-    return "Reminders on at prayer time";
+    return messages.today.remindersAtPrayer;
   }
 
-  return `Reminders on · ${preferences.preReminderMinutes} min before`;
+  return messages.today.remindersBefore(preferences.preReminderMinutes);
 }

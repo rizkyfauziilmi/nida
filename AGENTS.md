@@ -67,8 +67,9 @@ of inventing a workaround.
   and recovery screens; `router.tsx` holds the memory router; `app-shell.tsx` is
   the routed layout; `settings-context.tsx` exposes the active settings and
   actions.
-- `src/components/onboarding/` — the three-step first-run wizard (location,
-  calculation, review). Keep pure draft logic in `src/lib/domain/onboarding.ts`.
+- `src/components/onboarding/` — the four-step first-run wizard (preferences,
+  location, calculation, review). Keep pure draft logic in
+  `src/lib/domain/onboarding.ts`.
 - `src/routes/` — routed pages (`today.tsx`, `settings.tsx`, `credits.tsx`).
   They hold containers and views only. Credits data lives in `credits-data.ts`.
   Pages read settings from the context and call typed query hooks under
@@ -88,6 +89,10 @@ of inventing a workaround.
 - `src/lib/domain/` — pure helpers with no Tauri or React dependency
   (`datetime.ts`, `calculation.ts`, `onboarding.ts`, `prayer-request.ts`,
   `prayer-view.ts`).
+- `src/lib/i18n/` — typed English and Indonesian message catalogues. Keep all
+  user-facing frontend strings in both catalogues; `src/app/language-context.tsx`
+  provides the saved language and messages. Use the active locale for dates and
+  clock formatting. Rust tray and notification text follows `AppSettings.language`.
 - `src/lib/browser/` — browser API adapters and global handlers (`geolocation.ts`,
   `log-handlers.ts`).
 - `src/lib/` — cross-cutting helpers (`errors.ts`, `utils.ts`, `notify.ts`).

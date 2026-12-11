@@ -1,3 +1,4 @@
+import { useMessages } from "@/app/language-context";
 import { AdhanMuteList } from "@/components/settings/adhan-mute-list";
 import { AdhanPreview } from "@/components/settings/adhan-preview";
 import {
@@ -14,15 +15,17 @@ export function AdhanSection({
   adhan: AdhanPreferences;
   onChange: (update: Partial<AdhanPreferences>) => void;
 }) {
+  const messages = useMessages();
+
   return (
     <SettingsSection
-      title="Adhan"
-      description="Play a local recording at prayer time. Audio is separate from notifications."
+      title={messages.settings.adhan.title}
+      description={messages.settings.adhan.description}
     >
       <SettingRow
         id="adhan-enabled"
-        label="Play Adhan"
-        description="Off by default. Turning this off stops scheduled playback."
+        label={messages.settings.adhan.enabled}
+        description={messages.settings.adhan.enabledBody}
       >
         <Switch
           id="adhan-enabled"

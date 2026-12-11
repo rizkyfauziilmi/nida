@@ -1,6 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { Controller, useForm } from "react-hook-form";
+import { useMessages } from "@/app/language-context";
 import { TimezoneCombobox } from "@/components/onboarding/timezone-combobox";
 import { Button } from "@/components/ui/button";
 import {
@@ -34,13 +35,18 @@ export function ManualLocationForm({
   initial: LocationSelection | null;
   onSelect: (location: LocationSelection) => void;
 }) {
+  const messages = useMessages();
+  const schema = useMemo(() => manualLocationSchema(messages), [messages]);
   const timezonesQuery = useTimezones();
   const timezones = timezonesQuery.data ?? [];
 
-  useQueryErrorToast(timezonesQuery.error, "Could not load timezones");
+  useQueryErrorToast(
+    timezonesQuery.error,
+    messages.manualLocation.couldNotLoadTimezones,
+  );
 
   const form = useForm<ManualLocationInput>({
-    resolver: zodResolver(manualLocationSchema),
+    resolver: zodResolver(schema),
     defaultValues: {
       latitude: initial ? String(initial.latitude) : "",
       longitude: initial ? String(initial.longitude) : "",
@@ -57,7 +63,7 @@ export function ManualLocationForm({
   }, [form, initial]);
 
   const onSubmit = (values: ManualLocationInput) => {
-    const result = locationFromManualInput(values);
+    const result = locationFromManualInput(values, messages);
     if (result.location) {
       onSelect(result.location);
     }
@@ -74,7 +80,9 @@ export function ManualLocationForm({
           control={form.control}
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor="manual-latitude">Latitude</FieldLabel>
+              <FieldLabel htmlFor="manual-latitude">
+                {messages.manualLocation.latitude}
+              </FieldLabel>
               <Input
                 {...field}
                 id="manual-latitude"
@@ -86,7 +94,9 @@ export function ManualLocationForm({
               {fieldState.invalid ? (
                 <FieldError errors={[fieldState.error]} />
               ) : (
-                <FieldDescription>Between -90 and 90.</FieldDescription>
+                <FieldDescription>
+                  {messages.manualLocation.latitudeHint}
+                </FieldDescription>
               )}
             </Field>
           )}
@@ -97,7 +107,9 @@ export function ManualLocationForm({
           control={form.control}
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor="manual-longitude">Longitude</FieldLabel>
+              <FieldLabel htmlFor="manual-longitude">
+                {messages.manualLocation.longitude}
+              </FieldLabel>
               <Input
                 {...field}
                 id="manual-longitude"
@@ -109,7 +121,9 @@ export function ManualLocationForm({
               {fieldState.invalid ? (
                 <FieldError errors={[fieldState.error]} />
               ) : (
-                <FieldDescription>Between -180 and 180.</FieldDescription>
+                <FieldDescription>
+                  {messages.manualLocation.longitudeHint}
+                </FieldDescription>
               )}
             </Field>
           )}
@@ -121,7 +135,9 @@ export function ManualLocationForm({
         control={form.control}
         render={({ field, fieldState }) => (
           <Field data-invalid={fieldState.invalid}>
-            <FieldLabel htmlFor="manual-timezone">Timezone</FieldLabel>
+            <FieldLabel htmlFor="manual-timezone">
+              {messages.manualLocation.timezone}
+            </FieldLabel>
             <TimezoneCombobox
               id="manual-timezone"
               value={field.value}
@@ -134,8 +150,7 @@ export function ManualLocationForm({
               <FieldError errors={[fieldState.error]} />
             ) : (
               <FieldDescription>
-                IANA timezone for these coordinates. It is prefilled from this
-                computer.
+                {messages.manualLocation.timezoneHint}
               </FieldDescription>
             )}
           </Field>
@@ -143,7 +158,7 @@ export function ManualLocationForm({
       />
 
       <Button type="submit" variant="outline" className="self-start">
-        Use these coordinates
+        {messages.manualLocation.submit}
       </Button>
     </form>
   );

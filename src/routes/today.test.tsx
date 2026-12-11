@@ -11,6 +11,7 @@ import { TodayRoute } from "@/routes/today";
 import { renderWithQuery } from "@/test/render";
 
 const settings: AppSettings = {
+  language: "en",
   location: {
     cityId: 1_642_911,
     label: "Jakarta, Indonesia",
@@ -76,7 +77,7 @@ const response: PrayerTimesResponse = {
       status: "estimated",
     },
   ],
-  notes: ["Isha is estimated from the nearest latitude."],
+  notes: [{ code: "estimated" }],
 };
 
 afterEach(() => {
@@ -126,7 +127,9 @@ describe("TodayRoute", () => {
     expect(screen.getAllByText("Dhuhr").length).toBeGreaterThan(0);
     expect(screen.getByText("in 4h 55m")).toBeInTheDocument();
     expect(
-      screen.getByText("Isha is estimated from the nearest latitude."),
+      screen.getByText(
+        "Some times are estimated because the sun does not reach the required angle at this latitude on this date.",
+      ),
     ).toBeInTheDocument();
     expect(screen.getByText("Estimated")).toBeInTheDocument();
     expect(

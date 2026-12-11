@@ -8,6 +8,7 @@ import type { AppSettings } from "@/lib/ipc/settings";
 import { renderWithQuery } from "@/test/render";
 
 const settings: AppSettings = {
+  language: "en",
   location: {
     cityId: 1_642_911,
     label: "Jakarta, Indonesia",
@@ -177,6 +178,7 @@ describe("BootGate", () => {
 
     renderBootGate();
 
+    await user.click(await screen.findByRole("button", { name: /continue/i }));
     const citySearch = await screen.findByRole("combobox", {
       name: "Search city",
     });
@@ -218,6 +220,7 @@ describe("BootGate", () => {
 
     renderBootGate();
 
+    await user.click(await screen.findByRole("button", { name: /continue/i }));
     const citySearch = await screen.findByRole("combobox", {
       name: "Search city",
     });

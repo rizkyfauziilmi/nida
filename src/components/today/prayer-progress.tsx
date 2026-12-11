@@ -1,4 +1,5 @@
-import { PRAYER_LABELS, type PrayerTime } from "@/lib/ipc/prayer";
+import { useMessages } from "@/app/language-context";
+import type { PrayerTime } from "@/lib/ipc/prayer";
 
 export function PrayerProgress({
   previous,
@@ -11,6 +12,8 @@ export function PrayerProgress({
   now: number;
   label: string;
 }) {
+  const messages = useMessages();
+
   if (!previous) {
     return null;
   }
@@ -26,7 +29,10 @@ export function PrayerProgress({
   return (
     <div
       role="progressbar"
-      aria-label={`Time from ${PRAYER_LABELS[previous.prayer]} to ${label}`}
+      aria-label={messages.today.progressLabel(
+        messages.prayers[previous.prayer],
+        label,
+      )}
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={percent}

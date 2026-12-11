@@ -6,6 +6,7 @@ import {
   locationFromCity,
   locationFromManualInput,
 } from "@/lib/domain/onboarding";
+import { en } from "@/lib/i18n/en";
 import type { City } from "@/lib/ipc/locations";
 
 const jakarta: City = {
@@ -36,11 +37,14 @@ describe("locationFromCity", () => {
 
 describe("locationFromManualInput", () => {
   test("builds a custom location", () => {
-    const result = locationFromManualInput({
-      latitude: "-6.2",
-      longitude: "106.8",
-      timezone: "Asia/Jakarta",
-    });
+    const result = locationFromManualInput(
+      {
+        latitude: "-6.2",
+        longitude: "106.8",
+        timezone: "Asia/Jakarta",
+      },
+      en,
+    );
 
     expect(result.errors).toBeNull();
     expect(result.location).toEqual({
@@ -53,22 +57,28 @@ describe("locationFromManualInput", () => {
   });
 
   test("accepts a comma decimal separator", () => {
-    const result = locationFromManualInput({
-      latitude: "-6,2",
-      longitude: "106,8",
-      timezone: "Asia/Jakarta",
-    });
+    const result = locationFromManualInput(
+      {
+        latitude: "-6,2",
+        longitude: "106,8",
+        timezone: "Asia/Jakarta",
+      },
+      en,
+    );
 
     expect(result.location?.latitude).toBe(-6.2);
     expect(result.location?.longitude).toBe(106.8);
   });
 
   test("reports missing and malformed values", () => {
-    const result = locationFromManualInput({
-      latitude: "",
-      longitude: "not-a-number",
-      timezone: " ",
-    });
+    const result = locationFromManualInput(
+      {
+        latitude: "",
+        longitude: "not-a-number",
+        timezone: " ",
+      },
+      en,
+    );
 
     expect(result.location).toBeNull();
     expect(result.errors).toEqual({
@@ -79,11 +89,14 @@ describe("locationFromManualInput", () => {
   });
 
   test("rejects out-of-range values", () => {
-    const result = locationFromManualInput({
-      latitude: "91",
-      longitude: "-181",
-      timezone: "Asia/Jakarta",
-    });
+    const result = locationFromManualInput(
+      {
+        latitude: "91",
+        longitude: "-181",
+        timezone: "Asia/Jakarta",
+      },
+      en,
+    );
 
     expect(result.errors?.latitude).toContain("between -90 and 90");
     expect(result.errors?.longitude).toContain("between -180 and 180");

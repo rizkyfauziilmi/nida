@@ -1,6 +1,9 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render as testingLibraryRender } from "@testing-library/react";
 import type { ReactElement, ReactNode } from "react";
+import { LanguageProvider } from "@/app/language-context";
+import { ThemeProvider } from "@/components/theme-provider";
+import type { Language } from "@/lib/i18n";
 
 export function createTestQueryClient() {
   return new QueryClient({
@@ -14,9 +17,14 @@ export function createTestQueryClient() {
 export function renderWithQuery(
   ui: ReactElement,
   client: QueryClient = createTestQueryClient(),
+  language: Language = "en",
 ) {
   const wrapper = ({ children }: { children: ReactNode }) => (
-    <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    <QueryClientProvider client={client}>
+      <ThemeProvider defaultTheme="system" storageKey="nida-test-theme">
+        <LanguageProvider language={language}>{children}</LanguageProvider>
+      </ThemeProvider>
+    </QueryClientProvider>
   );
 
   return {

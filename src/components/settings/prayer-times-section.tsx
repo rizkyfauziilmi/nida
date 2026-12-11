@@ -1,3 +1,4 @@
+import { useMessages } from "@/app/language-context";
 import { CalculationFields } from "@/components/calculation-fields";
 import { SettingsSection } from "@/components/settings/settings-section";
 import type { CalculationPreferences } from "@/lib/ipc/settings";
@@ -9,10 +10,12 @@ export function PrayerTimesSection({
   calculation: CalculationPreferences;
   onChange: (calculation: CalculationPreferences) => void;
 }) {
+  const messages = useMessages();
+
   return (
     <SettingsSection
-      title="Prayer times"
-      description="Choose the calculation method and the details that affect each time."
+      title={messages.settings.prayerTimes.title}
+      description={messages.settings.prayerTimes.description}
     >
       <div className="p-5">
         <CalculationFields

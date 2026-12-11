@@ -1,5 +1,6 @@
 import { AlertTriangle, ShieldAlert } from "lucide-react";
 import { type ReactNode, useState } from "react";
+import { useMessages } from "@/app/language-context";
 import { BrandMark } from "@/components/brand-mark";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -21,11 +22,13 @@ export function BootScreen({ children }: { children: ReactNode }) {
 }
 
 export function BootBrand() {
+  const messages = useMessages();
+
   return (
     <div className="flex items-center gap-2">
       <BrandMark />
       <span className="text-sm font-semibold tracking-tight text-foreground">
-        Nida
+        {messages.brand.name}
       </span>
     </div>
   );
@@ -38,6 +41,7 @@ export function RecoveryScreen({
   message: string;
   onReset: () => Promise<void>;
 }) {
+  const messages = useMessages();
   const [resetting, setResetting] = useState(false);
 
   const handleReset = async () => {
@@ -48,8 +52,8 @@ export function RecoveryScreen({
     } catch (resetError) {
       toast.add({
         id: "recovery-feedback",
-        title: "Settings could not be reset",
-        description: describeError(resetError),
+        title: messages.boot.resetFailed,
+        description: describeError(resetError, messages.errors.generic),
         type: "error",
       });
       setResetting(false);
@@ -63,23 +67,21 @@ export function RecoveryScreen({
           <BootBrand />
           <h1 className="flex items-center gap-2 font-heading text-base leading-snug font-medium">
             <ShieldAlert className="size-5" aria-hidden="true" />
-            Settings need attention
+            {messages.boot.recoveryTitle}
           </h1>
-          <CardDescription>
-            Nida found a settings file it cannot read, probably because it was
-            edited by hand or written by a newer version. Resetting removes only
-            your saved location and calculation choices.
-          </CardDescription>
+          <CardDescription>{messages.boot.recoveryBody}</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           <Alert>
             <AlertTriangle aria-hidden="true" />
-            <AlertTitle>What happened</AlertTitle>
+            <AlertTitle>{messages.boot.whatHappened}</AlertTitle>
             <AlertDescription>{message}</AlertDescription>
           </Alert>
 
           <Button onClick={handleReset} disabled={resetting}>
-            {resetting ? "Resetting…" : "Reset settings and continue"}
+            {resetting
+              ? messages.boot.resetting
+              : messages.boot.resetSettingsAndContinue}
           </Button>
         </CardContent>
       </Card>

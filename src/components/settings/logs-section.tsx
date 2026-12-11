@@ -2,6 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { listen } from "@tauri-apps/api/event";
 import { ArrowDownToLine } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useMessages } from "@/app/language-context";
 import type { LevelFilter } from "@/components/settings/log-levels";
 import { LogRow } from "@/components/settings/log-row";
 import { LogsToolbar } from "@/components/settings/logs-toolbar";
@@ -26,6 +27,7 @@ const BOTTOM_THRESHOLD = 48;
 const LOG_EVENT = "nida://log";
 
 export function LogsSection() {
+  const messages = useMessages();
   const queryClient = useQueryClient();
   const logs = useLogs();
   const clearLogs = useClearLogs();
@@ -36,7 +38,7 @@ export function LogsSection() {
   const viewportRef = useRef<HTMLDivElement>(null);
   const atBottomRef = useRef(true);
 
-  useQueryErrorToast(logs.error, "Could not load logs");
+  useQueryErrorToast(logs.error, messages.settings.logs.loadFailed);
 
   const updateAtBottom = useCallback((value: boolean) => {
     atBottomRef.current = value;
@@ -114,8 +116,8 @@ export function LogsSection() {
       updateAtBottom(true);
       return true;
     } catch (clearError) {
-      notifyError("Could not clear logs", {
-        description: describeError(clearError),
+      notifyError(messages.settings.logs.clearFailed, {
+        description: describeError(clearError, messages.errors.generic),
       });
       return false;
     }
@@ -123,8 +125,8 @@ export function LogsSection() {
 
   return (
     <SettingsSection
-      title="Application logs"
-      description="All log levels, including debug, are stored locally. Coordinates, labels, and timezone are masked only when a GitHub draft is created; review before sharing."
+      title={messages.settings.logs.title}
+      description={messages.settings.logs.description}
     >
       <LogsToolbar
         query={query}
@@ -142,14 +144,14 @@ export function LogsSection() {
         aria-live="polite"
       >
         <span>
-          Showing {filtered.length} of {entries.length} entries
+          {messages.settings.logs.showing(filtered.length, entries.length)}
         </span>
         {filtered.length > 0 && !atBottom && (
           <Button
             type="button"
             variant="ghost"
             size="icon-sm"
-            aria-label="Scroll to newest log"
+            aria-label={messages.settings.logs.scrollNewest}
             onClick={scrollToBottom}
           >
             <ArrowDownToLine aria-hidden="true" />
@@ -161,7 +163,7 @@ export function LogsSection() {
         <div
           className="flex justify-center px-5 py-8"
           role="status"
-          aria-label="Loading logs"
+          aria-label={messages.settings.logs.loadingLabel}
         >
           <Spinner />
         </div>
@@ -169,12 +171,14 @@ export function LogsSection() {
         <Empty className="border-t border-border/60">
           <EmptyHeader>
             <EmptyTitle>
-              {entries.length === 0 ? "No logs yet" : "No matching logs"}
+              {entries.length === 0
+                ? messages.settings.logs.noLogs
+                : messages.settings.logs.noMatching}
             </EmptyTitle>
             <EmptyDescription>
               {entries.length === 0
-                ? "Application events and errors will appear here."
-                : "Try another search or log level."}
+                ? messages.settings.logs.noLogsBody
+                : messages.settings.logs.noMatchingBody}
             </EmptyDescription>
           </EmptyHeader>
         </Empty>
@@ -185,7 +189,7 @@ export function LogsSection() {
           onViewportScroll={handleScroll}
         >
           <ul
-            aria-label="Application log entries"
+            aria-label={messages.settings.logs.entriesLabel}
             className="divide-y divide-border/60"
           >
             {filtered.map((entry) => (

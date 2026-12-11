@@ -12,15 +12,17 @@ export type QiblaResponse = {
   bearingDegrees: number;
 };
 
-const CARDINALS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"] as const;
+const CARDINALS = ["n", "ne", "e", "se", "s", "sw", "w", "nw"] as const;
+
+export type Cardinal = (typeof CARDINALS)[number];
 
 /** Normalize an angle to `0..360`. */
 export function normalizeDegrees(degrees: number): number {
   return ((degrees % 360) + 360) % 360;
 }
 
-/** Approximate 8-wind cardinal label for a bearing. */
-export function cardinalDirection(degrees: number): string {
+/** Approximate 8-wind cardinal key for a bearing, translated by the interface. */
+export function cardinalDirection(degrees: number): Cardinal {
   return CARDINALS[Math.round(normalizeDegrees(degrees) / 45) % 8];
 }
 

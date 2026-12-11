@@ -1,3 +1,4 @@
+import { useMessages } from "@/app/language-context";
 import {
   Item,
   ItemActions,
@@ -8,12 +9,12 @@ import {
 import { Switch } from "@/components/ui/switch";
 import type { AdhanPrayer, AdhanPreferences } from "@/lib/ipc/settings";
 
-const ADHAN_PRAYERS: { id: AdhanPrayer; label: string }[] = [
-  { id: "fajr", label: "Fajr" },
-  { id: "dhuhr", label: "Dhuhr" },
-  { id: "asr", label: "Asr" },
-  { id: "maghrib", label: "Maghrib" },
-  { id: "isha", label: "Isha" },
+const ADHAN_PRAYERS: AdhanPrayer[] = [
+  "fajr",
+  "dhuhr",
+  "asr",
+  "maghrib",
+  "isha",
 ];
 
 export function AdhanMuteList({
@@ -23,20 +24,26 @@ export function AdhanMuteList({
   adhan: AdhanPreferences;
   onChange: (update: Partial<AdhanPreferences>) => void;
 }) {
+  const messages = useMessages();
+
   return (
     <div className="px-5 py-4">
-      <p className="mb-1 text-sm font-medium">Mute Adhan for</p>
+      <p className="mb-1 text-sm font-medium">
+        {messages.settings.adhan.muteTitle}
+      </p>
       <p className="mb-3 text-xs text-muted-foreground">
-        Mute individual prayers without turning off Adhan.
+        {messages.settings.adhan.muteBody}
       </p>
       <ItemGroup className="divide-y divide-border/60 overflow-hidden rounded-lg border border-border/70">
-        {ADHAN_PRAYERS.map(({ id, label }) => {
+        {ADHAN_PRAYERS.map((id) => {
           const muted = adhan.mutedPrayers.includes(id);
 
           return (
             <Item key={id} size="sm" role="listitem">
               <ItemContent>
-                <ItemTitle id={`adhan-mute-${id}`}>{label}</ItemTitle>
+                <ItemTitle id={`adhan-mute-${id}`}>
+                  {messages.prayers[id]}
+                </ItemTitle>
               </ItemContent>
               <ItemActions>
                 <Switch

@@ -1,15 +1,22 @@
 import { Check } from "lucide-react";
+import { useMessages } from "@/app/language-context";
 import { cn } from "@/lib/utils";
 
 export const ONBOARDING_STEPS = [
-  { id: "location", title: "Location" },
-  { id: "calculation", title: "Calculation" },
-  { id: "review", title: "Review" },
+  { id: "preferences" },
+  { id: "location" },
+  { id: "calculation" },
+  { id: "review" },
 ] as const;
 
 export function SetupStepper({ stepIndex }: { stepIndex: number }) {
+  const messages = useMessages();
+
   return (
-    <ol aria-label="Setup steps" className="grid grid-cols-3 gap-2">
+    <ol
+      aria-label={messages.onboarding.stepsLabel}
+      className="grid grid-cols-4 gap-2"
+    >
       {ONBOARDING_STEPS.map((item, index) => {
         const complete = index < stepIndex;
         const current = index === stepIndex;
@@ -40,7 +47,7 @@ export function SetupStepper({ stepIndex }: { stepIndex: number }) {
                   : "text-muted-foreground",
               )}
             >
-              {item.title}
+              {messages.onboarding.steps[item.id]}
             </span>
           </li>
         );

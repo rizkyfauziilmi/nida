@@ -1,3 +1,4 @@
+import { useMessages } from "@/app/language-context";
 import {
   Combobox,
   ComboboxContent,
@@ -22,6 +23,8 @@ export function TimezoneCombobox({
   disabled?: boolean;
   invalid?: boolean;
 }) {
+  const messages = useMessages();
+
   return (
     <Combobox
       items={timezones}
@@ -37,13 +40,17 @@ export function TimezoneCombobox({
       <ComboboxInput
         id={id}
         className="w-full"
-        placeholder={disabled ? "Loading timezones…" : "Search timezones"}
+        placeholder={
+          disabled
+            ? messages.manualLocation.timezonesLoading
+            : messages.manualLocation.timezonesSearch
+        }
         showClear
         disabled={disabled}
         aria-invalid={invalid || undefined}
       />
       <ComboboxContent>
-        <ComboboxEmpty>No timezone found.</ComboboxEmpty>
+        <ComboboxEmpty>{messages.manualLocation.timezonesEmpty}</ComboboxEmpty>
         <ComboboxList>
           {(timezone: string) => (
             <ComboboxItem key={timezone} value={timezone}>

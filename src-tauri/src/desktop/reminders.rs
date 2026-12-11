@@ -10,7 +10,7 @@ use std::collections::HashSet;
 
 use crate::{
     prayer::{Prayer, PrayerTimesResponse},
-    settings::{AdhanPreferences, NotificationPreferences},
+    settings::{AdhanPreferences, Language, NotificationPreferences},
 };
 
 use super::schedule::{TRAY_PRAYERS, clock};
@@ -40,15 +40,31 @@ pub struct DeliveryEffect {
 }
 
 impl Reminder {
+    #[cfg(test)]
     pub fn notification_body(&self, adhan_started: bool, tray_available: bool) -> String {
+        self.localized_notification_body(adhan_started, tray_available, Language::En)
+    }
+
+    pub fn localized_notification_body(
+        &self,
+        adhan_started: bool,
+        tray_available: bool,
+        language: Language,
+    ) -> String {
         if !adhan_started {
             return self.body.clone();
         }
 
         let stop_hint = if tray_available {
-            "Stop it from the Nida tray menu."
+            match language {
+                Language::En => "Stop it from the Nida tray menu.",
+                Language::Id => "Hentikan melalui menu baki Nida.",
+            }
         } else {
-            "Stop it in Nida's audio settings."
+            match language {
+                Language::En => "Stop it in Nida's audio settings.",
+                Language::Id => "Hentikan melalui pengaturan audio Nida.",
+            }
         };
 
         format!("{} Adhan is playing. {stop_hint}", self.body)
@@ -58,6 +74,7 @@ impl Reminder {
 /// Reminders due at `now_ms` that are not in `sent` yet.
 ///
 /// `sent` is updated in place so the caller can keep it across ticks.
+#[cfg(test)]
 pub fn due(
     today: &PrayerTimesResponse,
     tomorrow: Option<&PrayerTimesResponse>,
@@ -65,6 +82,26 @@ pub fn due(
     adhan: &AdhanPreferences,
     now_ms: i64,
     sent: &mut HashSet<i64>,
+) -> Vec<Reminder> {
+    due_localized(
+        today,
+        tomorrow,
+        notifications,
+        adhan,
+        now_ms,
+        sent,
+        Language::En,
+    )
+}
+
+pub fn due_localized(
+    today: &PrayerTimesResponse,
+    tomorrow: Option<&PrayerTimesResponse>,
+    notifications: &NotificationPreferences,
+    adhan: &AdhanPreferences,
+    now_ms: i64,
+    sent: &mut HashSet<i64>,
+    language: Language,
 ) -> Vec<Reminder> {
     sent.retain(|trigger| *trigger > now_ms - RETENTION_MS);
 
@@ -78,16 +115,28 @@ pub fn due(
             [
                 (
                     time.epoch_ms - pre_reminder_ms,
-                    format!(
-                        "{} in {} minutes",
-                        time.prayer.label(),
-                        notifications.pre_reminder_minutes
-                    ),
+                    match language {
+                        Language::En => format!(
+                            "{} in {} minutes",
+                            time.prayer.localized_label(language),
+                            notifications.pre_reminder_minutes
+                        ),
+                        Language::Id => format!(
+                            "{} dalam {} menit",
+                            time.prayer.localized_label(language),
+                            notifications.pre_reminder_minutes
+                        ),
+                    },
                     true,
                 ),
                 (
                     time.epoch_ms,
-                    format!("It is time for {}", time.prayer.label()),
+                    match language {
+                        Language::En => {
+                            format!("It is time for {}", time.prayer.localized_label(language))
+                        }
+                        Language::Id => format!("Waktu {}", time.prayer.localized_label(language)),
+                    },
                     false,
                 ),
             ]
@@ -100,7 +149,10 @@ pub fn due(
                     && adhan.enabled
                     && !adhan.muted_prayers.contains(&time.prayer),
                 title,
-                body: format!("Scheduled for {}.", clock(&time.local)),
+                body: match language {
+                    Language::En => format!("Scheduled for {}.", clock(&time.local, language)),
+                    Language::Id => format!("Terjadwal pukul {}.", clock(&time.local, language)),
+                },
             })
         })
         .filter(|reminder| now_ms >= reminder.trigger_ms && now_ms - reminder.trigger_ms < GRACE_MS)
@@ -117,6 +169,7 @@ pub fn due(
 }
 
 /// Build the effects the desktop runtime should execute for this tick.
+#[cfg(test)]
 pub fn step(
     today: &PrayerTimesResponse,
     tomorrow: Option<&PrayerTimesResponse>,
@@ -125,13 +178,41 @@ pub fn step(
     now_ms: i64,
     sent: &mut HashSet<i64>,
 ) -> Vec<DeliveryEffect> {
-    due(today, tomorrow, notifications, adhan, now_ms, sent)
-        .into_iter()
-        .map(|reminder| DeliveryEffect {
-            reminder,
-            adhan_volume: adhan.volume,
-        })
-        .collect()
+    step_localized(
+        today,
+        tomorrow,
+        notifications,
+        adhan,
+        now_ms,
+        sent,
+        Language::En,
+    )
+}
+
+pub fn step_localized(
+    today: &PrayerTimesResponse,
+    tomorrow: Option<&PrayerTimesResponse>,
+    notifications: &NotificationPreferences,
+    adhan: &AdhanPreferences,
+    now_ms: i64,
+    sent: &mut HashSet<i64>,
+    language: Language,
+) -> Vec<DeliveryEffect> {
+    due_localized(
+        today,
+        tomorrow,
+        notifications,
+        adhan,
+        now_ms,
+        sent,
+        language,
+    )
+    .into_iter()
+    .map(|reminder| DeliveryEffect {
+        reminder,
+        adhan_volume: adhan.volume,
+    })
+    .collect()
 }
 
 #[cfg(test)]

@@ -1,13 +1,16 @@
 import { useState } from "react";
+import { useMessages } from "@/app/language-context";
 import { BrandMark } from "@/components/brand-mark";
 import { CalculationStep } from "@/components/onboarding/calculation-step";
 import { LocationStep } from "@/components/onboarding/location-step";
 import { OnboardingFooter } from "@/components/onboarding/onboarding-footer";
+import { PreferencesStep } from "@/components/onboarding/preferences-step";
 import { ReviewStep } from "@/components/onboarding/review-step";
 import {
   ONBOARDING_STEPS,
   SetupStepper,
 } from "@/components/onboarding/setup-stepper";
+import type { Theme } from "@/components/theme-provider";
 import {
   Card,
   CardContent,
@@ -17,15 +20,21 @@ import {
 import { toast } from "@/components/ui/toast";
 import { draftToSettings, type OnboardingDraft } from "@/lib/domain/onboarding";
 import { describeError } from "@/lib/errors";
+import type { Language } from "@/lib/i18n";
 import type { AppSettings } from "@/lib/ipc/settings";
 
 export function OnboardingFlow({
   initial,
   onSubmit,
+  onEnableAdhan = async () => {},
+  onLanguageChange = () => {},
 }: {
   initial: OnboardingDraft;
   onSubmit: (settings: AppSettings) => Promise<void>;
+  onEnableAdhan?: () => Promise<void>;
+  onLanguageChange?: (language: Language) => void;
 }) {
+  const messages = useMessages();
   const [draft, setDraft] = useState<OnboardingDraft>(initial);
   const [stepIndex, setStepIndex] = useState(0);
   const [submitting, setSubmitting] = useState(false);
@@ -33,12 +42,14 @@ export function OnboardingFlow({
   const step = ONBOARDING_STEPS[stepIndex];
   const isReview = step.id === "review";
   const canContinue =
-    step.id === "location"
-      ? draft.location !== null
-      : step.id === "calculation"
-        ? draft.calculation.method !== "other" ||
-          draft.calculation.customAngles !== null
-        : true;
+    step.id === "preferences"
+      ? true
+      : step.id === "location"
+        ? draft.location !== null
+        : step.id === "calculation"
+          ? draft.calculation.method !== "other" ||
+            draft.calculation.customAngles !== null
+          : true;
 
   const goTo = (nextIndex: number) => {
     setStepIndex(nextIndex);
@@ -58,14 +69,31 @@ export function OnboardingFlow({
       await onSubmit(settings);
       toast.add({
         id: "onboarding-feedback",
-        title: "Setup complete",
-        type: "success",
+        title: messages.onboarding.enableAdhanTitle,
+        description: messages.onboarding.enableAdhanDescription,
+        type: "info",
+        priority: "high",
+        timeout: 10_000,
+        actionProps: {
+          children: messages.onboarding.enableAdhanAction,
+          onClick: () => {
+            toast.close("onboarding-feedback");
+            void onEnableAdhan().catch((error: unknown) => {
+              toast.add({
+                id: "onboarding-adhan-error",
+                title: messages.onboarding.enableAdhanFailed,
+                description: describeError(error, messages.errors.generic),
+                type: "error",
+              });
+            });
+          },
+        },
       });
     } catch (submitError) {
       toast.add({
         id: "onboarding-feedback",
-        title: "Setup could not be saved",
-        description: describeError(submitError),
+        title: messages.onboarding.setupFailed,
+        description: describeError(submitError, messages.errors.generic),
         type: "error",
       });
       setSubmitting(false);
@@ -79,18 +107,21 @@ export function OnboardingFlow({
           <div className="flex items-center gap-2">
             <BrandMark />
             <div>
-              <p className="text-sm font-semibold tracking-tight">Nida</p>
-              <p className="text-xs text-muted-foreground">Prayer, quietly.</p>
+              <p className="text-sm font-semibold tracking-tight">
+                {messages.brand.name}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                {messages.brand.tagline}
+              </p>
             </div>
           </div>
 
           <div>
             <h1 className="font-heading text-2xl leading-snug font-medium">
-              Welcome to Nida
+              {messages.onboarding.welcomeTitle}
             </h1>
             <CardDescription className="mt-1">
-              Prayer times and reminders, made for your desktop. Three short
-              steps to get started.
+              {messages.onboarding.welcomeBody}
             </CardDescription>
           </div>
 
@@ -98,6 +129,20 @@ export function OnboardingFlow({
         </CardHeader>
 
         <CardContent className="flex flex-col gap-5">
+          {step.id === "preferences" && (
+            <PreferencesStep
+              language={draft.language}
+              theme={draft.theme}
+              onLanguageChange={(language) => {
+                setDraft((current) => ({ ...current, language }));
+                onLanguageChange(language);
+              }}
+              onThemeChange={(theme: Theme) =>
+                setDraft((current) => ({ ...current, theme }))
+              }
+            />
+          )}
+
           {step.id === "location" && (
             <LocationStep
               value={draft.location}

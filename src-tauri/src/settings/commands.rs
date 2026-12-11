@@ -153,6 +153,7 @@ mod tests {
 
     fn settings(patch: &str) -> AppSettings {
         let base = r#"{
+            "language": "en",
             "location": {
                 "cityId": 1642911,
                 "label": "Jakarta, Indonesia",

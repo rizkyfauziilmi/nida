@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { useMessages } from "@/app/language-context";
 import { useSettings } from "@/app/settings-context";
 import { PrayerTimesError } from "@/components/today/prayer-times-error";
 import {
@@ -19,6 +20,7 @@ import { notifyError } from "@/lib/notify";
 
 export function TodayRoute() {
   const { settings } = useSettings();
+  const messages = useMessages();
   const now = useNow(30_000);
   const date = todayInTimeZone(settings.location.timezone, new Date(now));
   const query = usePrayerTimes(prayerTimesRequest(settings, date));
@@ -43,11 +45,14 @@ export function TodayRoute() {
       return;
     }
 
-    notifyError("Could not refresh prayer times", {
-      description: describeError(error),
-      action: { label: "Try again", onClick: () => void refetch() },
+    notifyError(messages.today.refreshFailed, {
+      description: describeError(error, messages.errors.generic),
+      action: {
+        label: messages.common.tryAgain,
+        onClick: () => void refetch(),
+      },
     });
-  }, [isRefetchError, error, refetch]);
+  }, [isRefetchError, error, refetch, messages]);
 
   let tomorrow: TomorrowState = { status: "idle" };
 
@@ -57,7 +62,7 @@ export function TodayRoute() {
     } else if (tomorrowQuery.isError) {
       tomorrow = {
         status: "error",
-        message: describeError(tomorrowQuery.error),
+        message: describeError(tomorrowQuery.error, messages.errors.generic),
       };
     } else if (tomorrowQuery.data) {
       tomorrow = { status: "ready", data: tomorrowQuery.data };
@@ -68,8 +73,8 @@ export function TodayRoute() {
     try {
       await stopAdhan.mutateAsync();
     } catch (error) {
-      notifyError("Could not stop the Adhan", {
-        description: describeError(error),
+      notifyError(messages.today.couldNotStopAdhan, {
+        description: describeError(error, messages.errors.generic),
       });
     }
   };
@@ -86,7 +91,7 @@ export function TodayRoute() {
 
       {query.isError && !today && (
         <PrayerTimesError
-          message={describeError(query.error)}
+          message={describeError(query.error, messages.errors.generic)}
           onRetry={() => void refetch()}
         />
       )}

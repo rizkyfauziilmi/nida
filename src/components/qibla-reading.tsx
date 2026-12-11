@@ -1,21 +1,23 @@
 import { ArrowUp } from "lucide-react";
+import { useMessages } from "@/app/language-context";
 import { KaabaIcon } from "@/components/kaaba-icon";
 import { cardinalDirection, normalizeDegrees } from "@/lib/ipc/qibla";
 
 export function QiblaReading({ bearingDegrees }: { bearingDegrees: number }) {
+  const messages = useMessages();
   const bearing = normalizeDegrees(bearingDegrees);
   const rounded = Math.round(bearing) % 360;
-  const cardinal = cardinalDirection(bearing);
+  const cardinal = messages.qibla.cardinals[cardinalDirection(bearing)];
 
   return (
     <div className="flex items-center gap-5">
       <div
         role="img"
-        aria-label={`Qibla is ${rounded} degrees from true north`}
+        aria-label={messages.qibla.degreesFromNorth(rounded)}
         className="relative size-32 shrink-0 rounded-full border border-border/70 bg-secondary/30"
       >
         <span className="absolute top-1 left-1/2 -translate-x-1/2 text-[9px] leading-none font-medium tracking-wide text-muted-foreground">
-          N
+          {messages.qibla.cardinals.n}
         </span>
         <div
           className="absolute inset-0"
@@ -33,10 +35,10 @@ export function QiblaReading({ bearingDegrees }: { bearingDegrees: number }) {
       <div>
         <p className="text-3xl font-semibold tabular-nums">{rounded}°</p>
         <p className="mt-1 text-sm text-muted-foreground">
-          {cardinal} · from true north
+          {messages.qibla.fromTrueNorth(cardinal)}
         </p>
         <p className="mt-2 text-xs text-muted-foreground">
-          Use a compass to align. This is not a live device heading.
+          {messages.qibla.compassHint}
         </p>
       </div>
     </div>
