@@ -496,6 +496,7 @@ describe("SettingsRoute", () => {
 
   test("toggles launch at login through the OS integration", async () => {
     const user = userEvent.setup();
+    const addToast = vi.spyOn(toast, "add");
     renderSettings({ section: "app" });
 
     const toggle = await screen.findByRole("switch", {
@@ -510,6 +511,90 @@ describe("SettingsRoute", () => {
       command: "set_launch_at_login",
       payload: { enabled: true },
     });
+    expect(addToast).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: "launch-at-login",
+        type: "success",
+        title: "Launch at login enabled",
+      }),
+    );
+  });
+
+  test("reports the disabled state when launch at login is turned off", async () => {
+    const user = userEvent.setup();
+    const addToast = vi.spyOn(toast, "add");
+    mockIPC((command, payload) => {
+      if (command === "get_launch_at_login") {
+        return true;
+      }
+
+      if (command === "set_launch_at_login") {
+        return (payload as { enabled: boolean }).enabled;
+      }
+
+      if (command === "list_logs") {
+        return [];
+      }
+
+      return null;
+    });
+    renderSettings({ section: "app" });
+
+    const toggle = await screen.findByRole("switch", {
+      name: "Launch at login",
+    });
+    await user.click(toggle);
+
+    await waitFor(() => {
+      expect(toggle).toHaveAttribute("aria-checked", "false");
+    });
+    expect(addToast).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: "launch-at-login",
+        type: "success",
+        title: "Launch at login disabled",
+      }),
+    );
+  });
+
+  test("reports a launch at login failure and keeps the OS state", async () => {
+    const user = userEvent.setup();
+    const addToast = vi.spyOn(toast, "add");
+    mockIPC((command) => {
+      if (command === "get_launch_at_login") {
+        return false;
+      }
+
+      if (command === "set_launch_at_login") {
+        throw new Error("Could not write autostart entry");
+      }
+
+      if (command === "list_logs") {
+        return [];
+      }
+
+      return null;
+    });
+    renderSettings({ section: "app" });
+
+    const toggle = await screen.findByRole("switch", {
+      name: "Launch at login",
+    });
+    await user.click(toggle);
+
+    await waitFor(() => {
+      expect(addToast).toHaveBeenCalledWith(
+        expect.objectContaining({
+          id: "launch-at-login",
+          type: "error",
+          title: "Could not change launch at login",
+          description: expect.stringContaining(
+            "Could not write autostart entry",
+          ),
+        }),
+      );
+    });
+    expect(toggle).toHaveAttribute("aria-checked", "false");
   });
 
   test("shows the Nida license and links to credits from About", () => {

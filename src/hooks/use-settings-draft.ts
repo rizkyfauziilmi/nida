@@ -196,9 +196,23 @@ export function useSettingsDraft() {
     setLaunchSaving(true);
 
     try {
-      setLaunchAtLoginState(await setLaunchAtLogin(next));
+      const enabled = await setLaunchAtLogin(next);
+      setLaunchAtLoginState(enabled);
+
+      if (enabled === next) {
+        notifySuccess(
+          enabled ? "Launch at login enabled" : "Launch at login disabled",
+          { id: "launch-at-login" },
+        );
+      } else {
+        notifyWarning("Launch at login not changed", {
+          id: "launch-at-login",
+          description: "Your system did not accept the change.",
+        });
+      }
     } catch (error) {
       notifyError("Could not change launch at login", {
+        id: "launch-at-login",
         description: describeError(error),
       });
     } finally {
