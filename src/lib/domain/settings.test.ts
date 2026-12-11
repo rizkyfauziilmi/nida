@@ -52,25 +52,46 @@ describe("savedSettingsTitle", () => {
     ["adhan", { ...settings.adhan, volume: 50 }],
     ["desktop", { ...settings.desktop, startHidden: false }],
   ] as const)("names a single %s change", (key, value) => {
+    const titles = {
+      location: "Location changed to Bandung, Indonesia",
+      calculation: "Fajr adjustment changed to +2 minutes",
+      notifications: "Prayer notifications disabled",
+      adhan: "Adhan volume changed to 50%",
+      desktop: "Start hidden in the system tray disabled",
+    };
     expect(savedSettingsTitle(settings, { ...settings, [key]: value })).toBe(
-      {
-        location: "Location saved",
-        calculation: "Prayer times saved",
-        notifications: "Reminders saved",
-        adhan: "Adhan saved",
-        desktop: "App settings saved",
-      }[key],
+      titles[key],
     );
   });
 
-  test("falls back to a generic title when several groups change", () => {
+  test("names individual settings within the same group", () => {
+    expect(
+      savedSettingsTitle(settings, {
+        ...settings,
+        notifications: { ...settings.notifications, preReminderMinutes: 15 },
+      }),
+    ).toBe("Reminder time changed to 15 minutes before prayer");
+  });
+
+  test("describes each setting when several settings change", () => {
     expect(
       savedSettingsTitle(settings, {
         ...settings,
         location: { ...settings.location, label: "Bandung, Indonesia" },
         desktop: { ...settings.desktop, startHidden: false },
       }),
-    ).toBe("Settings saved");
+    ).toBe(
+      "Location changed to Bandung, Indonesia; Start hidden in the system tray disabled",
+    );
+  });
+
+  test("describes switch states and changed values", () => {
+    expect(
+      savedSettingsTitle(settings, {
+        ...settings,
+        adhan: { ...settings.adhan, enabled: true, volume: 60 },
+      }),
+    ).toBe("Play Adhan enabled; Adhan volume changed to 60%");
   });
 
   test("falls back to a generic title when nothing changed", () => {

@@ -190,7 +190,7 @@ describe("SettingsRoute", () => {
       expect(addToast).toHaveBeenCalledWith(
         expect.objectContaining({
           id: "settings-save",
-          title: "Prayer times saved",
+          title: "Rounding changed to Round up",
           type: "success",
         }),
       );
