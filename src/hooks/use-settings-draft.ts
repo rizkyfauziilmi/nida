@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSettings } from "@/app/settings-context";
+import { toast } from "@/components/ui/toast";
 import { savedSettingsTitle } from "@/lib/domain/settings";
 import { describeError } from "@/lib/errors";
 import { getLaunchAtLogin, setLaunchAtLogin } from "@/lib/ipc/desktop";
@@ -9,7 +10,7 @@ import type {
   DesktopPreferences,
   NotificationPreferences,
 } from "@/lib/ipc/settings";
-import { notifyError, notifySuccess, notifyWarning } from "@/lib/notify";
+import { notifyError, notifyWarning } from "@/lib/notify";
 
 const CUSTOM_ANGLES_MESSAGE =
   "Calculation not saved. Enter both Fajr and Isha angles between 0 and 30 degrees.";
@@ -60,7 +61,29 @@ export function useSettingsDraft() {
     const run = (async () => {
       try {
         const previous = savedRef.current;
-        const saved = await saveRef.current(target);
+        const loadingToast = {
+          id: "settings-save",
+          title: "Saving settings…",
+          priority: "low" as const,
+        };
+        const saved = await toast.promise(saveRef.current(target), {
+          loading: loadingToast,
+          success: (result: AppSettings) => ({
+            title: savedSettingsTitle(previous, result),
+            priority: "low",
+            timeout: 5000,
+          }),
+          error: (error: unknown) => ({
+            title: "Could not save settings",
+            description: describeError(error),
+            priority: "high",
+            timeout: 8000,
+            actionProps: {
+              children: "Try again",
+              onClick: () => void flush(),
+            },
+          }),
+        });
         savedRef.current = saved;
 
         if (!blocked && revisionRef.current === revision) {
@@ -73,17 +96,9 @@ export function useSettingsDraft() {
             id: "settings-save",
             description: CUSTOM_ANGLES_MESSAGE,
           });
-        } else if (revisionRef.current === revision) {
-          notifySuccess(savedSettingsTitle(previous, saved), {
-            id: "settings-save",
-          });
         }
-      } catch (error) {
-        notifyError("Could not save settings", {
-          id: "settings-save",
-          description: describeError(error),
-          action: { label: "Try again", onClick: () => void flush() },
-        });
+      } catch {
+        // The promise toast already reports the error and provides the retry action.
       } finally {
         savingRef.current = false;
         savingPromiseRef.current = null;
@@ -200,25 +215,40 @@ export function useSettingsDraft() {
     setLaunchSaving(true);
 
     try {
-      const enabled = await setLaunchAtLogin(next);
+      const loadingToast = {
+        id: "settings-save",
+        title: `Turning launch at login ${next ? "on" : "off"}…`,
+        priority: "low" as const,
+      };
+      const enabled = await toast.promise(setLaunchAtLogin(next), {
+        loading: loadingToast,
+        success: (value: boolean) => ({
+          title:
+            value === next
+              ? value
+                ? "Launch at login enabled"
+                : "Launch at login disabled"
+              : "Launch at login not changed",
+          priority: "low",
+          timeout: 5000,
+        }),
+        error: (error: unknown) => ({
+          title: "Could not change launch at login",
+          description: describeError(error),
+          priority: "high",
+          timeout: 8000,
+        }),
+      });
       setLaunchAtLoginState(enabled);
 
-      if (enabled === next) {
-        notifySuccess(
-          enabled ? "Launch at login enabled" : "Launch at login disabled",
-          { id: "settings-save" },
-        );
-      } else {
+      if (enabled !== next) {
         notifyWarning("Launch at login not changed", {
           id: "settings-save",
           description: "Your system did not accept the change.",
         });
       }
-    } catch (error) {
-      notifyError("Could not change launch at login", {
-        id: "settings-save",
-        description: describeError(error),
-      });
+    } catch {
+      // The promise toast already reports the error.
     } finally {
       setLaunchSaving(false);
     }

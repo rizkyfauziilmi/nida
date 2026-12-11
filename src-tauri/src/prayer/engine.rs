@@ -15,6 +15,13 @@ pub fn calculate(request: PrayerTimesRequest) -> Result<PrayerTimesResponse, Com
     let validated = validate(&request)?;
     let schedule = resolve_schedule(&validated)?;
 
+    if user_adjustment_crosses_civil_date(&schedule, &validated, &request.adjustments_minutes) {
+        return Err(CommandError::new(
+            ErrorCode::CalculationFailed,
+            "a user adjustment moves a prayer outside the requested civil date",
+        ));
+    }
+
     let times: Vec<PrayerTime> = Prayer::ALL
         .iter()
         .map(|&prayer| {
@@ -116,6 +123,32 @@ fn aligns_with_civil_date(schedule: &PrayerTimes, validated: &ValidatedRequest) 
         .with_timezone(&validated.timezone)
         .date_naive()
         == validated.date
+}
+
+fn user_adjustment_crosses_civil_date(
+    schedule: &PrayerTimes,
+    validated: &ValidatedRequest,
+    adjustments: &Adjustments,
+) -> bool {
+    Prayer::ALL.iter().any(|prayer| {
+        let adjustment = match prayer {
+            Prayer::Fajr => adjustments.fajr,
+            Prayer::Sunrise => adjustments.sunrise,
+            Prayer::Dhuhr => adjustments.dhuhr,
+            Prayer::Asr => adjustments.asr,
+            Prayer::Maghrib => adjustments.maghrib,
+            Prayer::Isha => adjustments.isha,
+        };
+        if adjustment == 0 {
+            return false;
+        }
+
+        let date = schedule
+            .time((*prayer).into())
+            .with_timezone(&validated.timezone)
+            .date_naive();
+        (adjustment > 0 && date > validated.date) || (adjustment < 0 && date < validated.date)
+    })
 }
 
 fn demote_for_user_adjustment(
@@ -254,6 +287,21 @@ mod tests {
         let fajr = minutes_since_midnight(local_time(&response, Prayer::Fajr));
         let maghrib = minutes_since_midnight(local_time(&response, Prayer::Maghrib));
         assert!(fajr < maghrib);
+    }
+
+    #[test]
+    fn rejects_an_adjustment_that_moves_isha_past_midnight() {
+        let mut input = request("2026-06-15", 59.3293, 18.0686, "Europe/Stockholm");
+        let baseline = calculate(input.clone()).expect("baseline should succeed");
+        assert_eq!(
+            local_time(&baseline, Prayer::Isha).date_naive().to_string(),
+            input.date
+        );
+
+        input.adjustments_minutes.isha = 60;
+
+        let error = calculate(input).expect_err("Isha must remain on the requested civil date");
+        assert_eq!(error.code, ErrorCode::CalculationFailed);
     }
 
     #[test]

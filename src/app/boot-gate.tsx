@@ -21,6 +21,7 @@ import {
   resetSettings,
   saveSettings,
 } from "@/lib/ipc/settings";
+import { notifyWarning } from "@/lib/notify";
 
 type BootState =
   | { status: "loading" }
@@ -76,7 +77,15 @@ export function BootGate() {
   const persistSettings = async (settings: AppSettings) => {
     const saved = await saveSettings(settings);
     if (state.status === "onboarding") {
-      await setLaunchAtLogin(true);
+      // A refused lauch at login set must not block setup
+      try {
+        await setLaunchAtLogin(true);
+      } catch {
+        notifyWarning("Launch at login is off", {
+          description:
+            "Nida could not add itself to your startup apps. You can turn it on later in Settings.",
+        });
+      }
     }
     setState({ status: "ready", settings: saved });
     return saved;

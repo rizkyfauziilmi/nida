@@ -1,7 +1,7 @@
 {
   "name": "nida",
   "private": true,
-  "version": "0.1.5",
+  "version": "0.1.12",
   "type": "module",
   "packageManager": "pnpm@12.26.0",
   "scripts": {

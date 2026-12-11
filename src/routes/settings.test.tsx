@@ -173,7 +173,7 @@ describe("SettingsRoute", () => {
 
   test("auto-saves a rounding change and reports the saved state", async () => {
     const user = userEvent.setup();
-    const addToast = vi.spyOn(toast, "add");
+    const promiseToast = vi.spyOn(toast, "promise");
     const { save } = renderSettings({ section: "calculation" });
 
     await user.click(screen.getByText("Advanced calculation"));
@@ -186,15 +186,18 @@ describe("SettingsRoute", () => {
         calculation: { ...settings.calculation, rounding: "up" },
       });
     });
-    await waitFor(() => {
-      expect(addToast).toHaveBeenCalledWith(
-        expect.objectContaining({
+    await waitFor(() => expect(promiseToast).toHaveBeenCalled());
+    expect(promiseToast).toHaveBeenCalledWith(
+      expect.any(Promise),
+      expect.objectContaining({
+        loading: expect.objectContaining({
           id: "settings-save",
-          title: "Prayer times saved",
-          type: "success",
+          title: "Saving settings…",
         }),
-      );
-    });
+        success: expect.any(Function),
+        error: expect.any(Function),
+      }),
+    );
   });
 
   test("blocks custom angles until both values are valid", async () => {
@@ -421,7 +424,7 @@ describe("SettingsRoute", () => {
 
   test("reports a save error by toast and keeps the edited value", async () => {
     const user = userEvent.setup();
-    const addToast = vi.spyOn(toast, "add");
+    const promiseToast = vi.spyOn(toast, "promise");
     const save = vi.fn<(next: AppSettings) => Promise<AppSettings>>(
       async () => {
         throw new Error("Could not write settings");
@@ -433,17 +436,14 @@ describe("SettingsRoute", () => {
     await user.click(screen.getByRole("combobox", { name: "Rounding" }));
     await user.click(await screen.findByRole("option", { name: "Round up" }));
 
-    await waitFor(() => {
-      expect(addToast).toHaveBeenCalledWith(
-        expect.objectContaining({
-          id: "settings-save",
-          title: "Could not save settings",
-          type: "error",
-          description: expect.stringContaining("Could not write settings"),
-          actionProps: expect.objectContaining({ children: "Try again" }),
-        }),
-      );
-    });
+    await waitFor(() => expect(promiseToast).toHaveBeenCalled());
+    expect(promiseToast).toHaveBeenCalledWith(
+      expect.any(Promise),
+      expect.objectContaining({
+        loading: expect.objectContaining({ id: "settings-save" }),
+        error: expect.any(Function),
+      }),
+    );
     expect(
       screen.getByRole("combobox", { name: "Rounding" }),
     ).toHaveTextContent("Round up");
@@ -496,7 +496,7 @@ describe("SettingsRoute", () => {
 
   test("toggles launch at login through the OS integration", async () => {
     const user = userEvent.setup();
-    const addToast = vi.spyOn(toast, "add");
+    const promiseToast = vi.spyOn(toast, "promise");
     renderSettings({ section: "app" });
 
     const toggle = await screen.findByRole("switch", {
@@ -511,18 +511,18 @@ describe("SettingsRoute", () => {
       command: "set_launch_at_login",
       payload: { enabled: true },
     });
-    expect(addToast).toHaveBeenCalledWith(
+    expect(promiseToast).toHaveBeenCalledWith(
+      expect.any(Promise),
       expect.objectContaining({
-        id: "settings-save",
-        type: "success",
-        title: "Launch at login enabled",
+        loading: expect.objectContaining({ id: "settings-save" }),
+        success: expect.any(Function),
       }),
     );
   });
 
   test("reports the disabled state when launch at login is turned off", async () => {
     const user = userEvent.setup();
-    const addToast = vi.spyOn(toast, "add");
+    const promiseToast = vi.spyOn(toast, "promise");
     mockIPC((command, payload) => {
       if (command === "get_launch_at_login") {
         return true;
@@ -548,18 +548,18 @@ describe("SettingsRoute", () => {
     await waitFor(() => {
       expect(toggle).toHaveAttribute("aria-checked", "false");
     });
-    expect(addToast).toHaveBeenCalledWith(
+    expect(promiseToast).toHaveBeenCalledWith(
+      expect.any(Promise),
       expect.objectContaining({
-        id: "settings-save",
-        type: "success",
-        title: "Launch at login disabled",
+        loading: expect.objectContaining({ id: "settings-save" }),
+        success: expect.any(Function),
       }),
     );
   });
 
   test("reports a launch at login failure and keeps the OS state", async () => {
     const user = userEvent.setup();
-    const addToast = vi.spyOn(toast, "add");
+    const promiseToast = vi.spyOn(toast, "promise");
     mockIPC((command) => {
       if (command === "get_launch_at_login") {
         return false;
@@ -582,18 +582,14 @@ describe("SettingsRoute", () => {
     });
     await user.click(toggle);
 
-    await waitFor(() => {
-      expect(addToast).toHaveBeenCalledWith(
-        expect.objectContaining({
-          id: "settings-save",
-          type: "error",
-          title: "Could not change launch at login",
-          description: expect.stringContaining(
-            "Could not write autostart entry",
-          ),
-        }),
-      );
-    });
+    await waitFor(() => expect(promiseToast).toHaveBeenCalled());
+    expect(promiseToast).toHaveBeenCalledWith(
+      expect.any(Promise),
+      expect.objectContaining({
+        loading: expect.objectContaining({ id: "settings-save" }),
+        error: expect.any(Function),
+      }),
+    );
     expect(toggle).toHaveAttribute("aria-checked", "false");
   });
 

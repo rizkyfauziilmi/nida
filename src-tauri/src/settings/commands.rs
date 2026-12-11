@@ -65,6 +65,7 @@ pub async fn save_settings(
     match &result {
         Ok(saved) => {
             crate::desktop::apply_adhan_preferences(&app, &saved.adhan);
+            crate::desktop::settings_changed(&app);
             crate::logs::record(
                 &app,
                 crate::logs::LogLevel::Debug,
@@ -91,6 +92,7 @@ pub async fn reset_settings(app: AppHandle) -> Result<(), SettingsError> {
     match &result {
         Ok(()) => {
             crate::desktop::stop_audio(&app);
+            crate::desktop::settings_changed(&app);
             crate::logs::record(
                 &app,
                 crate::logs::LogLevel::Info,
