@@ -1,64 +1,23 @@
 import { listen } from "@tauri-apps/api/event";
-import {
-  ArrowDownToLine,
-  ChevronDown,
-  Minus,
-  RefreshCw,
-  Search,
-  Trash2,
-} from "lucide-react";
+import { ArrowDownToLine } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ReportBugDialog } from "@/components/settings/report-issue-dialog";
+import type { LevelFilter } from "@/components/settings/log-levels";
+import { LogRow } from "@/components/settings/log-row";
+import { LogsToolbar } from "@/components/settings/logs-toolbar";
 import { SettingsSection } from "@/components/settings/settings-section";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible";
 import {
   Empty,
   EmptyDescription,
   EmptyHeader,
   EmptyTitle,
 } from "@/components/ui/empty";
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
-} from "@/components/ui/input-group";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Spinner } from "@/components/ui/spinner";
 import { describeError } from "@/lib/errors";
-import {
-  clearLogs,
-  type LogEntry,
-  type LogLevel,
-  listLogs,
-} from "@/lib/ipc/logs";
+import { clearLogs, type LogEntry, listLogs } from "@/lib/ipc/logs";
 import { notifyError } from "@/lib/notify";
 
-const LEVELS = ["all", "error", "warn", "info", "debug"] as const;
-type LevelFilter = (typeof LEVELS)[number];
 const BOTTOM_THRESHOLD = 48;
 const LOG_EVENT = "nida://log";
 
@@ -173,83 +132,16 @@ export function LogsSection() {
       title="Application logs"
       description="All log levels, including debug, are stored locally. Coordinates, labels, and timezone are masked only when a GitHub draft is created; review before sharing."
     >
-      <div className="flex flex-wrap items-center gap-2 px-5 py-4">
-        <InputGroup className="min-w-52 flex-1">
-          <InputGroupAddon>
-            <Search aria-hidden="true" />
-          </InputGroupAddon>
-          <InputGroupInput
-            aria-label="Search logs"
-            placeholder="Search logs…"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-          />
-        </InputGroup>
-        <Select
-          items={LEVELS.map((value) => ({
-            value,
-            label: value === "all" ? "All levels" : titleCase(value),
-          }))}
-          value={level}
-          onValueChange={(value) => {
-            if (isLevelFilter(value)) setLevel(value);
-          }}
-        >
-          <SelectTrigger aria-label="Filter log type" className="w-36">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {LEVELS.map((value) => (
-              <SelectItem key={value} value={value}>
-                {value === "all" ? "All levels" : titleCase(value)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => void refresh()}
-          disabled={loading}
-        >
-          {loading ? <Spinner /> : <RefreshCw aria-hidden="true" />}
-          Refresh
-        </Button>
-        <AlertDialog>
-          <AlertDialogTrigger
-            render={
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={entries.length === 0}
-              />
-            }
-          >
-            <Trash2 aria-hidden="true" />
-            Clear
-          </AlertDialogTrigger>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>Clear application logs?</AlertDialogTitle>
-              <AlertDialogDescription>
-                This permanently removes the local log history from this device.
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>Cancel</AlertDialogCancel>
-              <AlertDialogAction
-                variant="destructive"
-                onClick={() => void handleClear()}
-              >
-                Clear logs
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
-        <ReportBugDialog />
-      </div>
+      <LogsToolbar
+        query={query}
+        onQueryChange={setQuery}
+        level={level}
+        onLevelChange={setLevel}
+        loading={loading}
+        canClear={entries.length > 0}
+        onRefresh={() => void refresh()}
+        onClear={() => void handleClear()}
+      />
 
       <div
         className="flex items-center justify-between gap-2 px-5 py-3 text-xs text-muted-foreground"
@@ -310,73 +202,4 @@ export function LogsSection() {
       )}
     </SettingsSection>
   );
-}
-
-function LogRow({ entry }: { entry: LogEntry }) {
-  const hasDetail = entry.detail !== null;
-
-  return (
-    <li className="px-5 py-3">
-      <Collapsible disabled={!hasDetail}>
-        <div className="flex items-start gap-3">
-          <Badge variant={levelVariant(entry.level)}>{entry.level}</Badge>
-          <span className="min-w-0 flex-1">
-            <span className="block break-words text-sm">{entry.message}</span>
-            <span className="mt-1 flex flex-wrap gap-x-2 text-xs text-muted-foreground">
-              <span>{entry.source}</span>
-              <time dateTime={entry.timestamp}>
-                {formatTimestamp(entry.timestamp)}
-              </time>
-            </span>
-          </span>
-          <CollapsibleTrigger
-            render={
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                disabled={!hasDetail}
-              />
-            }
-          >
-            {hasDetail ? (
-              <ChevronDown aria-hidden="true" />
-            ) : (
-              <Minus aria-hidden="true" />
-            )}
-            {hasDetail ? "Details" : "No details"}
-          </CollapsibleTrigger>
-        </div>
-        {hasDetail && (
-          <CollapsibleContent className="mt-3 rounded-lg bg-muted/50 p-3 text-xs">
-            <pre className="overflow-x-auto whitespace-pre-wrap break-words">
-              {JSON.stringify(entry.detail, null, 2)}
-            </pre>
-          </CollapsibleContent>
-        )}
-      </Collapsible>
-    </li>
-  );
-}
-
-function levelVariant(
-  level: LogLevel,
-): "default" | "destructive" | "secondary" | "outline" {
-  if (level === "error") return "destructive";
-  if (level === "warn") return "secondary";
-  if (level === "info") return "default";
-  return "outline";
-}
-
-function formatTimestamp(value: string) {
-  const date = new Date(value);
-  return Number.isNaN(date.valueOf()) ? value : date.toLocaleString();
-}
-
-function titleCase(value: string) {
-  return `${value[0]?.toUpperCase() ?? ""}${value.slice(1)}`;
-}
-
-function isLevelFilter(value: string | null): value is LevelFilter {
-  return value !== null && LEVELS.some((level) => level === value);
 }

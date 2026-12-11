@@ -1,20 +1,15 @@
-import { AlertTriangle, MapPin, RefreshCw } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSettings } from "@/app/settings-context";
+import { PrayerTimesError } from "@/components/today/prayer-times-error";
 import {
   TodayContent,
   TodaySkeleton,
   type TomorrowState,
 } from "@/components/today/today-content";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { TodayHeader } from "@/components/today/today-header";
 import { useAdhanPlaying } from "@/hooks/use-adhan-playing";
 import { useNow } from "@/hooks/use-now";
-import {
-  addDays,
-  formatDateLabel,
-  todayInTimeZone,
-} from "@/lib/domain/datetime";
+import { addDays, todayInTimeZone } from "@/lib/domain/datetime";
 import { prayerTimesRequest } from "@/lib/domain/prayer-request";
 import { previousPrayer } from "@/lib/domain/prayer-view";
 import { describeError } from "@/lib/errors";
@@ -143,37 +138,16 @@ export function TodayRoute() {
 
   return (
     <div className="flex flex-col gap-5">
-      <header>
-        <p className="text-sm text-muted-foreground">{formatDateLabel(date)}</p>
-        <h1 className="mt-1 text-xl font-semibold tracking-tight">
-          {settings.location.label}
-        </h1>
-        <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
-          <MapPin className="size-3.5" aria-hidden="true" />
-          {settings.location.timezone}
-        </p>
-      </header>
+      <TodayHeader
+        date={date}
+        locationLabel={settings.location.label}
+        timezone={settings.location.timezone}
+      />
 
       {state.status === "loading" && <TodaySkeleton />}
 
       {state.status === "error" && (
-        <Alert variant="destructive">
-          <AlertTriangle aria-hidden="true" />
-          <AlertTitle>Prayer times could not be calculated</AlertTitle>
-          <AlertDescription>
-            <p>{state.message}</p>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="mt-3"
-              onClick={load}
-            >
-              <RefreshCw aria-hidden="true" />
-              Try again
-            </Button>
-          </AlertDescription>
-        </Alert>
+        <PrayerTimesError message={state.message} onRetry={load} />
       )}
 
       {state.status === "ready" && (
