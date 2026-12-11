@@ -32,6 +32,13 @@ pub struct Reminder {
     pub body: String,
 }
 
+/// A reminder decision plus the runtime value needed to execute its effects.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DeliveryEffect {
+    pub reminder: Reminder,
+    pub adhan_volume: u8,
+}
+
 impl Reminder {
     pub fn notification_body(&self, adhan_started: bool, tray_available: bool) -> String {
         if !adhan_started {
@@ -106,6 +113,24 @@ pub fn due(
 
     due.into_iter()
         .filter(|reminder| reminder.send_notification || reminder.play_adhan)
+        .collect()
+}
+
+/// Build the effects the desktop runtime should execute for this tick.
+pub fn step(
+    today: &PrayerTimesResponse,
+    tomorrow: Option<&PrayerTimesResponse>,
+    notifications: &NotificationPreferences,
+    adhan: &AdhanPreferences,
+    now_ms: i64,
+    sent: &mut HashSet<i64>,
+) -> Vec<DeliveryEffect> {
+    due(today, tomorrow, notifications, adhan, now_ms, sent)
+        .into_iter()
+        .map(|reminder| DeliveryEffect {
+            reminder,
+            adhan_volume: adhan.volume,
+        })
         .collect()
 }
 
@@ -443,5 +468,29 @@ mod tests {
 
         assert_eq!(reminders.len(), 1);
         assert_eq!(reminders[0].title, "It is time for Dhuhr");
+    }
+
+    #[test]
+    fn step_plans_audio_and_notification_for_a_due_prayer() {
+        let mut sent = HashSet::new();
+        let adhan = AdhanPreferences {
+            enabled: true,
+            volume: 63,
+            ..AdhanPreferences::default()
+        };
+
+        let effects = step(
+            &today(),
+            Some(&tomorrow()),
+            &NotificationPreferences::default(),
+            &adhan,
+            30 * PRE,
+            &mut sent,
+        );
+
+        assert_eq!(effects.len(), 1);
+        assert!(effects[0].reminder.send_notification);
+        assert!(effects[0].reminder.play_adhan);
+        assert_eq!(effects[0].adhan_volume, 63);
     }
 }

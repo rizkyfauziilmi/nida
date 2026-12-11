@@ -267,7 +267,7 @@ fn spawn_updates<R: Runtime>(
                 }
 
                 if let Ok(day) = day {
-                    for reminder in reminders::due(
+                    for effect in reminders::step(
                         &day.today,
                         day.tomorrow.as_ref(),
                         &day.notifications,
@@ -275,8 +275,9 @@ fn spawn_updates<R: Runtime>(
                         now_ms,
                         &mut sent,
                     ) {
+                        let reminder = &effect.reminder;
                         let adhan_started = if reminder.play_adhan {
-                            match audio.play(Some(reminder.prayer), day.adhan.volume) {
+                            match audio.play(Some(reminder.prayer), effect.adhan_volume) {
                                 Ok(()) => {
                                     crate::logs::record(
                                         &app,
@@ -303,7 +304,7 @@ fn spawn_updates<R: Runtime>(
                         };
 
                         if reminder.send_notification {
-                            notify(&app, &reminder, adhan_started);
+                            notify(&app, reminder, adhan_started);
                         }
                     }
                 }
