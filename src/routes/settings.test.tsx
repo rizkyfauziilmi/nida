@@ -190,7 +190,7 @@ describe("SettingsRoute", () => {
       expect(addToast).toHaveBeenCalledWith(
         expect.objectContaining({
           id: "settings-save",
-          title: "Settings saved",
+          title: "Prayer times saved",
           type: "success",
         }),
       );
@@ -513,7 +513,7 @@ describe("SettingsRoute", () => {
     });
     expect(addToast).toHaveBeenCalledWith(
       expect.objectContaining({
-        id: "launch-at-login",
+        id: "settings-save",
         type: "success",
         title: "Launch at login enabled",
       }),
@@ -550,7 +550,7 @@ describe("SettingsRoute", () => {
     });
     expect(addToast).toHaveBeenCalledWith(
       expect.objectContaining({
-        id: "launch-at-login",
+        id: "settings-save",
         type: "success",
         title: "Launch at login disabled",
       }),
@@ -585,7 +585,7 @@ describe("SettingsRoute", () => {
     await waitFor(() => {
       expect(addToast).toHaveBeenCalledWith(
         expect.objectContaining({
-          id: "launch-at-login",
+          id: "settings-save",
           type: "error",
           title: "Could not change launch at login",
           description: expect.stringContaining(

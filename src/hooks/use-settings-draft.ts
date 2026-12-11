@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSettings } from "@/app/settings-context";
+import { savedSettingsTitle } from "@/lib/domain/settings";
 import { describeError } from "@/lib/errors";
 import { getLaunchAtLogin, setLaunchAtLogin } from "@/lib/ipc/desktop";
 import type {
@@ -58,6 +59,7 @@ export function useSettingsDraft() {
 
     const run = (async () => {
       try {
+        const previous = savedRef.current;
         const saved = await saveRef.current(target);
         savedRef.current = saved;
 
@@ -72,7 +74,9 @@ export function useSettingsDraft() {
             description: CUSTOM_ANGLES_MESSAGE,
           });
         } else if (revisionRef.current === revision) {
-          notifySuccess("Settings saved", { id: "settings-save" });
+          notifySuccess(savedSettingsTitle(previous, saved), {
+            id: "settings-save",
+          });
         }
       } catch (error) {
         notifyError("Could not save settings", {
@@ -202,17 +206,17 @@ export function useSettingsDraft() {
       if (enabled === next) {
         notifySuccess(
           enabled ? "Launch at login enabled" : "Launch at login disabled",
-          { id: "launch-at-login" },
+          { id: "settings-save" },
         );
       } else {
         notifyWarning("Launch at login not changed", {
-          id: "launch-at-login",
+          id: "settings-save",
           description: "Your system did not accept the change.",
         });
       }
     } catch (error) {
       notifyError("Could not change launch at login", {
-        id: "launch-at-login",
+        id: "settings-save",
         description: describeError(error),
       });
     } finally {
