@@ -54,6 +54,8 @@ const emptyPrayerTimes = {
 function mockBackend(overrides: {
   getSettings?: () => unknown;
   getPrayerTimes?: () => unknown;
+  searchCities?: () => unknown;
+  setLaunchAtLogin?: () => unknown;
 }) {
   mockIPC((command) => {
     if (command === "get_settings") {
@@ -65,7 +67,11 @@ function mockBackend(overrides: {
     }
 
     if (command === "search_cities") {
-      return { cities: [], total: 0 };
+      return overrides.searchCities?.() ?? { cities: [], total: 0 };
+    }
+
+    if (command === "set_launch_at_login") {
+      return overrides.setLaunchAtLogin?.() ?? true;
     }
 
     if (command === "list_timezones") {
@@ -171,6 +177,52 @@ describe("BootGate", () => {
     await user.click(screen.getByRole("button", { name: "Start Nida" }));
 
     expect(launchAtLogin).toBe(true);
+  });
+
+  test("finishes setup when launch at login is refused", async () => {
+    const user = userEvent.setup();
+
+    mockBackend({
+      getSettings: () => null,
+      searchCities: () => ({
+        cities: [
+          {
+            id: 1_642_911,
+            name: "Jakarta",
+            asciiname: "Jakarta",
+            countryCode: "ID",
+            countryName: "Indonesia",
+            admin1: "Jakarta",
+            latitude: -6.21462,
+            longitude: 106.84513,
+            timezone: "Asia/Jakarta",
+            population: 8_540_121,
+            capital: true,
+          },
+        ],
+        total: 1,
+      }),
+      setLaunchAtLogin: () =>
+        Promise.reject({ code: "autostart", message: "login item refused" }),
+    });
+
+    renderBootGate();
+
+    const citySearch = await screen.findByRole("combobox", {
+      name: "Search city",
+    });
+    await user.click(citySearch);
+    await user.click(await screen.findByRole("option", { name: /Jakarta/ }));
+    await user.click(screen.getByRole("button", { name: /continue/i }));
+    await user.click(screen.getByRole("button", { name: /continue/i }));
+    await user.click(screen.getByRole("button", { name: "Start Nida" }));
+
+    expect(
+      await screen.findByRole("heading", { name: "Jakarta, Indonesia" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText("Setup could not be saved"),
+    ).not.toBeInTheDocument();
   });
 
   test("only returns to onboarding after Reset Nida", async () => {
