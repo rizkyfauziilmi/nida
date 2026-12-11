@@ -53,7 +53,7 @@ impl Reminder {
 /// `sent` is updated in place so the caller can keep it across ticks.
 pub fn due(
     today: &PrayerTimesResponse,
-    tomorrow: &PrayerTimesResponse,
+    tomorrow: Option<&PrayerTimesResponse>,
     notifications: &NotificationPreferences,
     adhan: &AdhanPreferences,
     now_ms: i64,
@@ -64,7 +64,7 @@ pub fn due(
     let due: Vec<Reminder> = today
         .times
         .iter()
-        .chain(tomorrow.times.iter())
+        .chain(tomorrow.into_iter().flat_map(|day| day.times.iter()))
         .filter(|time| TRAY_PRAYERS.contains(&time.prayer))
         .flat_map(|time| {
             let pre_reminder_ms = i64::from(notifications.pre_reminder_minutes) * MILLIS_PER_MINUTE;
@@ -166,7 +166,7 @@ mod tests {
         let mut sent = HashSet::new();
         let reminders = due(
             &today(),
-            &tomorrow(),
+            Some(&tomorrow()),
             &NotificationPreferences::default(),
             &AdhanPreferences {
                 enabled: true,
@@ -192,7 +192,7 @@ mod tests {
         let mut sent = HashSet::new();
         let reminders = due(
             &today(),
-            &tomorrow(),
+            Some(&tomorrow()),
             &preferences,
             &AdhanPreferences::default(),
             30 * PRE - 5 * MILLIS_PER_MINUTE,
@@ -214,7 +214,7 @@ mod tests {
         assert!(
             due(
                 &today(),
-                &tomorrow(),
+                Some(&tomorrow()),
                 &preferences,
                 &AdhanPreferences::default(),
                 29 * PRE,
@@ -224,7 +224,7 @@ mod tests {
         );
         let reminders = due(
             &today(),
-            &tomorrow(),
+            Some(&tomorrow()),
             &preferences,
             &AdhanPreferences::default(),
             30 * PRE,
@@ -246,7 +246,7 @@ mod tests {
         assert!(
             due(
                 &today(),
-                &tomorrow(),
+                Some(&tomorrow()),
                 &preferences,
                 &AdhanPreferences::default(),
                 30 * PRE,
@@ -258,7 +258,7 @@ mod tests {
         assert!(
             due(
                 &today(),
-                &tomorrow(),
+                Some(&tomorrow()),
                 &preferences,
                 &AdhanPreferences::default(),
                 30 * PRE,
@@ -281,7 +281,7 @@ mod tests {
         let mut sent = HashSet::new();
         let reminders = due(
             &today(),
-            &tomorrow(),
+            Some(&tomorrow()),
             &notifications,
             &adhan,
             30 * PRE,
@@ -300,7 +300,7 @@ mod tests {
         assert!(
             due(
                 &today(),
-                &tomorrow(),
+                Some(&tomorrow()),
                 &notifications,
                 &muted,
                 30 * PRE,
@@ -319,7 +319,7 @@ mod tests {
         };
         let reminder = due(
             &today(),
-            &tomorrow(),
+            Some(&tomorrow()),
             &NotificationPreferences::default(),
             &adhan,
             30 * PRE,
@@ -346,7 +346,7 @@ mod tests {
         let mut sent = HashSet::new();
         let reminders = due(
             &today(),
-            &tomorrow(),
+            Some(&tomorrow()),
             &NotificationPreferences::default(),
             &AdhanPreferences::default(),
             30 * PRE,
@@ -362,7 +362,7 @@ mod tests {
         let mut sent = HashSet::new();
         let first = due(
             &today(),
-            &tomorrow(),
+            Some(&tomorrow()),
             &NotificationPreferences::default(),
             &AdhanPreferences::default(),
             30 * PRE,
@@ -370,7 +370,7 @@ mod tests {
         );
         let second = due(
             &today(),
-            &tomorrow(),
+            Some(&tomorrow()),
             &NotificationPreferences::default(),
             &AdhanPreferences::default(),
             30 * PRE + 1,
@@ -386,7 +386,7 @@ mod tests {
         let mut sent = HashSet::new();
         let reminders = due(
             &today(),
-            &tomorrow(),
+            Some(&tomorrow()),
             &NotificationPreferences::default(),
             &AdhanPreferences::default(),
             30 * PRE + GRACE_MS,
@@ -403,7 +403,7 @@ mod tests {
         assert!(
             due(
                 &today(),
-                &tomorrow(),
+                Some(&tomorrow()),
                 &NotificationPreferences::default(),
                 &AdhanPreferences::default(),
                 20 * PRE,
@@ -418,7 +418,7 @@ mod tests {
         let mut sent = HashSet::new();
         let reminders = due(
             &today(),
-            &tomorrow(),
+            Some(&tomorrow()),
             &NotificationPreferences::default(),
             &AdhanPreferences::default(),
             80 * PRE - PRE,
@@ -427,5 +427,21 @@ mod tests {
 
         assert_eq!(reminders.len(), 1);
         assert_eq!(reminders[0].title, "Fajr in 10 minutes");
+    }
+
+    #[test]
+    fn fires_todays_reminders_when_tomorrow_is_unavailable() {
+        let mut sent = HashSet::new();
+        let reminders = due(
+            &today(),
+            None,
+            &NotificationPreferences::default(),
+            &AdhanPreferences::default(),
+            30 * PRE,
+            &mut sent,
+        );
+
+        assert_eq!(reminders.len(), 1);
+        assert_eq!(reminders[0].title, "It is time for Dhuhr");
     }
 }

@@ -37,7 +37,7 @@ impl TraySchedule {
 
 pub fn build(
     today: &PrayerTimesResponse,
-    tomorrow: &PrayerTimesResponse,
+    tomorrow: Option<&PrayerTimesResponse>,
     now_ms: i64,
 ) -> TraySchedule {
     let rows = TRAY_PRAYERS
@@ -54,7 +54,7 @@ pub fn build(
     let next = today
         .times
         .iter()
-        .chain(tomorrow.times.iter())
+        .chain(tomorrow.into_iter().flat_map(|day| day.times.iter()))
         .filter(|time| time.prayer != Prayer::Sunrise)
         .find(|time| time.epoch_ms > now_ms);
 
@@ -154,7 +154,7 @@ mod tests {
 
     #[test]
     fn shows_today_prayers_and_the_next_countdown() {
-        let schedule = build(&today(), &tomorrow(), 2_000);
+        let schedule = build(&today(), Some(&tomorrow()), 2_000);
 
         assert_eq!(schedule.headline, "Next: Dhuhr in 10m");
         assert_eq!(
@@ -171,16 +171,25 @@ mod tests {
 
     #[test]
     fn skips_sunrise_when_looking_for_the_next_prayer() {
-        let schedule = build(&today(), &tomorrow(), 1_500);
+        let schedule = build(&today(), Some(&tomorrow()), 1_500);
 
         assert_eq!(schedule.headline, "Next: Dhuhr in 10m");
     }
 
     #[test]
     fn rolls_over_to_tomorrows_fajr_after_isha() {
-        let schedule = build(&today(), &tomorrow(), 950_000);
+        let schedule = build(&today(), Some(&tomorrow()), 950_000);
 
         assert_eq!(schedule.headline, "Next: Fajr in 3m");
+    }
+
+    #[test]
+    fn keeps_todays_schedule_when_tomorrow_is_unavailable() {
+        let schedule = build(&today(), None, 950_000);
+
+        assert_eq!(schedule.headline, "Next prayer unavailable");
+        assert_eq!(schedule.rows.len(), 5);
+        assert!(schedule.rows.iter().all(|row| !row.contains("--:--")));
     }
 
     #[test]

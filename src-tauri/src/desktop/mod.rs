@@ -212,7 +212,9 @@ fn spawn_updates<R: Runtime>(
 
                 if let Some(items) = &items {
                     let current = match &day {
-                        Ok((today, tomorrow, _, _)) => schedule::build(today, tomorrow, now_ms),
+                        Ok((today, tomorrow, _, _)) => {
+                            schedule::build(today, tomorrow.as_ref(), now_ms)
+                        }
                         Err(message) => TraySchedule::unavailable(*message),
                     };
 
@@ -223,9 +225,14 @@ fn spawn_updates<R: Runtime>(
                 }
 
                 if let Ok((today, tomorrow, notifications, adhan)) = &day {
-                    for reminder in
-                        reminders::due(today, tomorrow, notifications, adhan, now_ms, &mut sent)
-                    {
+                    for reminder in reminders::due(
+                        today,
+                        tomorrow.as_ref(),
+                        notifications,
+                        adhan,
+                        now_ms,
+                        &mut sent,
+                    ) {
                         let adhan_started = if reminder.play_adhan {
                             match audio.play(Some(reminder.prayer), adhan.volume) {
                                 Ok(()) => {
@@ -316,7 +323,7 @@ fn load_day<R: Runtime>(
 ) -> Result<
     (
         PrayerTimesResponse,
-        PrayerTimesResponse,
+        Option<PrayerTimesResponse>,
         settings::NotificationPreferences,
         AdhanPreferences,
     ),
@@ -334,18 +341,12 @@ fn load_day<R: Runtime>(
 
     let now = Utc::now();
     let today = now.with_timezone(&timezone).date_naive();
-    let Some(tomorrow) = today.succ_opt() else {
-        return Err("Prayer times unavailable");
-    };
+    let tomorrow = today.succ_opt();
+    let today =
+        prayer::calculate(request(&settings, today)).map_err(|_| "Prayer times unavailable")?;
+    let tomorrow = tomorrow.and_then(|date| prayer::calculate(request(&settings, date)).ok());
 
-    match (
-        prayer::calculate(request(&settings, today)),
-        prayer::calculate(request(&settings, tomorrow)),
-    ) {
-        (Ok(today), Ok(tomorrow)) => Ok((today, tomorrow, settings.notifications, settings.adhan)),
-
-        _ => Err("Prayer times unavailable"),
-    }
+    Ok((today, tomorrow, settings.notifications, settings.adhan))
 }
 
 fn request(settings: &AppSettings, date: NaiveDate) -> PrayerTimesRequest {

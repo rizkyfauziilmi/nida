@@ -15,13 +15,13 @@ import { Spinner } from "@/components/ui/spinner";
 import { freshDraft, type OnboardingDraft } from "@/lib/domain/onboarding";
 import { describeError, errorCode } from "@/lib/errors";
 import { setLaunchAtLogin } from "@/lib/ipc/desktop";
-import { notifyWarning } from "@/lib/notify";
 import {
   type AppSettings,
   getSettings,
   resetSettings,
   saveSettings,
 } from "@/lib/ipc/settings";
+import { notifyWarning } from "@/lib/notify";
 
 type BootState =
   | { status: "loading" }
