@@ -247,6 +247,11 @@ add a fixture and explain the difference in the pull request.
   Rust, such as `navigator.geolocation` results and `window` error handlers.
 - Keep `message` static and human-readable. Put variable data in `detail` as a
   JSON object, for example `json!({ "method": "Hanafi" })`.
+- Log the change or a summary, not a whole snapshot. `detail` shares a
+  size-capped log with every other entry, and repeated snapshots both drown the
+  useful entries and duplicate private values. Keep the fields a bug report
+  needs, and keep every field's own key name so the issue sanitizer can match
+  it.
 - Never interpolate coordinates, labels, timezones, queries, or settings values
   into `message`. The issue sanitizer masks keys in `detail`, not free text.
 - Sanitized issue keys live in `src-tauri/src/logs/report.rs`. Add a key there
