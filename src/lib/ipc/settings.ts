@@ -1,4 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
+import type { Language } from "@/lib/i18n";
 import type {
   Adjustments,
   CalculationMethod,
@@ -54,6 +55,8 @@ export type DesktopPreferences = {
 };
 
 export type AppSettings = {
+  /** Interface and desktop-notification language. */
+  language: Language;
   location: LocationSelection;
   calculation: CalculationPreferences;
   notifications: NotificationPreferences;

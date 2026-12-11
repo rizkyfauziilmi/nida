@@ -94,6 +94,18 @@ impl Prayer {
             Self::Isha => "Isha",
         }
     }
+
+    pub fn localized_label(self, language: crate::settings::Language) -> &'static str {
+        match (language, self) {
+            (crate::settings::Language::En, prayer) => prayer.label(),
+            (crate::settings::Language::Id, Self::Fajr) => "Subuh",
+            (crate::settings::Language::Id, Self::Sunrise) => "Terbit",
+            (crate::settings::Language::Id, Self::Dhuhr) => "Dzuhur",
+            (crate::settings::Language::Id, Self::Asr) => "Ashar",
+            (crate::settings::Language::Id, Self::Maghrib) => "Maghrib",
+            (crate::settings::Language::Id, Self::Isha) => "Isya",
+        }
+    }
 }
 
 impl From<Prayer> for mawaqit::Prayer {

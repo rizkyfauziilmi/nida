@@ -1,3 +1,4 @@
+import { useMessages } from "@/app/language-context";
 import {
   SettingRow,
   SettingsSection,
@@ -25,18 +26,19 @@ export function RemindersSection({
   notifications: NotificationPreferences;
   onChange: (update: Partial<NotificationPreferences>) => void;
 }) {
+  const messages = useMessages();
   const preReminderDisabled =
     !notifications.enabled || !notifications.preReminderEnabled;
 
   return (
     <SettingsSection
-      title="Reminders"
-      description="Local notifications for prayer times. They keep running while Nida is in the tray."
+      title={messages.settings.reminders.title}
+      description={messages.settings.reminders.description}
     >
       <SettingRow
         id="notifications-enabled"
-        label="Prayer notifications"
-        description="Notify when each prayer begins."
+        label={messages.settings.reminders.enabled}
+        description={messages.settings.reminders.enabledBody}
       >
         <Switch
           id="notifications-enabled"
@@ -48,11 +50,11 @@ export function RemindersSection({
 
       <SettingRow
         id="pre-reminder-enabled"
-        label="Pre-reminder"
+        label={messages.settings.reminders.preReminder}
         description={
           notifications.enabled
-            ? "Also remind me before prayer time."
-            : "Turn on prayer notifications first."
+            ? messages.settings.reminders.preReminderOn
+            : messages.settings.reminders.preReminderOff
         }
       >
         <Switch
@@ -69,12 +71,12 @@ export function RemindersSection({
       <div className="px-5 py-4">
         <Field>
           <FieldLabel htmlFor="pre-reminder-minutes">
-            Reminder time before prayer
+            {messages.settings.reminders.leadTime}
           </FieldLabel>
           <Select
             items={PRE_REMINDER_MINUTES.map((minutes) => ({
               value: String(minutes),
-              label: `${minutes} minutes`,
+              label: messages.settings.reminders.minutes(minutes),
             }))}
             value={String(notifications.preReminderMinutes)}
             onValueChange={(next) => {
@@ -96,15 +98,15 @@ export function RemindersSection({
             <SelectContent>
               {PRE_REMINDER_MINUTES.map((minutes) => (
                 <SelectItem key={minutes} value={String(minutes)}>
-                  {minutes} minutes
+                  {messages.settings.reminders.minutes(minutes)}
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
           <FieldDescription>
             {preReminderDisabled
-              ? "Turn on pre-reminders to choose a lead time."
-              : "Nida reminds you this many minutes before each prayer."}
+              ? messages.settings.reminders.leadTimeOff
+              : messages.settings.reminders.leadTimeBody}
           </FieldDescription>
         </Field>
       </div>

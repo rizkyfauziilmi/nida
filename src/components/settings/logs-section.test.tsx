@@ -3,7 +3,6 @@ import {
   act,
   cleanup,
   fireEvent,
-  render,
   screen,
   waitFor,
   within,
@@ -13,6 +12,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { LogsSection } from "@/components/settings/logs-section";
 import { toast } from "@/components/ui/toast";
 import type { LogEntry } from "@/lib/ipc/logs";
+import { renderWithQuery } from "@/test/render";
 
 const { listeners } = vi.hoisted(() => ({
   listeners: [] as Array<(event: { payload: LogEntry }) => void>,
@@ -89,7 +89,7 @@ describe("LogsSection", () => {
     });
     const addToast = vi.spyOn(toast, "add");
 
-    render(<LogsSection />);
+    renderWithQuery(<LogsSection />);
 
     await waitFor(() => {
       expect(addToast).toHaveBeenCalledWith(
@@ -104,7 +104,7 @@ describe("LogsSection", () => {
 
   test("loads entries newest at the bottom and filters by search text", async () => {
     const user = userEvent.setup();
-    render(<LogsSection />);
+    renderWithQuery(<LogsSection />);
 
     expect(await screen.findByText("Application started")).toBeInTheDocument();
     const rows = screen.getAllByRole("listitem");
@@ -123,7 +123,7 @@ describe("LogsSection", () => {
 
   test("shows raw detail JSON on the logs page", async () => {
     const user = userEvent.setup();
-    render(<LogsSection />);
+    renderWithQuery(<LogsSection />);
     await screen.findByText("Prayer-time calculation completed");
 
     const row = screen
@@ -139,7 +139,7 @@ describe("LogsSection", () => {
   });
 
   test("uses a different trigger for entries without details", async () => {
-    render(<LogsSection />);
+    renderWithQuery(<LogsSection />);
     await screen.findByText("Application started");
 
     const row = screen
@@ -155,7 +155,7 @@ describe("LogsSection", () => {
 
   test("filters entries by log level", async () => {
     const user = userEvent.setup();
-    render(<LogsSection />);
+    renderWithQuery(<LogsSection />);
     await screen.findByText("Tray unavailable");
 
     await user.click(screen.getByRole("combobox", { name: "Filter log type" }));
@@ -166,7 +166,7 @@ describe("LogsSection", () => {
   });
 
   test("shows debug entries by default and uses the debug badge variant", async () => {
-    render(<LogsSection />);
+    renderWithQuery(<LogsSection />);
 
     await screen.findByText("Prayer-time calculation completed");
     expect(screen.getByText("debug")).toHaveAttribute(
@@ -185,7 +185,7 @@ describe("LogsSection", () => {
   });
 
   test("appends live log events", async () => {
-    render(<LogsSection />);
+    renderWithQuery(<LogsSection />);
     await screen.findByText("Application started");
 
     act(() => {
@@ -201,11 +201,11 @@ describe("LogsSection", () => {
       });
     });
 
-    expect(screen.getByText("Settings saved")).toBeInTheDocument();
+    expect(await screen.findByText("Settings saved")).toBeInTheDocument();
   });
 
   test("shows a scroll-to-newest button after the user scrolls up", async () => {
-    render(<LogsSection />);
+    renderWithQuery(<LogsSection />);
     await screen.findByText("Application started");
 
     const viewport = document.querySelector(
@@ -240,7 +240,7 @@ describe("LogsSection", () => {
 
   test("clears local entries after confirmation", async () => {
     const user = userEvent.setup();
-    render(<LogsSection />);
+    renderWithQuery(<LogsSection />);
     await screen.findByText("Tray unavailable");
 
     await user.click(screen.getByRole("button", { name: "Clear" }));
@@ -257,7 +257,7 @@ describe("LogsSection", () => {
 
   test("creates an issue with diagnostics and closes the dialog", async () => {
     const user = userEvent.setup();
-    render(<LogsSection />);
+    renderWithQuery(<LogsSection />);
     await screen.findByText("Tray unavailable");
 
     await user.click(screen.getByRole("button", { name: "Report a Bug" }));

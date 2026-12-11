@@ -1,6 +1,7 @@
+import { useLanguage, useMessages } from "@/app/language-context";
 import { Badge } from "@/components/ui/badge";
 import { formatClock } from "@/lib/domain/datetime";
-import { PRAYER_LABELS, type PrayerTime } from "@/lib/ipc/prayer";
+import type { PrayerTime } from "@/lib/ipc/prayer";
 import { cn } from "@/lib/utils";
 import { StatusBadge } from "./status-badge";
 
@@ -15,6 +16,9 @@ export function PrayerScheduleList({
   now: number;
   nextIndex: number;
 }) {
+  const messages = useMessages();
+  const locale = useLanguage();
+
   return (
     <ul className="overflow-hidden rounded-xl border border-border/70 bg-card">
       {times.map((time, index) => {
@@ -40,20 +44,22 @@ export function PrayerScheduleList({
                   isNext ? "font-semibold" : "font-medium",
                 )}
               >
-                {PRAYER_LABELS[time.prayer]}
+                {messages.prayers[time.prayer]}
               </span>
               {isSunrise && (
                 <span className="text-xs text-muted-foreground">
-                  Not a prayer
+                  {messages.today.notAPrayer}
                 </span>
               )}
-              {isNext && <Badge variant="secondary">Next</Badge>}
+              {isNext && (
+                <Badge variant="secondary">{messages.today.next}</Badge>
+              )}
               {time.status !== "actual" && <StatusBadge status={time.status} />}
             </div>
 
             <p className="text-sm tabular-nums">
               <time dateTime={time.local}>
-                {formatClock(time.local, timezone)}
+                {formatClock(time.local, timezone, locale)}
               </time>
             </p>
           </li>

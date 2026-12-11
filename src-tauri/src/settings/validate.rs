@@ -153,6 +153,7 @@ mod tests {
 
     fn settings() -> AppSettings {
         AppSettings {
+            language: Default::default(),
             location: LocationSelection {
                 city_id: Some(1_642_911),
                 label: "Jakarta, Indonesia".to_string(),

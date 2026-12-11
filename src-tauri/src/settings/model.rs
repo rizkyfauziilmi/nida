@@ -15,6 +15,8 @@ use crate::prayer::{
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AppSettings {
+    #[serde(default)]
+    pub language: Language,
     pub location: LocationSelection,
     pub calculation: CalculationPreferences,
     #[serde(default)]
@@ -23,6 +25,15 @@ pub struct AppSettings {
     pub adhan: AdhanPreferences,
     #[serde(default)]
     pub desktop: DesktopPreferences,
+}
+
+/// Language used by the desktop UI, tray, and native notifications.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Language {
+    #[default]
+    En,
+    Id,
 }
 
 /// Desktop startup and window-close preferences.
@@ -164,6 +175,7 @@ mod tests {
         assert_eq!(settings.notifications, NotificationPreferences::default());
         assert_eq!(settings.adhan, AdhanPreferences::default());
         assert_eq!(settings.desktop, DesktopPreferences::default());
+        assert_eq!(settings.language, Language::En);
     }
 
     #[test]

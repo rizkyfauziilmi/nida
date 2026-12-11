@@ -1,10 +1,10 @@
 import { RefreshCw, Search, Trash2 } from "lucide-react";
 import { useState } from "react";
+import { useMessages } from "@/app/language-context";
 import {
   isLevelFilter,
   type LevelFilter,
   LOG_LEVELS,
-  titleCase,
 } from "@/components/settings/log-levels";
 import { ReportBugDialog } from "@/components/settings/report-issue-dialog";
 import {
@@ -32,6 +32,13 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Spinner } from "@/components/ui/spinner";
+import type { Messages } from "@/lib/i18n";
+
+function levelLabel(value: LevelFilter, messages: Messages): string {
+  return value === "all"
+    ? messages.settings.logs.allLevels
+    : messages.settings.logs.levels[value];
+}
 
 export function LogsToolbar({
   query,
@@ -52,6 +59,7 @@ export function LogsToolbar({
   onRefresh: () => void;
   onClear: () => Promise<boolean>;
 }) {
+  const messages = useMessages();
   const [clearOpen, setClearOpen] = useState(false);
 
   const confirmClear = async () => {
@@ -65,8 +73,8 @@ export function LogsToolbar({
           <Search aria-hidden="true" />
         </InputGroupAddon>
         <InputGroupInput
-          aria-label="Search logs"
-          placeholder="Search logs…"
+          aria-label={messages.settings.logs.searchLabel}
+          placeholder={messages.settings.logs.searchPlaceholder}
           value={query}
           onChange={(event) => onQueryChange(event.target.value)}
         />
@@ -74,20 +82,23 @@ export function LogsToolbar({
       <Select
         items={LOG_LEVELS.map((value) => ({
           value,
-          label: value === "all" ? "All levels" : titleCase(value),
+          label: levelLabel(value, messages),
         }))}
         value={level}
         onValueChange={(value) => {
           if (isLevelFilter(value)) onLevelChange(value);
         }}
       >
-        <SelectTrigger aria-label="Filter log type" className="w-36">
+        <SelectTrigger
+          aria-label={messages.settings.logs.filterLabel}
+          className="w-36"
+        >
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
           {LOG_LEVELS.map((value) => (
             <SelectItem key={value} value={value}>
-              {value === "all" ? "All levels" : titleCase(value)}
+              {levelLabel(value, messages)}
             </SelectItem>
           ))}
         </SelectContent>
@@ -100,7 +111,7 @@ export function LogsToolbar({
         disabled={loading}
       >
         {loading ? <Spinner /> : <RefreshCw aria-hidden="true" />}
-        Refresh
+        {messages.common.refresh}
       </Button>
       <AlertDialog open={clearOpen} onOpenChange={setClearOpen}>
         <AlertDialogTrigger
@@ -114,19 +125,21 @@ export function LogsToolbar({
           }
         >
           <Trash2 aria-hidden="true" />
-          Clear
+          {messages.settings.logs.clear}
         </AlertDialogTrigger>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Clear application logs?</AlertDialogTitle>
+            <AlertDialogTitle>
+              {messages.settings.logs.clearDialogTitle}
+            </AlertDialogTitle>
             <AlertDialogDescription>
-              This permanently removes the local log history from this device.
+              {messages.settings.logs.clearDialogBody}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{messages.common.cancel}</AlertDialogCancel>
             <AlertDialogAction variant="destructive" onClick={confirmClear}>
-              Clear logs
+              {messages.settings.logs.clearAction}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

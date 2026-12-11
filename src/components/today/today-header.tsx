@@ -1,4 +1,5 @@
 import { MapPin } from "lucide-react";
+import { useLanguage } from "@/app/language-context";
 import { formatDateLabel } from "@/lib/domain/datetime";
 
 export function TodayHeader({
@@ -10,9 +11,13 @@ export function TodayHeader({
   locationLabel: string;
   timezone: string;
 }) {
+  const locale = useLanguage();
+
   return (
     <header>
-      <p className="text-sm text-muted-foreground">{formatDateLabel(date)}</p>
+      <p className="text-sm text-muted-foreground">
+        {formatDateLabel(date, locale)}
+      </p>
       <h1 className="mt-1 text-xl font-semibold tracking-tight">
         {locationLabel}
       </h1>

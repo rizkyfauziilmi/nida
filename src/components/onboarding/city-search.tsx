@@ -1,5 +1,6 @@
 import { Search } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useMessages } from "@/app/language-context";
 import { Badge } from "@/components/ui/badge";
 import {
   Combobox,
@@ -12,17 +13,13 @@ import {
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { InputGroupAddon } from "@/components/ui/input-group";
 import { Spinner } from "@/components/ui/spinner";
+import { useCitySearch } from "@/hooks/queries/locations";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
+import { useQueryErrorToast } from "@/hooks/use-query-error-toast";
 import { locationFromCity } from "@/lib/domain/onboarding";
-import { describeError } from "@/lib/errors";
-import {
-  type City,
-  cityDetail,
-  cityLabel,
-  searchCities,
-} from "@/lib/ipc/locations";
+import { type City, cityDetail, cityLabel } from "@/lib/ipc/locations";
 import type { LocationSelection } from "@/lib/ipc/settings";
-import { notifyError } from "@/lib/notify";
+
 export function CitySearch({
   selected,
   onSelect,
@@ -32,42 +29,18 @@ export function CitySearch({
   onSelect: (location: LocationSelection) => void;
   autoFocus?: boolean;
 }) {
+  const messages = useMessages();
   const [query, setQuery] = useState(
     selected?.cityId != null ? selected.label : "",
   );
   const debouncedQuery = useDebouncedValue(query, 180);
-  const [results, setResults] = useState<City[]>([]);
-  const [total, setTotal] = useState(0);
-  const [loading, setLoading] = useState(true);
+  const search = useCitySearch(debouncedQuery);
+  const results = search.isError ? [] : (search.data?.cities ?? []);
+  const total = search.isError ? 0 : (search.data?.total ?? 0);
+  const loading = search.isFetching;
   const [value, setValue] = useState<City | null>(null);
 
-  useEffect(() => {
-    let active = true;
-    setLoading(true);
-
-    searchCities(debouncedQuery)
-      .then((result) => {
-        if (active) {
-          setResults(result.cities);
-          setTotal(result.total);
-          setLoading(false);
-        }
-      })
-      .catch((searchError: unknown) => {
-        if (active) {
-          setResults([]);
-          setTotal(0);
-          notifyError("City search failed", {
-            description: describeError(searchError),
-          });
-          setLoading(false);
-        }
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [debouncedQuery]);
+  useQueryErrorToast(search.error, messages.cities.searchFailed);
 
   useEffect(() => {
     setQuery(selected?.cityId != null ? selected.label : "");
@@ -97,7 +70,9 @@ export function CitySearch({
   return (
     <div className="flex flex-col gap-3">
       <Field>
-        <FieldLabel htmlFor="city-search">Search city</FieldLabel>
+        <FieldLabel htmlFor="city-search">
+          {messages.cities.searchLabel}
+        </FieldLabel>
         <Combobox
           items={results}
           value={value}
@@ -113,7 +88,7 @@ export function CitySearch({
         >
           <ComboboxInput
             id="city-search"
-            placeholder="City, town, or country"
+            placeholder={messages.cities.searchPlaceholder}
             autoComplete="off"
             autoFocus={autoFocus}
             aria-describedby="city-search-help"
@@ -123,10 +98,7 @@ export function CitySearch({
             </InputGroupAddon>
           </ComboboxInput>
           <ComboboxContent>
-            <ComboboxEmpty>
-              No city matches that search. Try another spelling or enter
-              coordinates instead.
-            </ComboboxEmpty>
+            <ComboboxEmpty>{messages.cities.empty}</ComboboxEmpty>
             <ComboboxList>
               {(city: City) => (
                 <ComboboxItem key={city.id} value={city}>
@@ -140,7 +112,7 @@ export function CitySearch({
                   </span>
                   {city.capital && (
                     <Badge variant="outline" className="ml-auto">
-                      Capital
+                      {messages.cities.capital}
                     </Badge>
                   )}
                 </ComboboxItem>
@@ -149,28 +121,26 @@ export function CitySearch({
           </ComboboxContent>
         </Combobox>
         <FieldDescription id="city-search-help">
-          Search is offline. It covers capitals, major world cities, and a
-          selection of smaller towns.
+          {messages.cities.help}
         </FieldDescription>
         <p className="text-xs text-muted-foreground">
-          Cities in Israel are not listed as a stand against occupation. You can
-          still enter coordinates manually.
+          {messages.cities.exclusion}
         </p>
       </Field>
 
       <div className="flex items-center justify-between text-xs text-muted-foreground">
-        <span>Results</span>
+        <span>{messages.cities.results}</span>
         <span aria-live="polite">
           {loading
-            ? "Searching…"
-            : `${total} ${total === 1 ? "match" : "matches"}`}
+            ? messages.cities.searching
+            : messages.cities.matchCount(total)}
         </span>
       </div>
 
       {loading && results.length === 0 && (
         <div className="flex items-center gap-2 py-6 text-sm text-muted-foreground">
           <Spinner />
-          Loading cities…
+          {messages.cities.loading}
         </div>
       )}
     </div>

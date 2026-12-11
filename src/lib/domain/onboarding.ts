@@ -1,4 +1,6 @@
 import { z } from "zod";
+import type { Theme } from "@/components/theme-provider";
+import { detectLanguage, type Messages } from "@/lib/i18n";
 import { type City, cityLabel } from "@/lib/ipc/locations";
 import {
   type AppSettings,
@@ -13,10 +15,17 @@ import {
 export type OnboardingDraft = {
   location: LocationSelection | null;
   calculation: CalculationPreferences;
+  language: AppSettings["language"];
+  theme: Theme;
 };
 
-export function freshDraft(): OnboardingDraft {
-  return { location: null, calculation: defaultCalculation() };
+export function freshDraft(theme: Theme = "system"): OnboardingDraft {
+  return {
+    location: null,
+    calculation: defaultCalculation(),
+    language: detectLanguage(),
+    theme,
+  };
 }
 
 export function draftToSettings(draft: OnboardingDraft): AppSettings | null {
@@ -25,6 +34,7 @@ export function draftToSettings(draft: OnboardingDraft): AppSettings | null {
   }
 
   return {
+    language: draft.language,
     location: draft.location,
     calculation: draft.calculation,
     notifications: defaultNotifications(),
@@ -43,11 +53,14 @@ export function locationFromCity(city: City): LocationSelection {
   };
 }
 
-const coordinate = (name: "Latitude" | "Longitude", limit: number) =>
+const coordinate = (name: string, limit: number, messages: Messages) =>
   z.string().superRefine((raw, ctx) => {
     const trimmed = raw.trim();
     if (!trimmed) {
-      ctx.addIssue({ code: "custom", message: `${name} is required.` });
+      ctx.addIssue({
+        code: "custom",
+        message: messages.manualLocation.errors.required(name),
+      });
       return;
     }
 
@@ -58,25 +71,32 @@ const coordinate = (name: "Latitude" | "Longitude", limit: number) =>
         : trimmed.replace(",", ".");
     const value = Number(normalized);
     if (!Number.isFinite(value)) {
-      ctx.addIssue({ code: "custom", message: `${name} must be a number.` });
+      ctx.addIssue({
+        code: "custom",
+        message: messages.manualLocation.errors.mustBeNumber(name),
+      });
       return;
     }
 
     if (Math.abs(value) > limit) {
       ctx.addIssue({
         code: "custom",
-        message: `${name} must be between -${limit} and ${limit}.`,
+        message: messages.manualLocation.errors.range(name, limit),
       });
     }
   });
 
-export const manualLocationSchema = z.object({
-  latitude: coordinate("Latitude", 90),
-  longitude: coordinate("Longitude", 180),
-  timezone: z.string().trim().min(1, "Choose a timezone for this location."),
-});
+export function manualLocationSchema(messages: Messages) {
+  return z.object({
+    latitude: coordinate(messages.manualLocation.latitude, 90, messages),
+    longitude: coordinate(messages.manualLocation.longitude, 180, messages),
+    timezone: z.string().trim().min(1, messages.manualLocation.errors.timezone),
+  });
+}
 
-export type ManualLocationInput = z.input<typeof manualLocationSchema>;
+export type ManualLocationInput = z.input<
+  ReturnType<typeof manualLocationSchema>
+>;
 
 export type ManualLocationErrors = Partial<
   Record<keyof ManualLocationInput, string>
@@ -98,8 +118,9 @@ function parseCoordinateValue(raw: string): number {
 /** Parse the manual coordinate form without touching the backend. */
 export function locationFromManualInput(
   input: ManualLocationInput,
+  messages: Messages,
 ): ManualLocationResult {
-  const parsed = manualLocationSchema.safeParse(input);
+  const parsed = manualLocationSchema(messages).safeParse(input);
   if (!parsed.success) {
     const errors: ManualLocationErrors = {};
     for (const issue of parsed.error.issues) {
@@ -118,7 +139,10 @@ export function locationFromManualInput(
   return {
     location: {
       cityId: null,
-      label: `Custom location (${latitude.toFixed(4)}, ${longitude.toFixed(4)})`,
+      label: messages.onboarding.customLocation(
+        latitude.toFixed(4),
+        longitude.toFixed(4),
+      ),
       latitude,
       longitude,
       timezone,

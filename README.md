@@ -79,7 +79,7 @@ The AppImage needs FUSE 2. On Ubuntu install `libfuse2t64`, on Fedora install `f
 | --- | --- |
 | Prayer times for five prayers and sunrise, calculated locally in Rust | Code signing for macOS and Windows; automatic updates |
 | Installers for macOS, Windows, and Linux published on GitHub Releases | |
-| First-run setup with offline city search, manual coordinates, and calculation review | Indonesian, English, and Arabic localization |
+| First-run setup with language and theme choices, offline city search, manual coordinates, and calculation review | Arabic localization |
 | Device location can suggest a nearby bundled city for confirmation (Windows and Linux) | |
 | Today view with next prayer and countdown; tray schedule and controls | |
 | Native notifications and optional pre-reminders | |
@@ -135,9 +135,9 @@ The first run compiles the Rust dependencies and can take a while. Later starts 
 | --- | --- |
 | `pnpm check` | Typecheck, lint, frontend tests, and production frontend build |
 | `pnpm test` | Run frontend tests once |
-| `cargo test --manifest-path src-tauri/Cargo.toml` | Run Rust tests |
-| `cargo fmt --manifest-path src-tauri/Cargo.toml -- --check` | Check Rust formatting |
-| `cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings` | Run Rust lint checks |
+| `pnpm test:rust` | Run Rust tests |
+| `pnpm fmt:rust` | Check Rust formatting |
+| `pnpm lint:rust` | Run Rust lint checks |
 | `pnpm tauri build` | Build installers for the current OS |
 | `pnpm dataset:cities` | Regenerate bundled city data (requires network) |
 | `pnpm icons` | Regenerate icons from `public/only-logo.png` (requires ImageMagick) |
@@ -162,6 +162,7 @@ Onboarding runs on first launch and after **Reset Nida**. After setup, change op
 | Launch at login | On for new setups | Managed by the OS; existing installations retain their choice |
 | Start hidden in tray | On | Applies to automatic startup; manual launches show the window |
 | Close window | Minimize to tray | Choose **Quit Application** to exit instead |
+| Interface language | System language on first run | English and Bahasa Indonesia; tray and notifications follow the saved choice |
 
 Launch at login is managed by the operating system, not stored in Nida's settings file. In development, its startup entry points to the current build; disable it before switching back to a release build. Linux desktop notifications require a notification daemon.
 
@@ -188,9 +189,9 @@ Before opening a pull request, run:
 
 ```bash
 pnpm check
-cargo fmt --manifest-path src-tauri/Cargo.toml -- --check
-cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
-cargo test --manifest-path src-tauri/Cargo.toml
+pnpm fmt:rust
+pnpm lint:rust
+pnpm test:rust
 ```
 
 For native or bundling changes, also run `pnpm tauri build --no-bundle`. Keep changes focused and describe what changed and why in the pull request. Bug and feature report forms are available in [GitHub Issues](https://github.com/rizkyfauziilmi/nida/issues).

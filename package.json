@@ -1,7 +1,7 @@
 {
   "name": "nida",
   "private": true,
-  "version": "0.1.12",
+  "version": "0.1.14",
   "type": "module",
   "packageManager": "pnpm@12.26.0",
   "scripts": {
@@ -15,6 +15,9 @@
     "format": "biome format --write .",
     "test": "vitest run",
     "test:watch": "vitest",
+    "fmt:rust": "cargo fmt --manifest-path src-tauri/Cargo.toml -- --check",
+    "lint:rust": "cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings",
+    "test:rust": "cargo test --manifest-path src-tauri/Cargo.toml",
     "dataset:cities": "node scripts/build-city-dataset.mjs",
     "icons": "node scripts/generate-icons.mjs",
     "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm build"
@@ -24,6 +27,7 @@
     "@fontsource-variable/geist": "^5.3.0",
     "@hookform/resolvers": "^7.0.12",
     "@tailwindcss/vite": "^4.3.5",
+    "@tanstack/react-query": "5.108.7",
     "@tauri-apps/api": "^2",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",

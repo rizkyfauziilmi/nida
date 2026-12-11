@@ -1,5 +1,6 @@
 import { Bug, ExternalLink } from "lucide-react";
 import { useState } from "react";
+import { useMessages } from "@/app/language-context";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -12,8 +13,8 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { useOpenIssueReport } from "@/hooks/queries/logs";
 import { describeError } from "@/lib/errors";
-import { openIssueReport } from "@/lib/ipc/logs";
 import { notifyError } from "@/lib/notify";
 
 export function ReportBugDialog({
@@ -21,19 +22,22 @@ export function ReportBugDialog({
 }: {
   variant?: "default" | "outline";
 }) {
+  const messages = useMessages();
   const [open, setOpen] = useState(false);
-  const [reporting, setReporting] = useState(false);
+  const reportIssue = useOpenIssueReport();
 
   const confirm = () => {
     setOpen(false);
-    setReporting(true);
-    void openIssueReport("bug", true)
-      .catch((error: unknown) => {
-        notifyError("Could not open the issue draft", {
-          description: describeError(error),
-        });
-      })
-      .finally(() => setReporting(false));
+    reportIssue.mutate(
+      { kind: "bug", includeLogs: true },
+      {
+        onError: (error) => {
+          notifyError(messages.settings.logs.reportFailed, {
+            description: describeError(error, messages.errors.generic),
+          });
+        },
+      },
+    );
   };
 
   return (
@@ -44,29 +48,28 @@ export function ReportBugDialog({
             type="button"
             size="sm"
             variant={variant}
-            disabled={reporting}
+            disabled={reportIssue.isPending}
           />
         }
       >
         <Bug aria-hidden="true" />
-        Report a Bug
+        {messages.settings.logs.report}
         <ExternalLink aria-hidden="true" />
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>
-            Include diagnostics in GitHub draft?
+            {messages.settings.logs.reportDialogTitle}
           </AlertDialogTitle>
           <AlertDialogDescription>
-            The newest log entries that fit are added to the issue form.
-            Coordinates, labels, timezone, and other location fields are masked
-            automatically. Older entries may be omitted. Review the logs before
-            you submit.
+            {messages.settings.logs.reportDialogBody}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <AlertDialogAction onClick={confirm}>Create Issue</AlertDialogAction>
+          <AlertDialogCancel>{messages.common.cancel}</AlertDialogCancel>
+          <AlertDialogAction onClick={confirm}>
+            {messages.settings.logs.reportAction}
+          </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

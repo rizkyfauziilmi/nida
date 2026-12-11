@@ -1,21 +1,8 @@
 import { LocateFixed } from "lucide-react";
+import { useMessages } from "@/app/language-context";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { cityLabel, type NearbyCity } from "@/lib/ipc/locations";
-
-function formatDistance(km: number): string {
-  return km < 1 ? "Less than 1 km" : `${Math.round(km)} km`;
-}
-
-function formatAccuracy(meters: number | null): string | null {
-  if (meters === null) {
-    return null;
-  }
-
-  return meters < 1000
-    ? `±${Math.round(meters)} m`
-    : `±${Math.round(meters / 1000)} km`;
-}
 
 export function LocationSuggestion({
   nearby,
@@ -30,32 +17,44 @@ export function LocationSuggestion({
   onAccept: () => void;
   onDismiss: () => void;
 }) {
+  const messages = useMessages();
   const accuracyLabel = formatAccuracy(accuracy);
 
   return (
     <Alert variant={coarse ? "destructive" : "default"}>
       <LocateFixed aria-hidden="true" />
-      <AlertTitle>Nearest city: {cityLabel(nearby.city)}</AlertTitle>
+      <AlertTitle>
+        {messages.cities.nearestTitle(cityLabel(nearby.city))}
+      </AlertTitle>
       <AlertDescription>
         <p>
-          {formatDistance(nearby.distanceKm)} from the detected point
-          {accuracyLabel ? ` · system accuracy ${accuracyLabel}` : ""}.
+          {messages.cities.distance(
+            nearby.distanceKm < 1
+              ? messages.cities.lessThanKm
+              : `${Math.round(nearby.distanceKm)} km`,
+          )}
+          {accuracyLabel ? messages.cities.accuracy(accuracyLabel) : ""}.
         </p>
-        {coarse && (
-          <p className="mt-1">
-            Your system location looks coarse, so check the city before using
-            it.
-          </p>
-        )}
+        {coarse && <p className="mt-1">{messages.cities.coarse}</p>}
         <div className="mt-2 flex flex-wrap gap-2">
           <Button type="button" size="sm" onClick={onAccept}>
-            Use this city
+            {messages.cities.useThisCity}
           </Button>
           <Button type="button" size="sm" variant="ghost" onClick={onDismiss}>
-            Search instead
+            {messages.cities.searchInstead}
           </Button>
         </div>
       </AlertDescription>
     </Alert>
   );
+}
+
+function formatAccuracy(meters: number | null): string | null {
+  if (meters === null) {
+    return null;
+  }
+
+  return meters < 1000
+    ? `±${Math.round(meters)} m`
+    : `±${Math.round(meters / 1000)} km`;
 }

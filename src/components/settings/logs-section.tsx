@@ -1,6 +1,8 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { listen } from "@tauri-apps/api/event";
 import { ArrowDownToLine } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useMessages } from "@/app/language-context";
 import type { LevelFilter } from "@/components/settings/log-levels";
 import { LogRow } from "@/components/settings/log-row";
 import { LogsToolbar } from "@/components/settings/logs-toolbar";
@@ -14,21 +16,29 @@ import {
 } from "@/components/ui/empty";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Spinner } from "@/components/ui/spinner";
+import { useClearLogs, useLogs } from "@/hooks/queries/logs";
+import { useQueryErrorToast } from "@/hooks/use-query-error-toast";
 import { describeError } from "@/lib/errors";
-import { clearLogs, type LogEntry, listLogs } from "@/lib/ipc/logs";
+import type { LogEntry } from "@/lib/ipc/logs";
 import { notifyError } from "@/lib/notify";
+import { queryKeys } from "@/lib/query/keys";
 
 const BOTTOM_THRESHOLD = 48;
 const LOG_EVENT = "nida://log";
 
 export function LogsSection() {
-  const [entries, setEntries] = useState<LogEntry[]>([]);
+  const messages = useMessages();
+  const queryClient = useQueryClient();
+  const logs = useLogs();
+  const clearLogs = useClearLogs();
+  const entries = logs.data ?? [];
   const [query, setQuery] = useState("");
   const [level, setLevel] = useState<LevelFilter>("all");
-  const [loading, setLoading] = useState(true);
   const [atBottom, setAtBottom] = useState(true);
   const viewportRef = useRef<HTMLDivElement>(null);
   const atBottomRef = useRef(true);
+
+  useQueryErrorToast(logs.error, messages.settings.logs.loadFailed);
 
   const updateAtBottom = useCallback((value: boolean) => {
     atBottomRef.current = value;
@@ -42,34 +52,19 @@ export function LogsSection() {
     updateAtBottom(true);
   }, [updateAtBottom]);
 
-  const refresh = useCallback(async () => {
-    setLoading(true);
-    try {
-      setEntries(await listLogs());
-    } catch (loadError) {
-      notifyError("Could not load logs", {
-        description: describeError(loadError),
-      });
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    void refresh();
-  }, [refresh]);
-
   useEffect(() => {
     let disposed = false;
     let unlisten: (() => void) | undefined;
 
     listen<LogEntry>(LOG_EVENT, (event) => {
       if (disposed) return;
-      setEntries((current) =>
-        current.some((entry) => entry.id === event.payload.id)
-          ? current
-          : [...current, event.payload],
-      );
+
+      queryClient.setQueryData<LogEntry[]>(queryKeys.logs, (current) => {
+        const list = current ?? [];
+        return list.some((entry) => entry.id === event.payload.id)
+          ? list
+          : [...list, event.payload];
+      });
     })
       .then((stop) => {
         if (disposed) stop();
@@ -81,7 +76,7 @@ export function LogsSection() {
       disposed = true;
       unlisten?.();
     };
-  }, []);
+  }, [queryClient]);
 
   useEffect(() => {
     if (entries.length > 0 && atBottomRef.current) {
@@ -117,13 +112,12 @@ export function LogsSection() {
 
   const handleClear = async () => {
     try {
-      await clearLogs();
-      setEntries([]);
+      await clearLogs.mutateAsync();
       updateAtBottom(true);
       return true;
     } catch (clearError) {
-      notifyError("Could not clear logs", {
-        description: describeError(clearError),
+      notifyError(messages.settings.logs.clearFailed, {
+        description: describeError(clearError, messages.errors.generic),
       });
       return false;
     }
@@ -131,17 +125,17 @@ export function LogsSection() {
 
   return (
     <SettingsSection
-      title="Application logs"
-      description="All log levels, including debug, are stored locally. Coordinates, labels, and timezone are masked only when a GitHub draft is created; review before sharing."
+      title={messages.settings.logs.title}
+      description={messages.settings.logs.description}
     >
       <LogsToolbar
         query={query}
         onQueryChange={setQuery}
         level={level}
         onLevelChange={setLevel}
-        loading={loading}
+        loading={logs.isFetching}
         canClear={entries.length > 0}
-        onRefresh={() => void refresh()}
+        onRefresh={() => void logs.refetch()}
         onClear={handleClear}
       />
 
@@ -150,14 +144,14 @@ export function LogsSection() {
         aria-live="polite"
       >
         <span>
-          Showing {filtered.length} of {entries.length} entries
+          {messages.settings.logs.showing(filtered.length, entries.length)}
         </span>
         {filtered.length > 0 && !atBottom && (
           <Button
             type="button"
             variant="ghost"
             size="icon-sm"
-            aria-label="Scroll to newest log"
+            aria-label={messages.settings.logs.scrollNewest}
             onClick={scrollToBottom}
           >
             <ArrowDownToLine aria-hidden="true" />
@@ -165,11 +159,11 @@ export function LogsSection() {
         )}
       </div>
 
-      {loading && entries.length === 0 ? (
+      {logs.isPending && entries.length === 0 ? (
         <div
           className="flex justify-center px-5 py-8"
           role="status"
-          aria-label="Loading logs"
+          aria-label={messages.settings.logs.loadingLabel}
         >
           <Spinner />
         </div>
@@ -177,12 +171,14 @@ export function LogsSection() {
         <Empty className="border-t border-border/60">
           <EmptyHeader>
             <EmptyTitle>
-              {entries.length === 0 ? "No logs yet" : "No matching logs"}
+              {entries.length === 0
+                ? messages.settings.logs.noLogs
+                : messages.settings.logs.noMatching}
             </EmptyTitle>
             <EmptyDescription>
               {entries.length === 0
-                ? "Application events and errors will appear here."
-                : "Try another search or log level."}
+                ? messages.settings.logs.noLogsBody
+                : messages.settings.logs.noMatchingBody}
             </EmptyDescription>
           </EmptyHeader>
         </Empty>
@@ -193,7 +189,7 @@ export function LogsSection() {
           onViewportScroll={handleScroll}
         >
           <ul
-            aria-label="Application log entries"
+            aria-label={messages.settings.logs.entriesLabel}
             className="divide-y divide-border/60"
           >
             {filtered.map((entry) => (

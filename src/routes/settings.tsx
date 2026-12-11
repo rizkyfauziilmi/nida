@@ -1,4 +1,5 @@
 import { useSearchParams } from "react-router";
+import { useMessages } from "@/app/language-context";
 import { AboutSection } from "@/components/settings/about-section";
 import { AdhanSection } from "@/components/settings/adhan-section";
 import { AppSection } from "@/components/settings/app-section";
@@ -7,24 +8,25 @@ import { LogsSection } from "@/components/settings/logs-section";
 import { PrayerTimesSection } from "@/components/settings/prayer-times-section";
 import { RemindersSection } from "@/components/settings/reminders-section";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useOpenIssueReport } from "@/hooks/queries/logs";
 import { useSettingsDraft } from "@/hooks/use-settings-draft";
 import { describeError } from "@/lib/errors";
-import { openIssueReport } from "@/lib/ipc/logs";
 import { notifyError } from "@/lib/notify";
 
 const SECTIONS = [
-  { id: "location", label: "Location" },
-  { id: "calculation", label: "Prayer times" },
-  { id: "reminders", label: "Reminders" },
-  { id: "adhan", label: "Adhan" },
-  { id: "app", label: "App" },
-  { id: "logs", label: "Logs" },
-  { id: "about", label: "About" },
+  "location",
+  "calculation",
+  "reminders",
+  "adhan",
+  "app",
+  "logs",
+  "about",
 ] as const;
 
-type SectionId = (typeof SECTIONS)[number]["id"];
+type SectionId = (typeof SECTIONS)[number];
 
 export function SettingsRoute() {
+  const messages = useMessages();
   const [params, setParams] = useSearchParams();
   const requestedSection = params.get("section");
   const section: SectionId = isSection(requestedSection)
@@ -38,30 +40,47 @@ export function SettingsRoute() {
     launchSaving,
     updateCalculation,
     updateLocation,
+    updateLanguage,
     updateNotifications,
     updateAdhan,
     updateDesktop,
     handleLaunchAtLogin,
     handleReset,
   } = useSettingsDraft();
+  const reportIssue = useOpenIssueReport();
 
-  const handleFeatureRequest = async () => {
-    try {
-      await openIssueReport("feature");
-    } catch (error) {
-      notifyError("Could not open the feature request", {
-        description: describeError(error),
-      });
-    }
+  const handleFeatureRequest = () => {
+    reportIssue.mutate(
+      { kind: "feature" },
+      {
+        onError: (error) => {
+          notifyError(messages.settings.logs.featureFailed, {
+            description: describeError(error, messages.errors.generic),
+          });
+        },
+      },
+    );
   };
+
+  const sections = [
+    { id: "location", label: messages.settings.sections.location },
+    { id: "calculation", label: messages.settings.sections.calculation },
+    { id: "reminders", label: messages.settings.sections.reminders },
+    { id: "adhan", label: messages.settings.sections.adhan },
+    { id: "app", label: messages.settings.sections.app },
+    { id: "logs", label: messages.settings.sections.logs },
+    { id: "about", label: messages.settings.sections.about },
+  ] as const;
 
   return (
     <div className="flex flex-col gap-5">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight">Settings</h1>
+          <h1 className="text-xl font-semibold tracking-tight">
+            {messages.settings.title}
+          </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Changes save automatically and stay on this device.
+            {messages.settings.intro}
           </p>
         </div>
       </header>
@@ -78,7 +97,7 @@ export function SettingsRoute() {
           variant="line"
           className="h-auto w-full shrink-0 items-stretch overflow-x-auto md:sticky md:top-20 md:w-44 md:self-start"
         >
-          {SECTIONS.map((item) => (
+          {sections.map((item) => (
             <TabsTrigger key={item.id} value={item.id}>
               {item.label}
             </TabsTrigger>
@@ -115,6 +134,8 @@ export function SettingsRoute() {
             <AppSection
               desktop={draft.desktop}
               onDesktopChange={updateDesktop}
+              language={draft.language}
+              onLanguageChange={updateLanguage}
               launchAtLogin={launchAtLogin}
               launchSaving={launchSaving}
               onLaunchChange={handleLaunchAtLogin}
@@ -139,5 +160,5 @@ export function SettingsRoute() {
 }
 
 function isSection(value: string | null): value is SectionId {
-  return SECTIONS.some((item) => item.id === value);
+  return SECTIONS.some((item) => item === value);
 }

@@ -35,7 +35,7 @@ use tauri::{
 
 use crate::{
     prayer::{self, PrayerTimesRequest, PrayerTimesResponse},
-    settings::{self, AdhanPreferences, AppSettings},
+    settings::{self, AdhanPreferences, AppSettings, Language},
 };
 
 use audio::AdhanPlayer;
@@ -56,6 +56,7 @@ struct LoadedDay {
     tomorrow: Option<PrayerTimesResponse>,
     notifications: settings::NotificationPreferences,
     adhan: AdhanPreferences,
+    language: Language,
 }
 
 fn day_needs_reload(
@@ -71,6 +72,8 @@ struct TrayScheduleItems<R: Runtime> {
     headline: MenuItem<R>,
     prayers: Vec<MenuItem<R>>,
     stop_adhan: MenuItem<R>,
+    show: MenuItem<R>,
+    quit: MenuItem<R>,
 }
 
 pub(crate) fn apply_adhan_preferences<R: Runtime>(
@@ -84,6 +87,13 @@ pub(crate) fn apply_adhan_preferences<R: Runtime>(
 
 pub(crate) fn stop_audio<R: Runtime>(app: &AppHandle<R>) {
     app.state::<DesktopState>().audio.stop();
+}
+
+fn tray_headline(language: Language) -> &'static str {
+    match language {
+        Language::En => "Next prayer",
+        Language::Id => "Waktu salat berikutnya",
+    }
 }
 
 pub(crate) fn settings_changed<R: Runtime>(app: &AppHandle<R>) {
@@ -131,7 +141,12 @@ pub fn setup<R: Runtime>(app: &App<R>) -> Result<(), Box<dyn std::error::Error>>
 fn build_tray<R: Runtime>(
     app: &App<R>,
 ) -> Result<TrayScheduleItems<R>, Box<dyn std::error::Error>> {
-    let headline = MenuItemBuilder::with_id("next", "Next prayer")
+    let language = settings::load_current(app.handle())
+        .ok()
+        .flatten()
+        .map(|settings| settings.language)
+        .unwrap_or_default();
+    let headline = MenuItemBuilder::with_id("next", tray_headline(language))
         .enabled(false)
         .build(app)?;
     let prayers = TRAY_PRAYERS
@@ -139,18 +154,38 @@ fn build_tray<R: Runtime>(
         .map(|prayer| {
             let id = format!("tray-{}", prayer.label().to_lowercase());
 
-            MenuItemBuilder::with_id(id, format!("{} · --:--", prayer.label()))
+            MenuItemBuilder::with_id(id, format!("{} · --:--", prayer.localized_label(language)))
                 .enabled(false)
                 .build(app)
         })
         .collect::<tauri::Result<Vec<_>>>()?;
     let separator_before = PredefinedMenuItem::separator(app)?;
     let separator_after = PredefinedMenuItem::separator(app)?;
-    let stop_adhan = MenuItemBuilder::with_id("stop-adhan", "Stop Adhan")
-        .enabled(false)
-        .build(app)?;
-    let show = MenuItemBuilder::with_id("show", "Show Nida").build(app)?;
-    let quit = MenuItemBuilder::with_id("quit", "Quit").build(app)?;
+    let stop_adhan = MenuItemBuilder::with_id(
+        "stop-adhan",
+        match language {
+            Language::En => "Stop Adhan",
+            Language::Id => "Hentikan azan",
+        },
+    )
+    .enabled(false)
+    .build(app)?;
+    let show = MenuItemBuilder::with_id(
+        "show",
+        match language {
+            Language::En => "Show Nida",
+            Language::Id => "Tampilkan Nida",
+        },
+    )
+    .build(app)?;
+    let quit = MenuItemBuilder::with_id(
+        "quit",
+        match language {
+            Language::En => "Quit",
+            Language::Id => "Keluar",
+        },
+    )
+    .build(app)?;
 
     let mut menu = MenuBuilder::new(app)
         .item(&headline)
@@ -196,6 +231,8 @@ fn build_tray<R: Runtime>(
         headline,
         prayers,
         stop_adhan,
+        show,
+        quit,
     })
 }
 
@@ -256,8 +293,17 @@ fn spawn_updates<R: Runtime>(
 
                 if let Some(items) = &items {
                     let current = match day {
-                        Ok(day) => schedule::build(&day.today, day.tomorrow.as_ref(), now_ms),
-                        Err(message) => TraySchedule::unavailable(*message),
+                        Ok(day) => {
+                            schedule::build(&day.today, day.tomorrow.as_ref(), now_ms, day.language)
+                        }
+                        Err(message) => TraySchedule::unavailable(schedule::unavailable_message(
+                            message,
+                            settings::load_current(&app)
+                                .ok()
+                                .flatten()
+                                .map(|settings| settings.language)
+                                .unwrap_or_default(),
+                        )),
                     };
 
                     if last.as_ref() != Some(&current) {
@@ -267,13 +313,14 @@ fn spawn_updates<R: Runtime>(
                 }
 
                 if let Ok(day) = day {
-                    for effect in reminders::step(
+                    for effect in reminders::step_localized(
                         &day.today,
                         day.tomorrow.as_ref(),
                         &day.notifications,
                         &day.adhan,
                         now_ms,
                         &mut sent,
+                        day.language,
                     ) {
                         let reminder = &effect.reminder;
                         let adhan_started = if reminder.play_adhan {
@@ -304,7 +351,7 @@ fn spawn_updates<R: Runtime>(
                         };
 
                         if reminder.send_notification {
-                            notify(&app, reminder, adhan_started);
+                            notify(&app, reminder, adhan_started, day.language);
                         }
                     }
                 }
@@ -324,14 +371,20 @@ fn spawn_updates<R: Runtime>(
     }
 }
 
-fn notify<R: Runtime>(app: &AppHandle<R>, reminder: &reminders::Reminder, adhan_started: bool) {
+fn notify<R: Runtime>(
+    app: &AppHandle<R>,
+    reminder: &reminders::Reminder,
+    adhan_started: bool,
+    language: Language,
+) {
     use tauri_plugin_notification::NotificationExt;
 
-    let body = reminder.notification_body(
+    let body = reminder.localized_notification_body(
         adhan_started,
         app.state::<DesktopState>()
             .tray_ready
             .load(Ordering::Relaxed),
+        language,
     );
 
     match app
@@ -386,6 +439,7 @@ fn load_day<R: Runtime>(app: &AppHandle<R>) -> Result<LoadedDay, &'static str> {
         tomorrow,
         notifications: settings.notifications,
         adhan: settings.adhan,
+        language: settings.language,
     })
 }
 
@@ -415,6 +469,24 @@ fn apply_schedule<R: Runtime>(
     for (item, row) in items.prayers.iter().zip(schedule.rows.iter()) {
         let _ = item.set_text(row);
     }
+
+    let language = settings::load_current(app)
+        .ok()
+        .flatten()
+        .map(|settings| settings.language)
+        .unwrap_or_default();
+    let _ = items.show.set_text(match language {
+        Language::En => "Show Nida",
+        Language::Id => "Tampilkan Nida",
+    });
+    let _ = items.quit.set_text(match language {
+        Language::En => "Quit",
+        Language::Id => "Keluar",
+    });
+    let _ = items.stop_adhan.set_text(match language {
+        Language::En => "Stop Adhan",
+        Language::Id => "Hentikan azan",
+    });
 
     if let Some(tray) = app.tray_by_id("main") {
         let _ = tray.set_tooltip(Some(format!("Nida · {}", schedule.headline)));
@@ -488,6 +560,7 @@ mod tests {
             tomorrow: None,
             notifications: Default::default(),
             adhan: Default::default(),
+            language: Language::En,
         }
     }
 

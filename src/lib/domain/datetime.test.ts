@@ -6,6 +6,7 @@ import {
   nextPrayerIndex,
   todayInTimeZone,
 } from "@/lib/domain/datetime";
+import { en } from "@/lib/i18n/en";
 
 describe("todayInTimeZone", () => {
   test("uses the civil date in the requested timezone", () => {
@@ -26,14 +27,23 @@ describe("formatClock", () => {
   test("formats an instant in the location timezone", () => {
     const iso = "2026-12-04T04:52:00+07:00";
 
-    expect(formatClock(iso, "Asia/Jakarta")).toBe("04:52");
-    expect(formatClock(iso, "UTC")).toBe("21:52");
+    expect(formatClock(iso, "Asia/Jakarta", "en-GB")).toBe("04:52");
+    expect(formatClock(iso, "UTC", "en-GB")).toBe("21:52");
+  });
+
+  test("follows the locale's clock format", () => {
+    const iso = "2026-12-04T04:52:00+07:00";
+
+    expect(formatClock(iso, "Asia/Jakarta", "id")).toBe("04.52");
   });
 });
 
 describe("formatDateLabel", () => {
   test("formats the civil date without shifting it", () => {
-    expect(formatDateLabel("2026-12-06")).toBe("Sunday, 6 December 2026");
+    expect(formatDateLabel("2026-12-06", "en-GB")).toBe(
+      "Sunday, 6 December 2026",
+    );
+    expect(formatDateLabel("2026-12-06", "id")).toBe("Minggu, 6 Desember 2026");
   });
 });
 
@@ -64,10 +74,16 @@ describe("describeCountdown", () => {
   const now = 1_000_000;
 
   test("describes the remaining time", () => {
-    expect(describeCountdown(now, now)).toBe("now");
-    expect(describeCountdown(now + 30_000, now)).toBe("less than a minute");
-    expect(describeCountdown(now + 9 * 60_000, now)).toBe("9m");
-    expect(describeCountdown(now + (2 * 60 + 14) * 60_000, now)).toBe("2h 14m");
-    expect(describeCountdown(now + 2 * 60 * 60_000, now)).toBe("2h");
+    expect(describeCountdown(now, now, en.countdown)).toBe("now");
+    expect(describeCountdown(now + 30_000, now, en.countdown)).toBe(
+      "less than a minute",
+    );
+    expect(describeCountdown(now + 9 * 60_000, now, en.countdown)).toBe("9m");
+    expect(
+      describeCountdown(now + (2 * 60 + 14) * 60_000, now, en.countdown),
+    ).toBe("2h 14m");
+    expect(describeCountdown(now + 2 * 60 * 60_000, now, en.countdown)).toBe(
+      "2h",
+    );
   });
 });

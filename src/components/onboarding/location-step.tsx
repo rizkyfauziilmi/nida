@@ -1,18 +1,20 @@
 import { LocateFixed, MapPin } from "lucide-react";
 import { useState } from "react";
+import { useMessages } from "@/app/language-context";
 import { CitySearch } from "@/components/onboarding/city-search";
 import { LocationSuggestion } from "@/components/onboarding/location-suggestion";
 import { ManualLocationForm } from "@/components/onboarding/manual-location-form";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useNearestCity } from "@/hooks/queries/locations";
 import {
   deviceCoordinates,
   isGeolocationFailure,
 } from "@/lib/browser/geolocation";
 import { coordinatesLabel, locationFromCity } from "@/lib/domain/onboarding";
 import { describeError } from "@/lib/errors";
-import { type NearbyCity, nearestCity } from "@/lib/ipc/locations";
+import type { NearbyCity } from "@/lib/ipc/locations";
 import type { LocationSelection } from "@/lib/ipc/settings";
 import { notifyError } from "@/lib/notify";
 
@@ -35,8 +37,9 @@ export function LocationStep({
   showHeading?: boolean;
   autoFocusSearch?: boolean;
 }) {
+  const messages = useMessages();
   const defaultTab = value && value.cityId === null ? "manual" : "search";
-  const [detecting, setDetecting] = useState(false);
+  const nearestCity = useNearestCity();
   const [suggestion, setSuggestion] = useState<LocationSuggestionState | null>(
     null,
   );
@@ -47,23 +50,22 @@ export function LocationStep({
   };
 
   const detectLocation = async () => {
-    setDetecting(true);
     setSuggestion(null);
 
     try {
       const coordinates = await deviceCoordinates();
-      const nearby = await nearestCity(
-        coordinates.latitude,
-        coordinates.longitude,
-      );
+      const nearby = await nearestCity.mutateAsync({
+        latitude: coordinates.latitude,
+        longitude: coordinates.longitude,
+      });
       setSuggestion({ nearby, accuracy: coordinates.accuracy });
     } catch (error) {
       const geolocationFailure = isGeolocationFailure(error);
-      notifyError("Could not use your location", {
-        description: geolocationFailure ? error.message : describeError(error),
+      notifyError(messages.onboarding.locationFailed, {
+        description: geolocationFailure
+          ? error.message
+          : describeError(error, messages.errors.generic),
       });
-    } finally {
-      setDetecting(false);
     }
   };
 
@@ -86,10 +88,10 @@ export function LocationStep({
       {showHeading && (
         <div>
           <h2 className="text-lg font-semibold tracking-tight">
-            Where do you pray?
+            {messages.onboarding.locationTitle}
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Choose a city or enter coordinates. Search works offline.
+            {messages.onboarding.locationBody}
           </p>
         </div>
       )}
@@ -100,14 +102,19 @@ export function LocationStep({
             type="button"
             variant="outline"
             onClick={detectLocation}
-            disabled={detecting}
+            disabled={nearestCity.isPending}
           >
-            {detecting ? <Spinner /> : <LocateFixed aria-hidden="true" />}
-            {detecting ? "Finding nearest city…" : "Use my location"}
+            {nearestCity.isPending ? (
+              <Spinner />
+            ) : (
+              <LocateFixed aria-hidden="true" />
+            )}
+            {nearestCity.isPending
+              ? messages.onboarding.findingNearestCity
+              : messages.onboarding.useMyLocation}
           </Button>
           <p className="text-xs text-muted-foreground">
-            Uses your system location service. Nida does not upload your
-            coordinates.
+            {messages.onboarding.locationPrivacy}
           </p>
         </div>
         {suggestion && (
@@ -123,8 +130,12 @@ export function LocationStep({
 
       <Tabs defaultValue={defaultTab} className="gap-4">
         <TabsList className="w-full">
-          <TabsTrigger value="search">Search city</TabsTrigger>
-          <TabsTrigger value="manual">Coordinates</TabsTrigger>
+          <TabsTrigger value="search">
+            {messages.onboarding.searchCityTab}
+          </TabsTrigger>
+          <TabsTrigger value="manual">
+            {messages.onboarding.coordinatesTab}
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="search">

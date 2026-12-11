@@ -1,11 +1,5 @@
 import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
-import {
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-} from "@testing-library/react";
+import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
@@ -14,12 +8,14 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { toast } from "@/components/ui/toast";
 import type { AppSettings } from "@/lib/ipc/settings";
 import { SettingsRoute } from "@/routes/settings";
+import { renderWithQuery } from "@/test/render";
 
 vi.mock("@tauri-apps/api/event", () => ({
   listen: vi.fn(async () => () => undefined),
 }));
 
 const settings: AppSettings = {
+  language: "en",
   location: {
     cityId: 1_642_911,
     label: "Jakarta, Indonesia",
@@ -72,7 +68,7 @@ function renderSettings({
   const reset =
     resetOverride ?? vi.fn<() => Promise<void>>(async () => undefined);
 
-  render(
+  renderWithQuery(
     <MemoryRouter initialEntries={[`/settings?section=${section}`]}>
       <ThemeProvider>
         <SettingsProvider

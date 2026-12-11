@@ -1,3 +1,4 @@
+import { useMessages } from "@/app/language-context";
 import { QiblaCard } from "@/components/qibla-card";
 import {
   Empty,
@@ -36,6 +37,7 @@ export function TodayContent({
   adhanPlaying: boolean;
   onStopAdhan: () => void;
 }) {
+  const messages = useMessages();
   const nextIndex = nextPrayerIndex(data.times, now);
   const next = nextIndex >= 0 ? data.times[nextIndex] : undefined;
   const tomorrowFajr =
@@ -51,11 +53,8 @@ export function TodayContent({
     return (
       <Empty className="border">
         <EmptyHeader>
-          <EmptyTitle>No times for today</EmptyTitle>
-          <EmptyDescription>
-            The engine returned an empty schedule. Try a different location or
-            calculation method.
-          </EmptyDescription>
+          <EmptyTitle>{messages.today.noTimesTitle}</EmptyTitle>
+          <EmptyDescription>{messages.today.noTimesBody}</EmptyDescription>
         </EmptyHeader>
       </Empty>
     );

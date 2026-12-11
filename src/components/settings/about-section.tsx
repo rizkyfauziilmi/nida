@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
+import { useMessages } from "@/app/language-context";
 import { ReportBugDialog } from "@/components/settings/report-issue-dialog";
 import { SettingsSection } from "@/components/settings/settings-section";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -34,6 +35,7 @@ export function AboutSection({
   resetting: boolean;
   onRequestFeature: () => void;
 }) {
+  const messages = useMessages();
   const [version, setVersion] = useState<string | null>(null);
 
   useEffect(() => {
@@ -49,8 +51,8 @@ export function AboutSection({
 
   return (
     <SettingsSection
-      title="About"
-      description="Prayer times and reminders, made for your desktop."
+      title={messages.settings.about.title}
+      description={messages.settings.about.description}
     >
       <div className="flex items-start gap-3 px-5 py-4">
         <FileText
@@ -58,9 +60,11 @@ export function AboutSection({
           aria-hidden="true"
         />
         <div>
-          <p className="text-sm font-medium">App version</p>
+          <p className="text-sm font-medium">
+            {messages.settings.about.version}
+          </p>
           <p className="mt-1 text-sm text-muted-foreground">
-            {version ?? "Loading…"}
+            {version ?? messages.common.loading}
           </p>
         </div>
       </div>
@@ -71,11 +75,11 @@ export function AboutSection({
           aria-hidden="true"
         />
         <div>
-          <p className="text-sm font-medium">Private by default</p>
+          <p className="text-sm font-medium">
+            {messages.settings.about.privateTitle}
+          </p>
           <p className="mt-1 text-sm text-muted-foreground">
-            Nida calculates prayer times on this device and stores your choices
-            in a local settings file. There are no accounts, analytics,
-            telemetry, or location uploads.
+            {messages.settings.about.privateBody}
           </p>
         </div>
       </div>
@@ -87,39 +91,40 @@ export function AboutSection({
         />
         <div>
           <p className="text-sm font-medium">
-            Nida is under the PolyForm Noncommercial License 1.0.0
+            {messages.settings.about.licenseTitle}
           </p>
           <p className="mt-1 text-sm text-muted-foreground">
-            Required Notice: Copyright 2026 Nida contributors. You may use,
-            modify, and share Nida for any noncommercial purpose. Commercial use
-            needs a separate license.
+            {messages.settings.about.licenseBody}
           </p>
         </div>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
         <div>
-          <p className="text-sm font-medium">Credits and licenses</p>
+          <p className="text-sm font-medium">
+            {messages.settings.about.creditsTitle}
+          </p>
           <p className="mt-1 text-xs text-muted-foreground">
-            Third-party software and bundled data used by Nida.
+            {messages.settings.about.creditsBody}
           </p>
         </div>
         <Link
           to="/credits"
           className="rounded-sm text-sm font-medium underline-offset-4 hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
         >
-          View credits
+          {messages.settings.about.creditsLink}
         </Link>
       </div>
 
       <div className="flex flex-wrap items-start justify-between gap-3 px-5 py-4">
         <div className="min-w-0">
-          <p className="text-sm font-medium">Help improve Nida</p>
+          <p className="text-sm font-medium">
+            {messages.settings.about.improveTitle}
+          </p>
           <Alert className="mt-2 max-w-md">
             <Bug aria-hidden="true" />
             <AlertDescription>
-              Bug reports include diagnostics after you confirm. Coordinates,
-              labels, and timezone are masked before GitHub opens.
+              {messages.settings.about.improveBody}
             </AlertDescription>
           </Alert>
         </div>
@@ -127,7 +132,7 @@ export function AboutSection({
           <ReportBugDialog variant="outline" />
           <Button type="button" size="sm" onClick={onRequestFeature}>
             <Lightbulb aria-hidden="true" />
-            Request a feature
+            {messages.settings.about.requestFeature}
             <ExternalLink aria-hidden="true" />
           </Button>
         </div>
@@ -135,9 +140,11 @@ export function AboutSection({
 
       <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
         <div>
-          <p className="text-sm font-medium">Reset Nida</p>
+          <p className="text-sm font-medium">
+            {messages.settings.about.resetTitle}
+          </p>
           <p className="mt-1 text-xs text-muted-foreground">
-            Removes saved settings and returns to onboarding.
+            {messages.settings.about.resetBody}
           </p>
         </div>
         <AlertDialog>
@@ -145,26 +152,27 @@ export function AboutSection({
             render={<Button variant="destructive" size="sm" />}
           >
             <RotateCcw aria-hidden="true" />
-            Reset Nida
+            {messages.settings.about.reset}
           </AlertDialogTrigger>
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>Reset Nida?</AlertDialogTitle>
+              <AlertDialogTitle>
+                {messages.settings.about.resetDialogTitle}
+              </AlertDialogTitle>
               <AlertDialogDescription>
-                This removes your saved location, calculation, notification,
-                Adhan, and tray preferences. You will return to onboarding.
-                Launch at login will turn on again when setup completes. Local
-                logs remain until you clear them in Settings → Logs.
+                {messages.settings.about.resetDialogBody}
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogCancel>{messages.common.cancel}</AlertDialogCancel>
               <AlertDialogAction
                 variant="destructive"
                 disabled={resetting}
                 onClick={onReset}
               >
-                {resetting ? "Resetting…" : "Reset"}
+                {resetting
+                  ? messages.boot.resetting
+                  : messages.settings.about.resetAction}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>

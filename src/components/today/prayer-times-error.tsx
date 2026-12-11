@@ -1,4 +1,5 @@
 import { AlertTriangle, RefreshCw } from "lucide-react";
+import { useMessages } from "@/app/language-context";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 
@@ -9,10 +10,12 @@ export function PrayerTimesError({
   message: string;
   onRetry: () => void;
 }) {
+  const messages = useMessages();
+
   return (
     <Alert variant="destructive">
       <AlertTriangle aria-hidden="true" />
-      <AlertTitle>Prayer times could not be calculated</AlertTitle>
+      <AlertTitle>{messages.today.errorTitle}</AlertTitle>
       <AlertDescription>
         <p>{message}</p>
         <Button
@@ -23,7 +26,7 @@ export function PrayerTimesError({
           onClick={onRetry}
         >
           <RefreshCw aria-hidden="true" />
-          Try again
+          {messages.common.tryAgain}
         </Button>
       </AlertDescription>
     </Alert>

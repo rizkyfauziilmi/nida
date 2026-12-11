@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useMessages } from "@/app/language-context";
 import { useSettings } from "@/app/settings-context";
 import { toast } from "@/components/ui/toast";
+import { useLaunchAtLogin, useSetLaunchAtLogin } from "@/hooks/queries/desktop";
+import { useQueryErrorToast } from "@/hooks/use-query-error-toast";
 import { savedSettingsTitle } from "@/lib/domain/settings";
 import { describeError } from "@/lib/errors";
-import { getLaunchAtLogin, setLaunchAtLogin } from "@/lib/ipc/desktop";
 import type {
   AdhanPreferences,
   AppSettings,
@@ -12,11 +14,9 @@ import type {
 } from "@/lib/ipc/settings";
 import { notifyError, notifyWarning } from "@/lib/notify";
 
-const CUSTOM_ANGLES_MESSAGE =
-  "Calculation not saved. Enter both Fajr and Isha angles between 0 and 30 degrees.";
-
 /** Draft settings with debounced persistence, mirroring `routes/settings.tsx`. */
 export function useSettingsDraft() {
+  const messages = useMessages();
   const { settings, save, reset } = useSettings();
   const [draft, setDraft] = useState(settings);
   const draftRef = useRef(draft);
@@ -30,8 +30,16 @@ export function useSettingsDraft() {
   const savingPromiseRef = useRef<Promise<void> | null>(null);
   const discardRef = useRef(false);
   const [resetting, setResetting] = useState(false);
-  const [launchAtLogin, setLaunchAtLoginState] = useState<boolean | null>(null);
-  const [launchSaving, setLaunchSaving] = useState(false);
+  const launchAtLoginQuery = useLaunchAtLogin();
+  const setLaunchAtLogin = useSetLaunchAtLogin();
+  const launchAtLogin = launchAtLoginQuery.isError
+    ? false
+    : (launchAtLoginQuery.data ?? null);
+
+  useQueryErrorToast(
+    launchAtLoginQuery.error,
+    messages.settings.save.checkLaunchFailed,
+  );
 
   const flush = useCallback((): Promise<void> => {
     if (savingRef.current) {
@@ -48,9 +56,9 @@ export function useSettingsDraft() {
 
     if (JSON.stringify(target) === JSON.stringify(savedRef.current)) {
       if (blocked) {
-        notifyWarning("Calculation not saved", {
+        notifyWarning(messages.settings.save.calculationNotSaved, {
           id: "settings-save",
-          description: CUSTOM_ANGLES_MESSAGE,
+          description: messages.settings.save.incompleteAngles,
         });
       }
       return Promise.resolve();
@@ -63,23 +71,23 @@ export function useSettingsDraft() {
         const previous = savedRef.current;
         const loadingToast = {
           id: "settings-save",
-          title: "Saving settings…",
+          title: messages.settings.save.saving,
           priority: "low" as const,
         };
         const saved = await toast.promise(saveRef.current(target), {
           loading: loadingToast,
           success: (result: AppSettings) => ({
-            title: savedSettingsTitle(previous, result),
+            title: savedSettingsTitle(previous, result, messages),
             priority: "low",
             timeout: 5000,
           }),
           error: (error: unknown) => ({
-            title: "Could not save settings",
-            description: describeError(error),
+            title: messages.settings.save.saveFailed,
+            description: describeError(error, messages.errors.generic),
             priority: "high",
             timeout: 8000,
             actionProps: {
-              children: "Try again",
+              children: messages.common.tryAgain,
               onClick: () => void flush(),
             },
           }),
@@ -92,9 +100,9 @@ export function useSettingsDraft() {
         }
 
         if (blocked) {
-          notifyWarning("Calculation not saved", {
+          notifyWarning(messages.settings.save.calculationNotSaved, {
             id: "settings-save",
-            description: CUSTOM_ANGLES_MESSAGE,
+            description: messages.settings.save.incompleteAngles,
           });
         }
       } catch {
@@ -112,7 +120,7 @@ export function useSettingsDraft() {
 
     savingPromiseRef.current = run;
     return run;
-  }, []);
+  }, [messages]);
 
   const scheduleSave = useCallback(() => {
     if (pendingRef.current !== null) {
@@ -148,6 +156,12 @@ export function useSettingsDraft() {
     [update],
   );
 
+  const updateLanguage = useCallback(
+    (language: AppSettings["language"]) =>
+      update((current) => ({ ...current, language })),
+    [update],
+  );
+
   const updateNotifications = useCallback(
     (change: Partial<NotificationPreferences>) =>
       update((current) => ({
@@ -176,29 +190,6 @@ export function useSettingsDraft() {
   );
 
   useEffect(() => {
-    let cancelled = false;
-
-    getLaunchAtLogin()
-      .then((enabled) => {
-        if (!cancelled) {
-          setLaunchAtLoginState(enabled);
-        }
-      })
-      .catch((error) => {
-        if (!cancelled) {
-          setLaunchAtLoginState(false);
-          notifyError("Could not check launch at login", {
-            description: describeError(error),
-          });
-        }
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  useEffect(() => {
     return () => {
       if (pendingRef.current !== null) {
         window.clearTimeout(pendingRef.current);
@@ -212,45 +203,42 @@ export function useSettingsDraft() {
   }, [flush]);
 
   const handleLaunchAtLogin = async (next: boolean) => {
-    setLaunchSaving(true);
-
     try {
       const loadingToast = {
         id: "settings-save",
-        title: `Turning launch at login ${next ? "on" : "off"}…`,
+        title: next
+          ? messages.settings.save.launchTurningOn
+          : messages.settings.save.launchTurningOff,
         priority: "low" as const,
       };
-      const enabled = await toast.promise(setLaunchAtLogin(next), {
+      const enabled = await toast.promise(setLaunchAtLogin.mutateAsync(next), {
         loading: loadingToast,
         success: (value: boolean) => ({
           title:
             value === next
               ? value
-                ? "Launch at login enabled"
-                : "Launch at login disabled"
-              : "Launch at login not changed",
+                ? messages.settings.save.launchEnabled
+                : messages.settings.save.launchDisabled
+              : messages.settings.save.launchNotChanged,
           priority: "low",
           timeout: 5000,
         }),
         error: (error: unknown) => ({
-          title: "Could not change launch at login",
-          description: describeError(error),
+          title: messages.settings.save.launchChangeFailed,
+          description: describeError(error, messages.errors.generic),
           priority: "high",
           timeout: 8000,
         }),
       });
-      setLaunchAtLoginState(enabled);
 
       if (enabled !== next) {
-        notifyWarning("Launch at login not changed", {
+        notifyWarning(messages.settings.save.launchNotChanged, {
           id: "settings-save",
-          description: "Your system did not accept the change.",
+          description: messages.settings.save.systemDidNotAccept,
         });
       }
     } catch {
       // The promise toast already reports the error.
-    } finally {
-      setLaunchSaving(false);
     }
   };
 
@@ -268,8 +256,8 @@ export function useSettingsDraft() {
       await reset();
     } catch (error) {
       discardRef.current = false;
-      notifyError("Could not reset Nida", {
-        description: describeError(error),
+      notifyError(messages.settings.save.resetFailed, {
+        description: describeError(error, messages.errors.generic),
       });
       setResetting(false);
     }
@@ -279,9 +267,10 @@ export function useSettingsDraft() {
     draft,
     resetting,
     launchAtLogin,
-    launchSaving,
+    launchSaving: setLaunchAtLogin.isPending,
     updateCalculation,
     updateLocation,
+    updateLanguage,
     updateNotifications,
     updateAdhan,
     updateDesktop,

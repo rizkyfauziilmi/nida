@@ -1,10 +1,9 @@
-import { Monitor, Moon, Sun } from "lucide-react";
+import { useMessages } from "@/app/language-context";
+import { AppearanceFields } from "@/components/settings/appearance-fields";
 import {
   SettingRow,
   SettingsSection,
 } from "@/components/settings/settings-section";
-import { useTheme } from "@/components/theme-provider";
-import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import {
   Select,
@@ -14,71 +13,48 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import type { Language } from "@/lib/i18n";
 import type {
   DesktopPreferences,
   WindowCloseBehavior,
 } from "@/lib/ipc/settings";
 
-const THEMES = [
-  { value: "light", label: "Light", icon: Sun },
-  { value: "dark", label: "Dark", icon: Moon },
-  { value: "system", label: "System", icon: Monitor },
-] as const;
-
 export function AppSection({
   desktop,
   onDesktopChange,
+  language,
+  onLanguageChange,
   launchAtLogin,
   launchSaving,
   onLaunchChange,
 }: {
   desktop: DesktopPreferences;
   onDesktopChange: (update: Partial<DesktopPreferences>) => void;
+  language: Language;
+  onLanguageChange: (language: Language) => void;
   launchAtLogin: boolean | null;
   launchSaving: boolean;
   onLaunchChange: (enabled: boolean) => void;
 }) {
-  const { theme, setTheme } = useTheme();
+  const messages = useMessages();
 
   return (
     <SettingsSection
-      title="App"
-      description="Appearance, startup, and what happens when you close the window."
+      title={messages.settings.app.title}
+      description={messages.settings.app.description}
     >
-      <div className="px-5 py-4">
-        <p className="mb-2 text-sm font-medium">Theme</p>
-        <div className="flex flex-wrap gap-2 mb-2">
-          {THEMES.map((option) => {
-            const Icon = option.icon;
-            const active = theme === option.value;
-
-            return (
-              <Button
-                key={option.value}
-                type="button"
-                size="sm"
-                variant={active ? "default" : "outline"}
-                aria-pressed={active}
-                onClick={() => setTheme(option.value)}
-              >
-                <Icon aria-hidden="true" />
-                {option.label}
-              </Button>
-            );
-          })}
-        </div>
-        <FieldDescription>
-          Follow the system theme or pick one.
-        </FieldDescription>
-      </div>
+      <AppearanceFields
+        language={language}
+        onLanguageChange={onLanguageChange}
+      />
 
       <SettingRow
         id="launch-at-login"
-        label="Launch at login"
+        label={messages.settings.app.launchAtLogin}
         description={
           launchAtLogin === null
-            ? "Checking how this computer starts Nida…"
-            : "Keeps prayer reminders running after you sign in."
+            ? messages.settings.app.launchAtLoginChecking
+            : messages.settings.app.launchAtLoginBody
         }
       >
         <Switch
@@ -92,8 +68,8 @@ export function AppSection({
 
       <SettingRow
         id="start-hidden"
-        label="Start hidden in the system tray"
-        description="Hide the window when Nida starts at login."
+        label={messages.settings.app.startHidden}
+        description={messages.settings.app.startHiddenBody}
       >
         <Switch
           id="start-hidden"
@@ -106,12 +82,18 @@ export function AppSection({
       <div className="px-5 py-4">
         <Field>
           <FieldLabel htmlFor="close-behavior">
-            When closing the window
+            {messages.settings.app.closeBehavior}
           </FieldLabel>
           <Select
             items={[
-              { value: "minimizeToTray", label: "Minimize to tray" },
-              { value: "quitApplication", label: "Quit application" },
+              {
+                value: "minimizeToTray",
+                label: messages.settings.app.closeBehaviorMinimize,
+              },
+              {
+                value: "quitApplication",
+                label: messages.settings.app.closeBehaviorQuit,
+              },
             ]}
             value={desktop.closeBehavior}
             onValueChange={(next) => {
@@ -124,14 +106,18 @@ export function AppSection({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="minimizeToTray">Minimize to tray</SelectItem>
-              <SelectItem value="quitApplication">Quit application</SelectItem>
+              <SelectItem value="minimizeToTray">
+                {messages.settings.app.closeBehaviorMinimize}
+              </SelectItem>
+              <SelectItem value="quitApplication">
+                {messages.settings.app.closeBehaviorQuit}
+              </SelectItem>
             </SelectContent>
           </Select>
           <FieldDescription>
             {desktop.closeBehavior === "minimizeToTray"
-              ? "Reminders and Adhan keep running in the tray."
-              : "Reminders and Adhan stop when you quit."}
+              ? messages.settings.app.closeBehaviorMinimizeBody
+              : messages.settings.app.closeBehaviorQuitBody}
           </FieldDescription>
         </Field>
       </div>

@@ -22,6 +22,13 @@ export const FRONTEND_CREDITS: Credit[] = [
     source: "github.com/remix-run/react-router",
   },
   {
+    name: "TanStack Query",
+    version: "5.108.7",
+    purpose: "Async state and caching for Tauri command calls.",
+    license: "MIT",
+    source: "tanstack.com/query · github.com/TanStack/query",
+  },
+  {
     name: "Tauri JavaScript API",
     version: "2.13.0",
     purpose: "Frontend-to-backend application commands.",

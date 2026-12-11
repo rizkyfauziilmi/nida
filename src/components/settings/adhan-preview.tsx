@@ -1,9 +1,10 @@
 import { Play, Square } from "lucide-react";
+import { useMessages } from "@/app/language-context";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
+import { usePreviewAdhan, useStopAdhan } from "@/hooks/queries/desktop";
 import { useAdhanPlaying } from "@/hooks/use-adhan-playing";
 import { describeError } from "@/lib/errors";
-import { previewAdhan, stopAdhan } from "@/lib/ipc/desktop";
 import { notifyError } from "@/lib/notify";
 
 export function AdhanPreview({
@@ -15,26 +16,27 @@ export function AdhanPreview({
   enabled: boolean;
   onVolumeChange: (volume: number) => void;
 }) {
-  const { playing, setPlaying } = useAdhanPlaying();
+  const messages = useMessages();
+  const { playing } = useAdhanPlaying();
+  const previewAdhan = usePreviewAdhan();
+  const stopAdhan = useStopAdhan();
 
   const handlePreview = async () => {
     try {
-      await previewAdhan(volume);
-      setPlaying(true);
+      await previewAdhan.mutateAsync(volume);
     } catch (error) {
-      notifyError("Could not preview the Adhan", {
-        description: describeError(error),
+      notifyError(messages.settings.adhan.previewFailed, {
+        description: describeError(error, messages.errors.generic),
       });
     }
   };
 
   const handleStop = async () => {
     try {
-      await stopAdhan();
-      setPlaying(false);
+      await stopAdhan.mutateAsync();
     } catch (error) {
-      notifyError("Could not stop the Adhan", {
-        description: describeError(error),
+      notifyError(messages.settings.adhan.stopFailed, {
+        description: describeError(error, messages.errors.generic),
       });
     }
   };
@@ -43,7 +45,9 @@ export function AdhanPreview({
     <div className="px-5 py-4">
       <Field>
         <div className="flex items-center justify-between gap-4">
-          <FieldLabel htmlFor="adhan-volume">Volume</FieldLabel>
+          <FieldLabel htmlFor="adhan-volume">
+            {messages.settings.adhan.volume}
+          </FieldLabel>
           <output htmlFor="adhan-volume" className="text-sm tabular-nums">
             {volume}%
           </output>
@@ -63,8 +67,7 @@ export function AdhanPreview({
           className="w-full cursor-pointer accent-primary disabled:cursor-not-allowed"
         />
         <FieldDescription>
-          Preview plays only when requested. Nida's tray menu can stop audio
-          while the app is in the background.
+          {messages.settings.adhan.previewBody}
         </FieldDescription>
       </Field>
 
@@ -77,7 +80,7 @@ export function AdhanPreview({
           onClick={handlePreview}
         >
           <Play aria-hidden="true" />
-          Preview Adhan
+          {messages.settings.adhan.preview}
         </Button>
         {playing && (
           <Button
@@ -87,12 +90,12 @@ export function AdhanPreview({
             onClick={handleStop}
           >
             <Square aria-hidden="true" />
-            Stop audio
+            {messages.settings.adhan.stop}
           </Button>
         )}
         {playing && (
           <span role="status" className="text-xs text-muted-foreground">
-            Playing now
+            {messages.settings.adhan.playing}
           </span>
         )}
       </div>

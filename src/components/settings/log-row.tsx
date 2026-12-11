@@ -1,4 +1,5 @@
 import { ChevronDown, Minus } from "lucide-react";
+import { useLanguage, useMessages } from "@/app/language-context";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -9,6 +10,8 @@ import {
 import type { LogEntry, LogLevel } from "@/lib/ipc/logs";
 
 export function LogRow({ entry }: { entry: LogEntry }) {
+  const messages = useMessages();
+  const locale = useLanguage();
   const hasDetail = entry.detail !== null;
 
   return (
@@ -21,7 +24,7 @@ export function LogRow({ entry }: { entry: LogEntry }) {
             <span className="mt-1 flex flex-wrap gap-x-2 text-xs text-muted-foreground">
               <span>{entry.source}</span>
               <time dateTime={entry.timestamp}>
-                {formatTimestamp(entry.timestamp)}
+                {formatTimestamp(entry.timestamp, locale)}
               </time>
             </span>
           </span>
@@ -40,7 +43,9 @@ export function LogRow({ entry }: { entry: LogEntry }) {
             ) : (
               <Minus aria-hidden="true" />
             )}
-            {hasDetail ? "Details" : "No details"}
+            {hasDetail
+              ? messages.settings.logs.details
+              : messages.settings.logs.noDetails}
           </CollapsibleTrigger>
         </div>
         {hasDetail && (
@@ -64,7 +69,7 @@ function levelVariant(
   return "outline";
 }
 
-function formatTimestamp(value: string) {
+function formatTimestamp(value: string, locale: string) {
   const date = new Date(value);
-  return Number.isNaN(date.valueOf()) ? value : date.toLocaleString();
+  return Number.isNaN(date.valueOf()) ? value : date.toLocaleString(locale);
 }

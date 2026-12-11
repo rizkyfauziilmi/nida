@@ -1,5 +1,5 @@
 import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { OnboardingFlow } from "@/components/onboarding/onboarding-flow";
@@ -7,6 +7,7 @@ import { toast } from "@/components/ui/toast";
 import { freshDraft } from "@/lib/domain/onboarding";
 import type { City } from "@/lib/ipc/locations";
 import type { AppSettings } from "@/lib/ipc/settings";
+import { renderWithQuery } from "@/test/render";
 
 const jakarta: City = {
   id: 1_642_911,
@@ -47,13 +48,26 @@ describe("OnboardingFlow", () => {
     mockCitySearch();
     const user = userEvent.setup();
     const addToast = vi.spyOn(toast, "add");
+    const closeToast = vi.spyOn(toast, "close");
     const onSubmit = vi.fn<(settings: AppSettings) => Promise<void>>(
       async () => {},
     );
+    const onEnableAdhan = vi.fn(async () => {});
 
-    render(<OnboardingFlow initial={freshDraft()} onSubmit={onSubmit} />);
+    renderWithQuery(
+      <OnboardingFlow
+        initial={freshDraft()}
+        onSubmit={onSubmit}
+        onEnableAdhan={onEnableAdhan}
+      />,
+    );
 
     const continueButton = screen.getByRole("button", { name: /continue/i });
+    expect(continueButton).toBeEnabled();
+    await user.click(continueButton);
+    expect(
+      screen.getByRole("heading", { name: "Where do you pray?" }),
+    ).toBeInTheDocument();
     expect(continueButton).toBeDisabled();
 
     const cityInput = screen.getByRole("combobox", { name: "Search city" });
@@ -73,15 +87,24 @@ describe("OnboardingFlow", () => {
       screen.getByRole("heading", { name: "Review your setup" }),
     ).toBeInTheDocument();
     expect(screen.getAllByText("Jakarta, Indonesia").length).toBeGreaterThan(0);
-    expect(addToast).not.toHaveBeenCalled();
 
     await user.click(screen.getByRole("button", { name: "Start Nida" }));
 
-    expect(addToast).toHaveBeenLastCalledWith(
-      expect.objectContaining({ title: "Setup complete", type: "success" }),
+    const lastToastCall = addToast.mock.calls[addToast.mock.calls.length - 1];
+    expect(lastToastCall?.[0]).toEqual(
+      expect.objectContaining({
+        title: "Turn on Adhan audio?",
+        description: "You can change this anytime in Settings.",
+        type: "info",
+        actionProps: expect.objectContaining({
+          children: "Turn on Adhan",
+          onClick: expect.any(Function),
+        }),
+      }),
     );
     expect(onSubmit).toHaveBeenCalledTimes(1);
     expect(onSubmit).toHaveBeenCalledWith({
+      language: "en",
       location: {
         cityId: jakarta.id,
         label: "Jakarta, Indonesia",
@@ -105,13 +128,19 @@ describe("OnboardingFlow", () => {
         closeBehavior: "minimizeToTray",
       },
     });
+
+    const action = lastToastCall?.[0].actionProps?.onClick;
+    expect(action).toBeTypeOf("function");
+    action?.({} as never);
+    expect(closeToast).toHaveBeenCalledWith("onboarding-feedback");
+    expect(onEnableAdhan).toHaveBeenCalledTimes(1);
   });
 
   test("uses the complete calculation controls and requires custom angles", async () => {
     mockCitySearch();
     const user = userEvent.setup();
 
-    render(
+    renderWithQuery(
       <OnboardingFlow
         initial={{
           location: {
@@ -122,11 +151,14 @@ describe("OnboardingFlow", () => {
             timezone: jakarta.timezone,
           },
           calculation: freshDraft().calculation,
+          language: freshDraft().language,
+          theme: freshDraft().theme,
         }}
         onSubmit={vi.fn(async () => {})}
       />,
     );
 
+    await user.click(screen.getByRole("button", { name: /continue/i }));
     await user.click(screen.getByRole("button", { name: /continue/i }));
     expect(
       screen.getByRole("combobox", { name: "Polar day/night estimation" }),
@@ -165,7 +197,7 @@ describe("OnboardingFlow", () => {
   test("starts with the first-run onboarding flow", () => {
     mockCitySearch();
 
-    render(
+    renderWithQuery(
       <OnboardingFlow
         initial={freshDraft()}
         onSubmit={vi.fn(async () => {})}
@@ -190,7 +222,7 @@ describe("OnboardingFlow", () => {
       },
     );
 
-    render(
+    renderWithQuery(
       <OnboardingFlow
         initial={{
           location: {
@@ -201,11 +233,14 @@ describe("OnboardingFlow", () => {
             timezone: jakarta.timezone,
           },
           calculation: freshDraft().calculation,
+          language: freshDraft().language,
+          theme: freshDraft().theme,
         }}
         onSubmit={onSubmit}
       />,
     );
 
+    await user.click(screen.getByRole("button", { name: /continue/i }));
     await user.click(screen.getByRole("button", { name: /continue/i }));
     await user.click(screen.getByRole("button", { name: /continue/i }));
     await user.click(screen.getByRole("button", { name: "Start Nida" }));

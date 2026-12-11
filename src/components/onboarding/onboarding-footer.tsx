@@ -1,4 +1,5 @@
 import { ArrowLeft, ArrowRight } from "lucide-react";
+import { useMessages } from "@/app/language-context";
 import { Button } from "@/components/ui/button";
 import { CardFooter } from "@/components/ui/card";
 
@@ -21,6 +22,8 @@ export function OnboardingFooter({
   onNext: () => void;
   onSubmit: () => void;
 }) {
+  const messages = useMessages();
+
   return (
     <CardFooter className="justify-between gap-3 border-t border-border/60 bg-transparent">
       <div>
@@ -32,7 +35,7 @@ export function OnboardingFooter({
             disabled={submitting}
           >
             <ArrowLeft aria-hidden="true" />
-            Back
+            {messages.common.back}
           </Button>
         ) : null}
       </div>
@@ -43,12 +46,12 @@ export function OnboardingFooter({
           onClick={onSubmit}
           disabled={submitting || !canSubmit}
         >
-          {submitting ? "Saving…" : "Start Nida"}
+          {submitting ? messages.onboarding.saving : messages.onboarding.start}
           {!submitting && <ArrowRight aria-hidden="true" />}
         </Button>
       ) : (
         <Button type="button" onClick={onNext} disabled={!canContinue}>
-          Continue
+          {messages.common.continue}
           <ArrowRight aria-hidden="true" />
         </Button>
       )}

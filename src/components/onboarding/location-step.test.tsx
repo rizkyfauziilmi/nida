@@ -1,11 +1,12 @@
 import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { LocationStep } from "@/components/onboarding/location-step";
 import { toast } from "@/components/ui/toast";
 import type { City } from "@/lib/ipc/locations";
 import type { LocationSelection } from "@/lib/ipc/settings";
+import { renderWithQuery } from "@/test/render";
 
 function mockTimezones() {
   vi.spyOn(Intl.DateTimeFormat.prototype, "resolvedOptions").mockReturnValue({
@@ -72,7 +73,7 @@ describe("Manual location form", () => {
     const user = userEvent.setup();
     const onChange = vi.fn<(location: LocationSelection) => void>();
 
-    render(<LocationStep value={null} onChange={onChange} />);
+    renderWithQuery(<LocationStep value={null} onChange={onChange} />);
 
     await user.click(screen.getByRole("tab", { name: "Coordinates" }));
     await user.click(
@@ -90,7 +91,7 @@ describe("Manual location form", () => {
     const user = userEvent.setup();
     const onChange = vi.fn<(location: LocationSelection) => void>();
 
-    render(<LocationStep value={null} onChange={onChange} />);
+    renderWithQuery(<LocationStep value={null} onChange={onChange} />);
 
     await user.click(screen.getByRole("tab", { name: "Coordinates" }));
     await user.type(screen.getByLabelText("Latitude"), "-6,2");
@@ -143,7 +144,7 @@ describe("Device location", () => {
     const user = userEvent.setup();
     const onChange = vi.fn<(location: LocationSelection) => void>();
 
-    render(<LocationStep value={null} onChange={onChange} />);
+    renderWithQuery(<LocationStep value={null} onChange={onChange} />);
 
     await user.click(screen.getByRole("button", { name: "Use my location" }));
 
@@ -180,7 +181,7 @@ describe("Device location", () => {
     const user = userEvent.setup();
     const onChange = vi.fn<(location: LocationSelection) => void>();
 
-    render(<LocationStep value={null} onChange={onChange} />);
+    renderWithQuery(<LocationStep value={null} onChange={onChange} />);
 
     await user.click(screen.getByRole("button", { name: "Use my location" }));
 
@@ -203,7 +204,7 @@ describe("Device location", () => {
     const user = userEvent.setup();
     const onChange = vi.fn<(location: LocationSelection) => void>();
 
-    render(<LocationStep value={null} onChange={onChange} />);
+    renderWithQuery(<LocationStep value={null} onChange={onChange} />);
 
     await user.click(screen.getByRole("button", { name: "Use my location" }));
 
@@ -229,7 +230,7 @@ describe("Device location", () => {
     const addToast = vi.spyOn(toast, "add");
     const onChange = vi.fn<(location: LocationSelection) => void>();
 
-    render(<LocationStep value={null} onChange={onChange} />);
+    renderWithQuery(<LocationStep value={null} onChange={onChange} />);
 
     await user.click(screen.getByRole("button", { name: "Use my location" }));
 
@@ -274,7 +275,7 @@ describe("Device location", () => {
     const addToast = vi.spyOn(toast, "add");
     const onChange = vi.fn<(location: LocationSelection) => void>();
 
-    render(<LocationStep value={null} onChange={onChange} />);
+    renderWithQuery(<LocationStep value={null} onChange={onChange} />);
 
     await user.click(screen.getByRole("button", { name: "Use my location" }));
 

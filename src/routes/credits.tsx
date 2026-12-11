@@ -1,5 +1,6 @@
 import { ArrowLeft } from "lucide-react";
 import { Link } from "react-router";
+import { useMessages } from "@/app/language-context";
 import {
   BACKEND_CREDITS,
   type Credit,
@@ -7,6 +8,8 @@ import {
 } from "@/routes/credits-data";
 
 function CreditSection({ title, items }: { title: string; items: Credit[] }) {
+  const messages = useMessages();
+
   return (
     <section aria-label={title} className="flex flex-col gap-2">
       <h2 className="text-sm font-medium">{title}</h2>
@@ -23,7 +26,8 @@ function CreditSection({ title, items }: { title: string; items: Credit[] }) {
               {credit.purpose}
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
-              License: {credit.license} · Source: {credit.source}
+              {messages.credits.licenseLabel}: {credit.license} ·{" "}
+              {messages.credits.sourceLabel}: {credit.source}
             </p>
           </li>
         ))}
@@ -33,6 +37,8 @@ function CreditSection({ title, items }: { title: string; items: Credit[] }) {
 }
 
 export function CreditsRoute() {
+  const messages = useMessages();
+
   return (
     <div className="flex flex-col gap-5">
       <header>
@@ -41,54 +47,59 @@ export function CreditsRoute() {
           className="mb-2 inline-flex items-center gap-1 rounded-sm text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
         >
           <ArrowLeft className="size-3.5" aria-hidden="true" />
-          Back to About
+          {messages.credits.backToAbout}
         </Link>
-        <h1 className="text-xl font-semibold tracking-tight">Credits</h1>
+        <h1 className="text-xl font-semibold tracking-tight">
+          {messages.credits.title}
+        </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Third-party software and bundled data used by Nida. Each component
-          remains under its own license; Nida's license does not replace it.
+          {messages.credits.body}
         </p>
       </header>
 
-      <CreditSection title="Frontend and UI" items={FRONTEND_CREDITS} />
-      <CreditSection title="Rust backend" items={BACKEND_CREDITS} />
+      <CreditSection
+        title={messages.credits.frontend}
+        items={FRONTEND_CREDITS}
+      />
+      <CreditSection title={messages.credits.backend} items={BACKEND_CREDITS} />
 
       <section
-        aria-label="Bundled data, audio, and icons"
+        aria-label={messages.credits.bundledTitle}
         className="flex flex-col gap-2"
       >
-        <h2 className="text-sm font-medium">Bundled data, audio, and icons</h2>
+        <h2 className="text-sm font-medium">{messages.credits.bundledTitle}</h2>
         <div className="divide-y divide-border/60 overflow-hidden rounded-xl border border-border/70 bg-card">
           <div className="px-4 py-3">
             <h3 className="text-sm font-medium">GeoNames</h3>
             <p className="mt-0.5 text-sm text-muted-foreground">
-              Contains GeoNames data from cities15000, admin1CodesASCII, and
-              countryInfo. This subset was filtered for Nida and downloaded on
-              2026-12-06.
+              {messages.credits.geonamesBody}
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
-              License: CC BY 4.0 · Source: geonames.org
+              {messages.credits.licenseLabel}: CC BY 4.0 ·{" "}
+              {messages.credits.sourceLabel}: geonames.org
             </p>
           </div>
           <div className="px-4 py-3">
             <h3 className="text-sm font-medium">Beautiful adhan.ogg</h3>
             <p className="mt-0.5 text-sm text-muted-foreground">
-              Recording by Adam-synagda for local desktop Adhan playback.
+              {messages.credits.adhanBody}
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
-              License: CC0 1.0 · Source: Wikimedia Commons, File:Beautiful
+              {messages.credits.licenseLabel}: CC0 1.0 ·{" "}
+              {messages.credits.sourceLabel}: Wikimedia Commons, File:Beautiful
               adhan.ogg
             </p>
           </div>
           <div className="px-4 py-3">
             <h3 className="text-sm font-medium">Kaaba icon</h3>
             <p className="mt-0.5 text-sm text-muted-foreground">
-              Outline icon from Emoji One (Monotone), used in the qibla compass.
+              {messages.credits.kaabaBody}
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
-              License: CC BY 4.0 · Author: Emoji One · Source:
-              shadcn.io/icon/emojione-monotone-kaaba · License text:
-              creativecommons.org/licenses/by/4.0/
+              {messages.credits.licenseLabel}: CC BY 4.0 ·{" "}
+              {messages.credits.kaabaAuthor} · {messages.credits.sourceLabel}:
+              shadcn.io/icon/emojione-monotone-kaaba ·{" "}
+              {messages.credits.kaabaLicenseText}
             </p>
           </div>
         </div>

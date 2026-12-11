@@ -1,8 +1,10 @@
 import { describe, expect, test } from "vitest";
 import { savedSettingsTitle } from "@/lib/domain/settings";
+import { en } from "@/lib/i18n/en";
 import type { AppSettings } from "@/lib/ipc/settings";
 
 const settings: AppSettings = {
+  language: "en",
   location: {
     cityId: 1_642_911,
     label: "Jakarta, Indonesia",
@@ -59,27 +61,35 @@ describe("savedSettingsTitle", () => {
       adhan: "Adhan volume changed to 50%",
       desktop: "Start hidden in the system tray disabled",
     };
-    expect(savedSettingsTitle(settings, { ...settings, [key]: value })).toBe(
-      titles[key],
-    );
+    expect(
+      savedSettingsTitle(settings, { ...settings, [key]: value }, en),
+    ).toBe(titles[key]);
   });
 
   test("names individual settings within the same group", () => {
     expect(
-      savedSettingsTitle(settings, {
-        ...settings,
-        notifications: { ...settings.notifications, preReminderMinutes: 15 },
-      }),
+      savedSettingsTitle(
+        settings,
+        {
+          ...settings,
+          notifications: { ...settings.notifications, preReminderMinutes: 15 },
+        },
+        en,
+      ),
     ).toBe("Reminder time changed to 15 minutes before prayer");
   });
 
   test("describes each setting when several settings change", () => {
     expect(
-      savedSettingsTitle(settings, {
-        ...settings,
-        location: { ...settings.location, label: "Bandung, Indonesia" },
-        desktop: { ...settings.desktop, startHidden: false },
-      }),
+      savedSettingsTitle(
+        settings,
+        {
+          ...settings,
+          location: { ...settings.location, label: "Bandung, Indonesia" },
+          desktop: { ...settings.desktop, startHidden: false },
+        },
+        en,
+      ),
     ).toBe(
       "Location changed to Bandung, Indonesia; Start hidden in the system tray disabled",
     );
@@ -87,14 +97,26 @@ describe("savedSettingsTitle", () => {
 
   test("describes switch states and changed values", () => {
     expect(
-      savedSettingsTitle(settings, {
-        ...settings,
-        adhan: { ...settings.adhan, enabled: true, volume: 60 },
-      }),
+      savedSettingsTitle(
+        settings,
+        {
+          ...settings,
+          adhan: { ...settings.adhan, enabled: true, volume: 60 },
+        },
+        en,
+      ),
     ).toBe("Play Adhan enabled; Adhan volume changed to 60%");
   });
 
   test("falls back to a generic title when nothing changed", () => {
-    expect(savedSettingsTitle(settings, settings)).toBe("Settings saved");
+    expect(savedSettingsTitle(settings, settings, en)).toBe("Settings saved");
+  });
+});
+
+describe("savedSettingsTitle language change", () => {
+  test("names the language field", () => {
+    expect(
+      savedSettingsTitle(settings, { ...settings, language: "id" }, en),
+    ).toBe("Language changed to Bahasa Indonesia");
   });
 });

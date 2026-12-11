@@ -1,5 +1,5 @@
 import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, test, vi } from "vitest";
@@ -8,8 +8,10 @@ import { toast } from "@/components/ui/toast";
 import type { PrayerTimesResponse } from "@/lib/ipc/prayer";
 import type { AppSettings } from "@/lib/ipc/settings";
 import { TodayRoute } from "@/routes/today";
+import { renderWithQuery } from "@/test/render";
 
 const settings: AppSettings = {
+  language: "en",
   location: {
     cityId: 1_642_911,
     label: "Jakarta, Indonesia",
@@ -75,7 +77,7 @@ const response: PrayerTimesResponse = {
       status: "estimated",
     },
   ],
-  notes: ["Isha is estimated from the nearest latitude."],
+  notes: [{ code: "estimated" }],
 };
 
 afterEach(() => {
@@ -84,7 +86,7 @@ afterEach(() => {
 });
 
 function renderToday() {
-  render(
+  renderWithQuery(
     <MemoryRouter>
       <SettingsProvider
         value={{
@@ -113,6 +115,10 @@ describe("TodayRoute", () => {
       if (command === "get_qibla_direction") {
         return { bearingDegrees: 295.154 };
       }
+
+      if (command === "adhan_playing") {
+        return false;
+      }
     });
 
     renderToday();
@@ -121,7 +127,9 @@ describe("TodayRoute", () => {
     expect(screen.getAllByText("Dhuhr").length).toBeGreaterThan(0);
     expect(screen.getByText("in 4h 55m")).toBeInTheDocument();
     expect(
-      screen.getByText("Isha is estimated from the nearest latitude."),
+      screen.getByText(
+        "Some times are estimated because the sun does not reach the required angle at this latitude on this date.",
+      ),
     ).toBeInTheDocument();
     expect(screen.getByText("Estimated")).toBeInTheDocument();
     expect(
@@ -269,6 +277,10 @@ describe("TodayRoute", () => {
 
       if (command === "get_qibla_direction") {
         throw new Error("Latitude is out of range.");
+      }
+
+      if (command === "adhan_playing") {
+        return false;
       }
     });
 

@@ -1,11 +1,12 @@
 import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, test, vi } from "vitest";
 import { CitySearch } from "@/components/onboarding/city-search";
 import { toast } from "@/components/ui/toast";
 import { locationFromCity } from "@/lib/domain/onboarding";
 import type { City } from "@/lib/ipc/locations";
+import { renderWithQuery } from "@/test/render";
 
 const jakarta: City = {
   id: 1_642_911,
@@ -35,7 +36,7 @@ test("reports a failed search by toast", async () => {
   });
   const addToast = vi.spyOn(toast, "add");
 
-  render(<CitySearch selected={null} onSelect={() => {}} />);
+  renderWithQuery(<CitySearch selected={null} onSelect={() => {}} />);
 
   await waitFor(() => {
     expect(addToast).toHaveBeenCalledWith(
@@ -57,7 +58,7 @@ test("shows the total number of matches", async () => {
     return undefined;
   });
 
-  render(<CitySearch selected={null} onSelect={() => {}} />);
+  renderWithQuery(<CitySearch selected={null} onSelect={() => {}} />);
 
   expect(await screen.findByText("42 matches")).toBeInTheDocument();
 });
@@ -66,7 +67,7 @@ test("shows the selected city on mount and when a selection arrives later", () =
   mockIPC(() => ({ cities: [jakarta], total: 1 }));
 
   const selected = locationFromCity(jakarta);
-  const { rerender } = render(
+  const { rerender } = renderWithQuery(
     <CitySearch selected={selected} onSelect={() => {}} />,
   );
   const input = screen.getByRole("combobox", { name: "Search city" });
@@ -82,7 +83,7 @@ test("shows the selected city on mount and when a selection arrives later", () =
 test("uses location-neutral copy and explains the exclusion", () => {
   mockIPC(() => ({ cities: [], total: 0 }));
 
-  render(<CitySearch selected={null} onSelect={() => {}} />);
+  renderWithQuery(<CitySearch selected={null} onSelect={() => {}} />);
 
   expect(screen.getByText(/capitals/i)).toBeInTheDocument();
   expect(screen.getByText(/stand against occupation/i)).toBeInTheDocument();
@@ -93,7 +94,7 @@ test("selects a city from the combobox and calls onSelect", async () => {
   mockIPC(() => ({ cities: [jakarta], total: 1 }));
 
   const user = userEvent.setup();
-  render(<CitySearch selected={null} onSelect={onSelect} />);
+  renderWithQuery(<CitySearch selected={null} onSelect={onSelect} />);
 
   const input = screen.getByRole("combobox", { name: "Search city" });
   await user.click(input);

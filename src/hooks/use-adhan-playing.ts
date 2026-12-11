@@ -1,31 +1,20 @@
-import { useEffect, useState } from "react";
-import { getAdhanPlaying } from "@/lib/ipc/desktop";
+import { useQueryClient } from "@tanstack/react-query";
+import { useCallback } from "react";
+import { useAdhanPlayingQuery } from "@/hooks/queries/desktop";
+import { queryKeys } from "@/lib/query/keys";
 
 /** Poll the backend because playback can start or stop outside the UI. */
 export function useAdhanPlaying() {
-  const [playing, setPlaying] = useState(false);
+  const queryClient = useQueryClient();
+  const query = useAdhanPlayingQuery();
+  const playing = query.data ?? false;
 
-  useEffect(() => {
-    let cancelled = false;
-
-    const sync = () => {
-      getAdhanPlaying()
-        .then((next) => {
-          if (!cancelled) {
-            setPlaying(next);
-          }
-        })
-        .catch(() => {});
-    };
-
-    sync();
-    const timer = window.setInterval(sync, 1000);
-
-    return () => {
-      cancelled = true;
-      window.clearInterval(timer);
-    };
-  }, []);
+  const setPlaying = useCallback(
+    (next: boolean) => {
+      queryClient.setQueryData(queryKeys.adhanPlaying, next);
+    },
+    [queryClient],
+  );
 
   return { playing, setPlaying };
 }

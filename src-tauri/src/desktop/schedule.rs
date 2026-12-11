@@ -4,7 +4,10 @@
 //! calculation stays in [`crate::prayer`]; this module only turns a response
 //! into text that a menu item can render.
 
-use crate::prayer::{Prayer, PrayerTimesResponse};
+use crate::{
+    prayer::{Prayer, PrayerTimesResponse},
+    settings::Language,
+};
 
 /// Prayers shown in the tray. Sunrise is a scheduling marker, not a prayer.
 pub const TRAY_PRAYERS: [Prayer; 5] = [
@@ -39,14 +42,19 @@ pub fn build(
     today: &PrayerTimesResponse,
     tomorrow: Option<&PrayerTimesResponse>,
     now_ms: i64,
+    language: Language,
 ) -> TraySchedule {
     let rows = TRAY_PRAYERS
         .iter()
         .map(|prayer| {
             let time = today.times.iter().find(|time| time.prayer == *prayer);
             match time {
-                Some(time) => format!("{} · {}", prayer.label(), clock(&time.local)),
-                None => format!("{} · --:--", prayer.label()),
+                Some(time) => format!(
+                    "{} · {}",
+                    prayer.localized_label(language),
+                    clock(&time.local, language)
+                ),
+                None => format!("{} · --:--", prayer.localized_label(language)),
             }
         })
         .collect();
@@ -59,27 +67,56 @@ pub fn build(
         .find(|time| time.epoch_ms > now_ms);
 
     let headline = match next {
-        Some(time) => format!(
-            "Next: {} in {}",
-            time.prayer.label(),
-            describe_countdown(time.epoch_ms, now_ms)
-        ),
-        None => "Next prayer unavailable".to_string(),
+        Some(time) => match language {
+            Language::En => format!(
+                "Next: {} in {}",
+                time.prayer.localized_label(language),
+                describe_countdown(time.epoch_ms, now_ms, language)
+            ),
+            Language::Id => format!(
+                "Berikutnya: {} dalam {}",
+                time.prayer.localized_label(language),
+                describe_countdown(time.epoch_ms, now_ms, language)
+            ),
+        },
+        None => match language {
+            Language::En => "Next prayer unavailable",
+            Language::Id => "Waktu salat berikutnya tidak tersedia",
+        }
+        .to_string(),
     };
 
     TraySchedule { headline, rows }
 }
 
+pub(super) fn unavailable_message(message: &str, language: Language) -> String {
+    match (language, message) {
+        (Language::Id, "Set up Nida to see prayer times") => {
+            "Siapkan Nida untuk melihat waktu salat".to_string()
+        }
+        (Language::Id, "Prayer times unavailable") => "Waktu salat tidak tersedia".to_string(),
+        (_, message) => message.to_string(),
+    }
+}
+
 /// A calm, coarse countdown: `1h 20m`, `9m`, or `less than a minute`.
-fn describe_countdown(target_ms: i64, now_ms: i64) -> String {
+fn describe_countdown(target_ms: i64, now_ms: i64, language: Language) -> String {
     let remaining = target_ms - now_ms;
 
     if remaining <= 0 {
-        return "now".to_string();
+        return match language {
+            Language::En => "now",
+            Language::Id => "sekarang",
+        }
+        .to_string();
     }
 
     if remaining < 60_000 {
-        return "less than a minute".to_string();
+        return match language {
+            Language::En => "less than a minute",
+            Language::Id => "kurang dari semenit",
+        }
+        .to_string();
     }
 
     let total_minutes = (remaining + 59_999) / 60_000;
@@ -87,17 +124,33 @@ fn describe_countdown(target_ms: i64, now_ms: i64) -> String {
     let minutes = total_minutes % 60;
 
     match (hours, minutes) {
-        (0, minutes) => format!("{minutes}m"),
-        (hours, 0) => format!("{hours}h"),
-        (hours, minutes) => format!("{hours}h {minutes}m"),
+        (0, minutes) => match language {
+            Language::En => format!("{minutes}m"),
+            Language::Id => format!("{minutes} mnt"),
+        },
+        (hours, 0) => match language {
+            Language::En => format!("{hours}h"),
+            Language::Id => format!("{hours} j"),
+        },
+        (hours, minutes) => match language {
+            Language::En => format!("{hours}h {minutes}m"),
+            Language::Id => format!("{hours} j {minutes} mnt"),
+        },
     }
 }
 
 /// The engine already emits a timezone-aware clock time; parse it instead of
 /// re-deriving the zone, and tolerate a malformed value without panicking.
-pub(super) fn clock(local: &str) -> String {
+pub(super) fn clock(local: &str, language: Language) -> String {
     chrono::DateTime::parse_from_rfc3339(local)
-        .map(|time| time.format("%H:%M").to_string())
+        .map(|time| {
+            time.format(if language == Language::Id {
+                "%H.%M"
+            } else {
+                "%H:%M"
+            })
+            .to_string()
+        })
         .unwrap_or_else(|_| "--:--".to_string())
 }
 
@@ -154,7 +207,7 @@ mod tests {
 
     #[test]
     fn shows_today_prayers_and_the_next_countdown() {
-        let schedule = build(&today(), Some(&tomorrow()), 2_000);
+        let schedule = build(&today(), Some(&tomorrow()), 2_000, Language::En);
 
         assert_eq!(schedule.headline, "Next: Dhuhr in 10m");
         assert_eq!(
@@ -171,21 +224,21 @@ mod tests {
 
     #[test]
     fn skips_sunrise_when_looking_for_the_next_prayer() {
-        let schedule = build(&today(), Some(&tomorrow()), 1_500);
+        let schedule = build(&today(), Some(&tomorrow()), 1_500, Language::En);
 
         assert_eq!(schedule.headline, "Next: Dhuhr in 10m");
     }
 
     #[test]
     fn rolls_over_to_tomorrows_fajr_after_isha() {
-        let schedule = build(&today(), Some(&tomorrow()), 950_000);
+        let schedule = build(&today(), Some(&tomorrow()), 950_000, Language::En);
 
         assert_eq!(schedule.headline, "Next: Fajr in 3m");
     }
 
     #[test]
     fn keeps_todays_schedule_when_tomorrow_is_unavailable() {
-        let schedule = build(&today(), None, 950_000);
+        let schedule = build(&today(), None, 950_000, Language::En);
 
         assert_eq!(schedule.headline, "Next prayer unavailable");
         assert_eq!(schedule.rows.len(), 5);
@@ -194,15 +247,18 @@ mod tests {
 
     #[test]
     fn formats_long_countdowns_with_hours_and_minutes() {
-        assert_eq!(describe_countdown(4_800_000, 0), "1h 20m");
-        assert_eq!(describe_countdown(7_200_000, 0), "2h");
-        assert_eq!(describe_countdown(540_000, 0), "9m");
+        assert_eq!(describe_countdown(4_800_000, 0, Language::En), "1h 20m");
+        assert_eq!(describe_countdown(7_200_000, 0, Language::En), "2h");
+        assert_eq!(describe_countdown(540_000, 0, Language::En), "9m");
     }
 
     #[test]
     fn formats_short_countdowns_without_minutes() {
-        assert_eq!(describe_countdown(30_000, 0), "less than a minute");
-        assert_eq!(describe_countdown(0, 0), "now");
+        assert_eq!(
+            describe_countdown(30_000, 0, Language::En),
+            "less than a minute"
+        );
+        assert_eq!(describe_countdown(0, 0, Language::En), "now");
     }
 
     #[test]
@@ -212,5 +268,14 @@ mod tests {
         assert_eq!(schedule.headline, "Set up Nida to see prayer times");
         assert_eq!(schedule.rows.len(), 5);
         assert!(schedule.rows.iter().all(|row| row.contains("--:--")));
+    }
+
+    #[test]
+    fn formats_indonesian_prayers_and_clock_with_locale_conventions() {
+        let schedule = build(&today(), Some(&tomorrow()), 2_000, Language::Id);
+
+        assert_eq!(schedule.headline, "Berikutnya: Dzuhur dalam 10 mnt");
+        assert_eq!(schedule.rows[0], "Subuh · 04.32");
+        assert_eq!(schedule.rows[1], "Dzuhur · 11.55");
     }
 }

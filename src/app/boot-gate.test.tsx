@@ -1,12 +1,14 @@
 import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, test } from "vitest";
 import { BootGate } from "@/app/boot-gate";
 import { ThemeProvider } from "@/components/theme-provider";
 import type { AppSettings } from "@/lib/ipc/settings";
+import { renderWithQuery } from "@/test/render";
 
 const settings: AppSettings = {
+  language: "en",
   location: {
     cityId: 1_642_911,
     label: "Jakarta, Indonesia",
@@ -90,6 +92,14 @@ function mockBackend(overrides: {
       return null;
     }
 
+    if (command === "adhan_playing") {
+      return false;
+    }
+
+    if (command === "get_launch_at_login") {
+      return false;
+    }
+
     return undefined;
   });
 }
@@ -101,7 +111,7 @@ afterEach(() => {
 });
 
 function renderBootGate() {
-  render(
+  renderWithQuery(
     <ThemeProvider>
       <BootGate />
     </ThemeProvider>,
@@ -162,11 +172,13 @@ describe("BootGate", () => {
         launchAtLogin = (payload as { enabled: boolean }).enabled;
         return launchAtLogin;
       }
+      if (command === "adhan_playing") return false;
       return undefined;
     });
 
     renderBootGate();
 
+    await user.click(await screen.findByRole("button", { name: /continue/i }));
     const citySearch = await screen.findByRole("combobox", {
       name: "Search city",
     });
@@ -208,6 +220,7 @@ describe("BootGate", () => {
 
     renderBootGate();
 
+    await user.click(await screen.findByRole("button", { name: /continue/i }));
     const citySearch = await screen.findByRole("combobox", {
       name: "Search city",
     });

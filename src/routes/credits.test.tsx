@@ -1,13 +1,16 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, test } from "vitest";
+import { LanguageProvider } from "@/app/language-context";
 import { CreditsRoute } from "@/routes/credits";
 
 function renderCredits() {
   render(
-    <MemoryRouter>
-      <CreditsRoute />
-    </MemoryRouter>,
+    <LanguageProvider language="en">
+      <MemoryRouter>
+        <CreditsRoute />
+      </MemoryRouter>
+    </LanguageProvider>,
   );
 }
 
