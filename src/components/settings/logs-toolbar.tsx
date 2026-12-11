@@ -1,4 +1,5 @@
 import { RefreshCw, Search, Trash2 } from "lucide-react";
+import { useState } from "react";
 import {
   isLevelFilter,
   type LevelFilter,
@@ -49,8 +50,14 @@ export function LogsToolbar({
   loading: boolean;
   canClear: boolean;
   onRefresh: () => void;
-  onClear: () => void;
+  onClear: () => Promise<boolean>;
 }) {
+  const [clearOpen, setClearOpen] = useState(false);
+
+  const confirmClear = async () => {
+    if (await onClear()) setClearOpen(false);
+  };
+
   return (
     <div className="flex flex-wrap items-center gap-2 px-5 py-4">
       <InputGroup className="min-w-52 flex-1">
@@ -95,7 +102,7 @@ export function LogsToolbar({
         {loading ? <Spinner /> : <RefreshCw aria-hidden="true" />}
         Refresh
       </Button>
-      <AlertDialog>
+      <AlertDialog open={clearOpen} onOpenChange={setClearOpen}>
         <AlertDialogTrigger
           render={
             <Button
@@ -118,7 +125,7 @@ export function LogsToolbar({
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction variant="destructive" onClick={onClear}>
+            <AlertDialogAction variant="destructive" onClick={confirmClear}>
               Clear logs
             </AlertDialogAction>
           </AlertDialogFooter>

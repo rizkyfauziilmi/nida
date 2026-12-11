@@ -250,6 +250,9 @@ describe("LogsSection", () => {
       expect(calls.some(({ command }) => command === "clear_logs")).toBe(true),
     );
     expect(screen.getByText("No logs yet")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", { name: "Clear application logs?" }),
+    ).toBeNull();
   });
 
   test("creates an issue with diagnostics and closes the dialog", async () => {

@@ -120,10 +120,12 @@ export function LogsSection() {
       await clearLogs();
       setEntries([]);
       updateAtBottom(true);
+      return true;
     } catch (clearError) {
       notifyError("Could not clear logs", {
         description: describeError(clearError),
       });
+      return false;
     }
   };
 
@@ -140,7 +142,7 @@ export function LogsSection() {
         loading={loading}
         canClear={entries.length > 0}
         onRefresh={() => void refresh()}
-        onClear={() => void handleClear()}
+        onClear={handleClear}
       />
 
       <div
