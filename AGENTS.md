@@ -142,8 +142,19 @@ of inventing a workaround.
   keep the tray menu as the fallback, because not every notification server
   renders buttons. Nida is desktop-only.
   The OS is the source of truth for autostart; do not duplicate it in
-  `AppSettings`. Reminders run in-process: do not rely on desktop scheduler
+  `AppSettings`. `autostart.rs` owns the Flatpak path: the sandbox cannot use
+  the plugin's private login item, so it writes the host
+  `~/.config/autostart/io.github.rizkyfauziilmi.nida.desktop` with
+  `Exec=flatpak run io.github.rizkyfauziilmi.nida --hidden`. Keep the Flatpak
+  ID in that module in sync with `flatpak/*.yml` and the metainfo file.
+  Reminders run in-process: do not rely on desktop scheduler
   APIs, because they are unreliable and can outlive the app.
+- `flatpak/` — local Flatpak build input. `io.github.rizkyfauziilmi.nida.yml`
+  is the manifest, the metainfo and desktop files ship as app metadata, and
+  `cargo-sources.json` / `node-sources.json` are generated dependency sources.
+  Regenerate them with the commands in `flatpak/README.md` whenever
+  `src-tauri/Cargo.lock` or `pnpm-lock.yaml` changes. The manifest uses a local
+  directory source until a Flathub submission pins a release tag.
 - `src-tauri/capabilities/default.json` — permissions for the main window. Add
   only the permissions a feature actually needs.
 - `src-tauri/tauri.conf.json` — window, bundle, and security configuration. Keep
@@ -405,10 +416,11 @@ belong in code or this contributor guide.
   installer builds until the quality jobs pass. Publish the draft manually only
   after installing the artifacts on each OS.
 - Keep the version identical in `src-tauri/tauri.conf.json`, `package.json`,
-  `src-tauri/Cargo.toml`, and the `nida` package entry in `src-tauri/Cargo.lock`.
+  `src-tauri/Cargo.toml`, the `nida` package entry in `src-tauri/Cargo.lock`, and
+  the newest `<release>` in `flatpak/io.github.rizkyfauziilmi.nida.metainfo.xml`.
   `scripts/check-release-version.mjs` enforces it and rejects a tag that does not match.
 - When a change modifies the application, increment its SemVer version in all
-  four files in the same change. Use a patch increment by default; use a minor
+  five files in the same change. Use a patch increment by default; use a minor
   or major increment when the user requests it or the change warrants it.
   Do not increment versions for documentation-only changes unless requested.
 - Write release notes by following [`docs/release-notes-template.md`](docs/release-notes-template.md).

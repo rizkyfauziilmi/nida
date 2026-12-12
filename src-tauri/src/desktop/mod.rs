@@ -10,6 +10,7 @@
 //! exits when the window is closed. Reminders keep working either way.
 
 mod audio;
+mod autostart;
 pub(crate) mod commands;
 mod error;
 mod media;

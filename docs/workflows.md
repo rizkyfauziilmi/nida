@@ -17,7 +17,9 @@ workflow has `contents: read` and runs two independent jobs on
 
 1. Checkout.
 2. `node scripts/check-release-version.mjs` — fails fast on version drift before
-   any dependency install.
+   any dependency install. It reads `package.json`, `src-tauri/tauri.conf.json`,
+   `src-tauri/Cargo.toml`, `src-tauri/Cargo.lock`, and the newest `<release>` in
+   the Flatpak metainfo, so a version bump must update all five.
 3. pnpm and Node.js 24, with the pnpm store cached by `actions/setup-node`.
 4. `pnpm install --frozen-lockfile`.
 5. `pnpm typecheck`.
@@ -32,13 +34,17 @@ This job does not install system packages and does not build the frontend.
    install.
 2. Linux packages required to compile and link the crate:
    `libwebkit2gtk-4.1-dev`, `libayatana-appindicator3-dev`, `librsvg2-dev`,
-   `libxdo-dev`, `libssl-dev`, `libasound2-dev` (Rodio needs ALSA).
-3. Rust stable with `rustfmt` and `clippy`, then `Swatinem/rust-cache` for
+   `libxdo-dev`, `libssl-dev`, `libasound2-dev` (Rodio needs ALSA), plus
+   `appstream` and `desktop-file-utils` for the Flatpak metadata check.
+3. `appstreamcli validate --no-net flatpak/*.metainfo.xml` and
+   `desktop-file-validate flatpak/*.desktop`. Flathub rejects a submission that
+   fails either check, and `--no-net` keeps the job offline for URL lookups.
+4. Rust stable with `rustfmt` and `clippy`, then `Swatinem/rust-cache` for
    `src-tauri`.
-4. `cargo fmt --check`.
-5. `cargo clippy --locked --all-targets -- -D warnings`.
-6. `cargo test --locked`.
-7. `pnpm tauri build --no-bundle`.
+5. `cargo fmt --check`.
+6. `cargo clippy --locked --all-targets -- -D warnings`.
+7. `cargo test --locked`.
+8. `pnpm tauri build --no-bundle`.
 
 `--locked` makes a stale `Cargo.lock` fail instead of silently updating it. The
 Tauri build runs `beforeBuildCommand` (`pnpm build`), so this job owns the only

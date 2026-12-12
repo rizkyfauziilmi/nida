@@ -70,6 +70,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       # Cargo needs the system libraries below before clippy and tests compile.
+      # appstream and desktop-file-utils validate the Flatpak metadata.
       - name: Install Linux dependencies
         run: |
           sudo apt-get update
@@ -79,7 +80,15 @@ jobs:
             librsvg2-dev \
             libxdo-dev \
             libssl-dev \
-            libasound2-dev
+            libasound2-dev \
+            appstream \
+            desktop-file-utils
+
+      # Flathub rejects a submission that fails either check.
+      - name: Validate Flatpak metadata
+        run: |
+          appstreamcli validate --no-net flatpak/io.github.rizkyfauziilmi.nida.metainfo.xml
+          desktop-file-validate flatpak/io.github.rizkyfauziilmi.nida.desktop
 
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@stable

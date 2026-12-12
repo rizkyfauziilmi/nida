@@ -1,0 +1,84 @@
+id: io.github.rizkyfauziilmi.nida
+
+runtime: org.gnome.Platform
+runtime-version: '51'
+sdk: org.gnome.Sdk
+
+command: nida
+
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.node24
+  - org.freedesktop.Sdk.Extension.rust-stable
+
+finish-args:
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --share=ipc
+  - --device=dri
+  # Native prayer notifications.
+  - --talk-name=org.freedesktop.Notifications
+  # Adhan playback goes through the host audio server.
+  - --socket=pulseaudio
+  # Tray icon and its menu on appindicator desktops.
+  - --talk-name=org.kde.StatusNotifierWatcher
+  - --filesystem=xdg-run/tray-icon:create
+  # Pause and resume other players while the Adhan plays.
+  - --talk-name=org.mpris.MediaPlayer2.*
+  # Launch at login writes the host autostart entry; no portal covers this.
+  - --filesystem=xdg-config/autostart:create
+
+build-options:
+  append-path: /usr/lib/sdk/node24/bin:/usr/lib/sdk/rust-stable/bin
+  env:
+    HOME: /run/build/nida
+    CARGO_HOME: /run/build/nida/cargo
+    CARGO_NET_OFFLINE: 'true'
+    XDG_CACHE_HOME: /run/build/nida/flatpak-node/cache
+
+modules:
+  - libayatana-appindicator-gtk3.json
+
+  - name: pnpm
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 pnpm ${FLATPAK_DEST}/bin/pnpm
+    sources:
+      - type: archive
+        url: https://registry.npmjs.org/@pnpm/exe.linux-x64/-/exe.linux-x64-12.26.0.tgz
+        sha256: 672f6842cc67f2141b1d452f456d8dcb262d091e4671afaa3c612667806e54ce
+        only-arches:
+          - x86_64
+
+  - name: nida
+    buildsystem: simple
+    build-commands:
+      - pnpm install --offline --frozen-lockfile --trust-lockfile
+      - pnpm tauri build --no-bundle
+      - install -Dm755 src-tauri/target/release/nida ${FLATPAK_DEST}/bin/nida
+      - install -Dm644 flatpak/io.github.rizkyfauziilmi.nida.desktop ${FLATPAK_DEST}/share/applications/io.github.rizkyfauziilmi.nida.desktop
+      - install -Dm644 flatpak/io.github.rizkyfauziilmi.nida.metainfo.xml ${FLATPAK_DEST}/share/metainfo/io.github.rizkyfauziilmi.nida.metainfo.xml
+      - install -Dm644 src-tauri/icons/32x32.png ${FLATPAK_DEST}/share/icons/hicolor/32x32/apps/io.github.rizkyfauziilmi.nida.png
+      - install -Dm644 src-tauri/icons/128x128.png ${FLATPAK_DEST}/share/icons/hicolor/128x128/apps/io.github.rizkyfauziilmi.nida.png
+      - install -Dm644 src-tauri/icons/128x128@2x.png ${FLATPAK_DEST}/share/icons/hicolor/256x256/apps/io.github.rizkyfauziilmi.nida.png
+      - install -Dm644 LICENSE ${FLATPAK_DEST}/share/licenses/${FLATPAK_ID}/LICENSE
+    sources:
+      # shortcut: local directory source for testable builds, switch to a git
+      # source pinned to a release tag when submitting to Flathub.
+      - type: dir
+        path: ..
+        skip:
+          - .git
+          - dist
+          - node_modules
+          - src-tauri/target
+      - type: inline
+        dest: .cargo
+        dest-filename: config.toml
+        contents: |
+          [source.crates-io]
+          replace-with = "vendored-sources"
+
+          [source.vendored-sources]
+          directory = "/run/build/nida/cargo/vendor"
+      - cargo-sources.json
+      - node-sources.json

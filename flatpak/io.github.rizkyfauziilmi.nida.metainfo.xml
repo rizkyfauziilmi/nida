@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.rizkyfauziilmi.nida</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>PolyForm-Noncommercial-1.0.0</project_license>
+  <name>Nida</name>
+  <summary>Prayer times and reminders for your desktop</summary>
+  <description>
+    <p>
+      Nida calculates prayer times on your device from your coordinates and
+      timezone. It keeps a tray schedule and countdown, shows native reminders,
+      points to the qibla direction, and can play a bundled Adhan.
+    </p>
+    <p>
+      Prayer times, city search, and audio all work without a network
+      connection. Nida has no accounts, analytics, telemetry, or coordinate
+      uploads.
+    </p>
+    <ul>
+      <li>Choose the calculation method, Asr method, high-latitude rule, and rounding</li>
+      <li>Per-prayer minute adjustments</li>
+      <li>Tray schedule, prayer countdown, and close-to-tray</li>
+      <li>Native reminders and optional local Adhan playback with fade-in</li>
+      <li>Offline qibla direction and city search</li>
+      <li>English and Indonesian interface</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">io.github.rizkyfauziilmi.nida.desktop</launchable>
+  <developer id="io.github.rizkyfauziilmi">
+    <name>Nida contributors</name>
+  </developer>
+  <url type="homepage">https://github.com/rizkyfauziilmi/nida</url>
+  <url type="bugtracker">https://github.com/rizkyfauziilmi/nida/issues</url>
+  <url type="vcs-browser">https://github.com/rizkyfauziilmi/nida</url>
+  <recommends>
+    <display_length compare="ge">360</display_length>
+  </recommends>
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+    <control>touch</control>
+  </supports>
+  <categories>
+    <category>Utility</category>
+  </categories>
+  <keywords>
+    <keyword>prayer</keyword>
+    <keyword>salat</keyword>
+    <keyword>qibla</keyword>
+    <keyword>adhan</keyword>
+  </keywords>
+  <content_rating type="oars-1.1"/>
+  <screenshots>
+    <screenshot type="default">
+      <image>https://raw.githubusercontent.com/rizkyfauziilmi/nida/refs/heads/main/docs/screenshot.png</image>
+      <caption>Daily prayer schedule, Qibla bearing, and customizable calculation methods in dark and light mode</caption>
+    </screenshot>
+  </screenshots>
+  <releases>
+    <release version="1.0.1" date="2026-12-12"/>
+  </releases>
+  <update_contact>rizkyfauziilmi@gmail.com</update_contact>
+  </component>
