@@ -81,7 +81,7 @@ The AppImage needs FUSE 2. On Ubuntu install `libfuse2t64`, on Fedora install `f
 | Installers for macOS, Windows, and Linux published on GitHub Releases | |
 | First-run setup with language and theme choices, offline city search, manual coordinates, and calculation review | Arabic localization |
 | Device location can suggest a nearby bundled city for confirmation (Windows and Linux) | |
-| Today view with next prayer and countdown; tray schedule and controls | |
+| Today view with next prayer, countdown, full schedule, qibla, reminder and calculation summary; tray schedule and controls | |
 | Native notifications and optional pre-reminders | |
 | Optional desktop Adhan audio, per-prayer mute, and volume | |
 | Qibla direction, themes, and launch-at-login setting | |

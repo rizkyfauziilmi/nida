@@ -318,6 +318,8 @@ export const en = {
   today: {
     nextPrayer: "Next prayer",
     prayerStatus: "Prayer status",
+    scheduleTitle: "Today's prayers",
+    scheduleBody: "Calculated for your saved location and timezone.",
     tomorrow: "Tomorrow",
     allComplete: "All prayers for today are complete.",
     loadingTomorrow: "Loading tomorrow's Fajr…",

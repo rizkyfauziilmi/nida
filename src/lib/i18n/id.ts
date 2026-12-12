@@ -318,6 +318,8 @@ export const id: Messages = {
   today: {
     nextPrayer: "Waktu salat berikutnya",
     prayerStatus: "Status salat",
+    scheduleTitle: "Waktu salat hari ini",
+    scheduleBody: "Dihitung untuk lokasi dan zona waktu tersimpan Anda.",
     tomorrow: "Besok",
     allComplete: "Seluruh waktu salat hari ini telah berlalu.",
     loadingTomorrow: "Memuat Subuh besok…",

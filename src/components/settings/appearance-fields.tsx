@@ -42,7 +42,7 @@ export function AppearanceFields({
         <p className="mb-2 text-sm font-medium">
           {messages.settings.app.theme}
         </p>
-        <div className="mb-2 flex flex-wrap gap-2">
+        <div className="mb-3 grid grid-cols-3 gap-2">
           {themes.map((option) => {
             const Icon = option.icon;
             const active = (themeValue ?? theme) === option.value;
@@ -53,6 +53,7 @@ export function AppearanceFields({
                 type="button"
                 size="sm"
                 variant={active ? "default" : "outline"}
+                className="justify-center"
                 aria-pressed={active}
                 onClick={() => {
                   setTheme(option.value);
