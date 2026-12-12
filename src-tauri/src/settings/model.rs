@@ -88,6 +88,10 @@ pub struct AdhanPreferences {
     /// Pause other players while the scheduled Adhan plays.
     #[serde(default)]
     pub pause_media: bool,
+    /// File name of the imported recording inside the app's `adhan` directory.
+    /// `None` plays the bundled recording.
+    #[serde(default)]
+    pub custom_sound: Option<String>,
     pub volume: u8,
     pub muted_prayers: Vec<Prayer>,
 }
@@ -97,6 +101,7 @@ impl Default for AdhanPreferences {
         Self {
             enabled: false,
             pause_media: false,
+            custom_sound: None,
             volume: 70,
             muted_prayers: Vec::new(),
         }

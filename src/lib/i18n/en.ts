@@ -431,6 +431,17 @@ export const en = {
       pauseMediaBody:
         "Pause music and video while the scheduled Adhan plays, then resume them.",
       pauseMediaOff: "Turn on Adhan first.",
+      sound: "Adhan sound",
+      soundBundled:
+        "Bundled recording. Choose an OGG, MP3, or WAV file to use your own.",
+      soundCustom:
+        "Custom recording. Nida copied the file and keeps it on this device.",
+      soundStored: "Stored on this device",
+      soundOff: "Turn on Adhan first.",
+      chooseSound: "Choose file",
+      useBundled: "Use bundled",
+      soundPickFailed: "Could not import the Adhan audio",
+      soundRemoveFailed: "Could not restore the bundled Adhan",
       muteTitle: "Mute Adhan for",
       muteBody: "Mute individual prayers without turning off Adhan.",
       volume: "Volume",
@@ -556,6 +567,10 @@ export const en = {
       preReminderMinutes: (minutes: number) =>
         `Reminder time changed to ${minutes} minutes before prayer`,
       volume: (volume: number) => `Adhan volume changed to ${volume}%`,
+      sound: (custom: boolean): string =>
+        custom
+          ? "Adhan sound changed to a custom recording"
+          : "Bundled Adhan sound restored",
       mute: (prayer: string, muted: boolean) =>
         `${prayer} Adhan mute ${muted ? "enabled" : "disabled"}`,
       mutedChanged: "Muted prayers changed",

@@ -1,6 +1,7 @@
 import { useMessages } from "@/app/language-context";
 import { AdhanMuteList } from "@/components/settings/adhan-mute-list";
 import { AdhanPreview } from "@/components/settings/adhan-preview";
+import { AdhanSound } from "@/components/settings/adhan-sound";
 import {
   SettingRow,
   SettingsSection,
@@ -55,9 +56,12 @@ export function AdhanSection({
 
       <AdhanPreview
         volume={adhan.volume}
+        sound={adhan.customSound}
         enabled={adhan.enabled}
         onVolumeChange={(volume) => onChange({ volume })}
       />
+
+      <AdhanSound adhan={adhan} enabled={adhan.enabled} onChange={onChange} />
 
       <AdhanMuteList adhan={adhan} onChange={onChange} />
     </SettingsSection>

@@ -429,6 +429,17 @@ export const id: Messages = {
       pauseMediaBody:
         "Jeda musik dan video saat azan terjadwal diputar, lalu lanjutkan setelahnya.",
       pauseMediaOff: "Aktifkan azan terlebih dahulu.",
+      sound: "Suara azan",
+      soundBundled:
+        "Rekaman bawaan. Pilih file OGG, MP3, atau WAV untuk memakai rekaman Anda sendiri.",
+      soundCustom:
+        "Rekaman khusus. Nida menyalin file ini dan menyimpannya di perangkat ini.",
+      soundStored: "Disimpan di perangkat ini",
+      soundOff: "Aktifkan azan terlebih dahulu.",
+      chooseSound: "Pilih file",
+      useBundled: "Pakai bawaan",
+      soundPickFailed: "Audio azan gagal diimpor",
+      soundRemoveFailed: "Azan bawaan gagal dipulihkan",
       muteTitle: "Bisukan azan untuk",
       muteBody: "Bisukan waktu salat tertentu tanpa menonaktifkan fitur azan.",
       volume: "Volume",
@@ -557,6 +568,10 @@ export const id: Messages = {
       preReminderMinutes: (minutes) =>
         `Jeda pengingat diubah menjadi ${minutes} menit sebelum salat`,
       volume: (volume) => `Volume azan diubah menjadi ${volume}%`,
+      sound: (custom: boolean): string =>
+        custom
+          ? "Suara azan diubah ke rekaman khusus"
+          : "Suara azan bawaan dipulihkan",
       mute: (prayer, muted) =>
         `Bisukan azan ${prayer} ${muted ? "diaktifkan" : "dinonaktifkan"}`,
       mutedChanged: "Daftar waktu salat yang dibisukan diperbarui",

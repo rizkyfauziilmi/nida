@@ -22,6 +22,7 @@ pub fn run() {
             desktop::show_main_window(app);
         }))
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_store::Builder::default().build())
         .plugin(tauri_plugin_notification::init())
         .plugin(
@@ -68,6 +69,8 @@ pub fn run() {
             desktop::commands::get_launch_at_login,
             desktop::commands::set_launch_at_login,
             desktop::commands::preview_adhan,
+            desktop::commands::pick_adhan_sound,
+            desktop::commands::clear_adhan_sound,
             desktop::commands::stop_adhan,
             desktop::commands::adhan_playing,
             logs::commands::list_logs,

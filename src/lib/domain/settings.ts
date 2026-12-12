@@ -131,6 +131,10 @@ function savedFields(messages: Messages): SavedField[] {
       title: (_before, after) => fields.volume(after.adhan.volume),
     },
     {
+      getValue: (settings) => settings.adhan.customSound,
+      title: (_before, after) => fields.sound(after.adhan.customSound !== null),
+    },
+    {
       getValue: (settings) => settings.adhan.mutedPrayers,
       title: (before, after) => {
         const muted = after.adhan.mutedPrayers.filter(

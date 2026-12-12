@@ -45,6 +45,8 @@ export type AdhanPreferences = {
   enabled: boolean;
   /** Pause other players while the scheduled Adhan plays. */
   pauseMedia: boolean;
+  /** Stored file name of the imported recording, or null for the bundled one. */
+  customSound: string | null;
   volume: number;
   mutedPrayers: AdhanPrayer[];
 };
@@ -113,6 +115,7 @@ export function defaultAdhan(): AdhanPreferences {
   return {
     enabled: false,
     pauseMedia: false,
+    customSound: null,
     volume: 70,
     mutedPrayers: [],
   };

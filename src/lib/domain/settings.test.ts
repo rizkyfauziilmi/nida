@@ -33,7 +33,13 @@ const settings: AppSettings = {
     preReminderEnabled: true,
     preReminderMinutes: 10,
   },
-  adhan: { enabled: false, pauseMedia: false, volume: 70, mutedPrayers: [] },
+  adhan: {
+    enabled: false,
+    pauseMedia: false,
+    customSound: null,
+    volume: 70,
+    mutedPrayers: [],
+  },
   desktop: { startHidden: true, closeBehavior: "minimizeToTray" },
 };
 
@@ -64,6 +70,20 @@ describe("savedSettingsTitle", () => {
     expect(
       savedSettingsTitle(settings, { ...settings, [key]: value }, en),
     ).toBe(titles[key]);
+  });
+
+  test("names a custom Adhan recording and its removal", () => {
+    const custom = {
+      ...settings,
+      adhan: { ...settings.adhan, customSound: "adhan-custom.ogg" },
+    };
+
+    expect(savedSettingsTitle(settings, custom, en)).toBe(
+      "Adhan sound changed to a custom recording",
+    );
+    expect(savedSettingsTitle(custom, settings, en)).toBe(
+      "Bundled Adhan sound restored",
+    );
   });
 
   test("names individual settings within the same group", () => {

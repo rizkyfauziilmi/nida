@@ -17,6 +17,8 @@ static ADHAN_AUDIO: &[u8] = include_bytes!("../../data/Beautiful_adhan.ogg");
 enum Command {
     Play {
         volume: u8,
+        /// Imported recording bytes; `None` plays the bundled Adhan.
+        sound: Option<Vec<u8>>,
         reply: mpsc::Sender<Result<Sink, String>>,
     },
 }
@@ -53,7 +55,12 @@ impl Default for AdhanPlayer {
 }
 
 impl AdhanPlayer {
-    pub fn play(&self, prayer: Option<Prayer>, volume: u8) -> Result<(), String> {
+    pub fn play(
+        &self,
+        prayer: Option<Prayer>,
+        volume: u8,
+        sound: Option<Vec<u8>>,
+    ) -> Result<(), String> {
         if volume > 100 {
             return Err("Adhan volume must be between 0 and 100".to_string());
         }
@@ -66,7 +73,11 @@ impl AdhanPlayer {
         // lock, so Stop is not blocked by it.
         let (reply, response) = mpsc::channel();
         commands
-            .send(Command::Play { volume, reply })
+            .send(Command::Play {
+                volume,
+                sound,
+                reply,
+            })
             .map_err(|_| "Adhan audio is unavailable".to_string())?;
         let sink = response
             .recv()
@@ -151,12 +162,17 @@ impl AdhanPlayer {
 fn audio_thread(receiver: &mpsc::Receiver<Command>) {
     let mut stream: Option<OutputStream> = None;
 
-    while let Ok(Command::Play { volume, reply }) = receiver.recv() {
+    while let Ok(Command::Play {
+        volume,
+        sound,
+        reply,
+    }) = receiver.recv()
+    {
         let result = match &stream {
-            Some(open) => start_playback(open, volume),
+            Some(open) => start_playback(open, volume, sound),
             None => match open_stream() {
                 Ok(open) => {
-                    let result = start_playback(&open, volume);
+                    let result = start_playback(&open, volume, sound);
                     stream = Some(open);
                     result
                 }
@@ -175,13 +191,28 @@ fn open_stream() -> Result<OutputStream, String> {
     Ok(stream)
 }
 
-fn start_playback(stream: &OutputStream, volume: u8) -> Result<Sink, String> {
+fn start_playback(
+    stream: &OutputStream,
+    volume: u8,
+    sound: Option<Vec<u8>>,
+) -> Result<Sink, String> {
     let sink = Sink::connect_new(stream.mixer());
-    let source = Decoder::try_from(Cursor::new(ADHAN_AUDIO))
-        .map_err(|error| format!("could not decode bundled Adhan: {error}"))?;
+    let source = match sound {
+        Some(bytes) => match Decoder::try_from(Cursor::new(bytes)) {
+            Ok(source) => source,
+            // A stored file can go missing or be replaced outside Nida.
+            Err(_) => bundled_decoder()?,
+        },
+        None => bundled_decoder()?,
+    };
     sink.set_volume(f32::from(volume) / 100.0);
     sink.append(source);
     Ok(sink)
+}
+
+fn bundled_decoder() -> Result<Decoder<Cursor<Vec<u8>>>, String> {
+    Decoder::try_from(Cursor::new(ADHAN_AUDIO.to_vec()))
+        .map_err(|error| format!("could not decode bundled Adhan: {error}"))
 }
 
 /// Turning Adhan off stops every playback, preview included. A mute only stops
@@ -203,6 +234,16 @@ mod tests {
     #[test]
     fn bundled_recording_decodes() {
         Decoder::try_from(Cursor::new(ADHAN_AUDIO)).expect("bundled Adhan recording should decode");
+    }
+
+    #[test]
+    fn custom_recording_decoding_has_a_bundled_fallback() {
+        let custom = ADHAN_AUDIO.to_vec();
+        assert!(Decoder::try_from(Cursor::new(custom)).is_ok());
+
+        let broken = b"not audio".to_vec();
+        assert!(Decoder::try_from(Cursor::new(broken)).is_err());
+        bundled_decoder().expect("bundled fallback should decode");
     }
 
     #[test]

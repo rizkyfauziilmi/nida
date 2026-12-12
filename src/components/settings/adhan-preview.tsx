@@ -9,10 +9,12 @@ import { notifyError } from "@/lib/notify";
 
 export function AdhanPreview({
   volume,
+  sound,
   enabled,
   onVolumeChange,
 }: {
   volume: number;
+  sound: string | null;
   enabled: boolean;
   onVolumeChange: (volume: number) => void;
 }) {
@@ -23,7 +25,7 @@ export function AdhanPreview({
 
   const handlePreview = async () => {
     try {
-      await previewAdhan.mutateAsync(volume);
+      await previewAdhan.mutateAsync({ volume, sound });
     } catch (error) {
       notifyError(messages.settings.adhan.previewFailed, {
         description: describeError(error, messages.errors.generic),
@@ -76,28 +78,18 @@ export function AdhanPreview({
           type="button"
           variant="outline"
           size="sm"
-          disabled={!enabled || playing}
-          onClick={handlePreview}
+          disabled={!enabled}
+          onClick={playing ? handleStop : handlePreview}
         >
-          <Play aria-hidden="true" />
-          {messages.settings.adhan.preview}
-        </Button>
-        {playing && (
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={handleStop}
-          >
+          {playing ? (
             <Square aria-hidden="true" />
-            {messages.settings.adhan.stop}
-          </Button>
-        )}
-        {playing && (
-          <span role="status" className="text-xs text-muted-foreground">
-            {messages.settings.adhan.playing}
-          </span>
-        )}
+          ) : (
+            <Play aria-hidden="true" />
+          )}
+          {playing
+            ? messages.settings.adhan.stop
+            : messages.settings.adhan.preview}
+        </Button>
       </div>
     </div>
   );

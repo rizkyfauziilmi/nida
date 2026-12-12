@@ -15,6 +15,7 @@ mod error;
 mod media;
 mod reminders;
 mod schedule;
+mod sound;
 
 use std::{
     collections::HashSet,
@@ -92,6 +93,11 @@ pub(crate) fn apply_adhan_preferences<R: Runtime>(
 
 pub(crate) fn stop_audio<R: Runtime>(app: &AppHandle<R>) {
     app.state::<DesktopState>().audio.stop();
+}
+
+/// Delete the imported recording when the user returns to onboarding.
+pub(crate) fn clear_custom_adhan_sound<R: Runtime>(app: &AppHandle<R>) {
+    sound::remove_all(app);
 }
 
 /// Stop playback and restore any media paused by the Adhan before exit.
@@ -437,7 +443,17 @@ fn spawn_updates<R: Runtime>(
                         }
 
                         let adhan_started = if reminder.play_adhan {
-                            match audio.play(Some(reminder.prayer), effect.adhan_volume) {
+                            let custom = sound::load(&app, day.adhan.custom_sound.as_deref());
+                            if day.adhan.custom_sound.is_some() && custom.is_none() {
+                                crate::logs::record(
+                                    &app,
+                                    crate::logs::LogLevel::Warn,
+                                    crate::logs::LogSource::Audio,
+                                    "Custom Adhan sound unavailable",
+                                    None,
+                                );
+                            }
+                            match audio.play(Some(reminder.prayer), effect.adhan_volume, custom) {
                                 Ok(()) => {
                                     crate::logs::record(
                                         &app,

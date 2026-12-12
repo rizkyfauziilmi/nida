@@ -44,7 +44,13 @@ const settings: AppSettings = {
     preReminderEnabled: true,
     preReminderMinutes: 10,
   },
-  adhan: { enabled: false, pauseMedia: false, volume: 70, mutedPrayers: [] },
+  adhan: {
+    enabled: false,
+    pauseMedia: false,
+    customSound: null,
+    volume: 70,
+    mutedPrayers: [],
+  },
   desktop: {
     startHidden: true,
     closeBehavior: "minimizeToTray",
@@ -84,11 +90,17 @@ function renderSettings({
 }
 
 const ipcCalls: { command: string; payload: unknown }[] = [];
+let pickResult: string | null = null;
 
 beforeEach(() => {
   ipcCalls.length = 0;
+  pickResult = null;
   mockIPC((command, payload) => {
     ipcCalls.push({ command, payload });
+    if (command === "pick_adhan_sound") {
+      return pickResult;
+    }
+
     if (command === "get_launch_at_login") {
       return false;
     }
@@ -289,6 +301,7 @@ describe("SettingsRoute", () => {
         adhan: {
           enabled: true,
           pauseMedia: true,
+          customSound: null,
           volume: 42,
           mutedPrayers: ["fajr"],
         },
@@ -328,7 +341,7 @@ describe("SettingsRoute", () => {
     );
   });
 
-  test("disables preview while audio plays and offers stop", async () => {
+  test("switches the single preview button to stop while audio plays", async () => {
     mockIPC((command) => {
       if (command === "adhan_playing") {
         return true;
@@ -351,11 +364,11 @@ describe("SettingsRoute", () => {
     });
 
     await waitFor(() => {
-      expect(
-        screen.getByRole("button", { name: "Preview Adhan" }),
-      ).toBeDisabled();
+      expect(screen.getByRole("button", { name: "Stop audio" })).toBeEnabled();
     });
-    expect(screen.getByRole("button", { name: "Stop audio" })).toBeEnabled();
+    expect(
+      screen.queryByRole("button", { name: "Preview Adhan" }),
+    ).not.toBeInTheDocument();
   });
 
   test("plays and stops the local preview through typed desktop commands", async () => {
@@ -367,13 +380,69 @@ describe("SettingsRoute", () => {
     await waitFor(() => {
       expect(ipcCalls).toContainEqual({
         command: "preview_adhan",
-        payload: { volume: 70 },
+        payload: { volume: 70, sound: null },
       });
     });
 
     await user.click(screen.getByRole("button", { name: "Stop audio" }));
     await waitFor(() => {
       expect(ipcCalls).toContainEqual({ command: "stop_adhan", payload: {} });
+    });
+  });
+
+  test("imports a custom recording and saves its stored file name", async () => {
+    const user = userEvent.setup();
+    pickResult = "adhan-custom.mp3";
+    const enabledSettings: AppSettings = {
+      ...settings,
+      adhan: { ...settings.adhan, enabled: true },
+    };
+    const { save } = renderSettings({
+      section: "adhan",
+      settings: enabledSettings,
+    });
+
+    await user.click(screen.getByRole("button", { name: "Choose file" }));
+
+    await waitFor(() => {
+      expect(save).toHaveBeenLastCalledWith({
+        ...enabledSettings,
+        adhan: {
+          ...enabledSettings.adhan,
+          customSound: "adhan-custom.mp3",
+        },
+      });
+    });
+  });
+
+  test("restores the bundled Adhan and deletes the imported file", async () => {
+    const user = userEvent.setup();
+    const customSettings: AppSettings = {
+      ...settings,
+      adhan: {
+        ...settings.adhan,
+        enabled: true,
+        customSound: "adhan-custom.ogg",
+      },
+    };
+    const { save } = renderSettings({
+      section: "adhan",
+      settings: customSettings,
+    });
+
+    expect(screen.getByText("adhan-custom.ogg")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Use bundled" }));
+
+    expect(ipcCalls).toContainEqual({
+      command: "clear_adhan_sound",
+      payload: {},
+    });
+    await waitFor(() => {
+      expect(save).toHaveBeenLastCalledWith({
+        ...customSettings,
+        adhan: { ...customSettings.adhan, customSound: null },
+      });
     });
   });
 
