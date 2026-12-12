@@ -36,6 +36,8 @@ const settings: AppSettings = {
     enabled: true,
     preReminderEnabled: true,
     preReminderMinutes: 10,
+    endReminderEnabled: false,
+    endReminderMinutes: 10,
   },
   adhan: {
     enabled: false,

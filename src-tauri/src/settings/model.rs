@@ -68,6 +68,15 @@ pub struct NotificationPreferences {
     pub enabled: bool,
     pub pre_reminder_enabled: bool,
     pub pre_reminder_minutes: u8,
+    /// Notify before the current prayer's window closes.
+    #[serde(default)]
+    pub end_reminder_enabled: bool,
+    #[serde(default = "default_end_reminder_minutes")]
+    pub end_reminder_minutes: u8,
+}
+
+fn default_end_reminder_minutes() -> u8 {
+    10
 }
 
 impl Default for NotificationPreferences {
@@ -76,6 +85,8 @@ impl Default for NotificationPreferences {
             enabled: true,
             pre_reminder_enabled: true,
             pre_reminder_minutes: 10,
+            end_reminder_enabled: false,
+            end_reminder_minutes: 10,
         }
     }
 }
@@ -193,6 +204,17 @@ mod tests {
         assert_eq!(settings.adhan, AdhanPreferences::default());
         assert_eq!(settings.desktop, DesktopPreferences::default());
         assert_eq!(settings.language, Language::En);
+    }
+
+    #[test]
+    fn older_notification_settings_without_end_reminder_still_load() {
+        let preferences: NotificationPreferences = serde_json::from_str(
+            r#"{"enabled": true, "preReminderEnabled": true, "preReminderMinutes": 10}"#,
+        )
+        .expect("older notification settings must deserialize");
+
+        assert!(!preferences.end_reminder_enabled);
+        assert_eq!(preferences.end_reminder_minutes, 10);
     }
 
     #[test]

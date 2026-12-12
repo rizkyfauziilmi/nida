@@ -226,6 +226,10 @@ add a fixture and explain the difference in the pull request.
   (`src/lib/domain/onboarding.ts`) so the flow can be tested without Tauri.
 - Preserve the user's existing settings when a reconfigure is cancelled, and
   restore them if saving fails.
+- Every user-facing setting needs its own saved-change message. Register new
+  fields in `savedSettingsTitle` (`src/lib/domain/settings.ts`) with a specific
+  English and Indonesian message; never let a setting fall back to the generic
+  `Settings saved` toast. Keep the generic message only when nothing changed.
 - Add a migration when the on-disk shape changes; never silently discard
   settings.
 - The bundled city dataset must stay offline. Record its source, license, and

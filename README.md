@@ -157,7 +157,7 @@ Onboarding runs on first launch and after **Reset Nida**. After setup, change op
 | Polar day/night | Nearest latitude | Estimated times are labelled |
 | Rounding | Method default | Method default, nearest, up, or none |
 | Prayer adjustments | 0 minutes | Each prayer can be adjusted by -60 to +60 minutes |
-| Notifications | On | Native notifications; optional pre-reminders at 5, 10, 15, or 30 minutes |
+| Notifications | On | Native notifications; optional pre-reminders at 5, 10, 15, or 30 minutes; optional end-of-time reminder, off by default |
 | Adhan audio | Off, 70% volume | Local desktop playback, independent of notifications; bundled recording or an imported OGG/MP3/WAV file; mute prayers separately |
 | Fade in | On | Scheduled Adhan and the preview rise from silence over roughly the first five percent of the recording (1.5–8 seconds) |
 | Pause other media | Off | Pauses other players during scheduled Adhan playback and resumes the ones it paused |
@@ -166,7 +166,7 @@ Onboarding runs on first launch and after **Reset Nida**. After setup, change op
 | Close window | Minimize to tray | Choose **Quit Application** to exit instead |
 | Interface language | System language on first run | English and Bahasa Indonesia; tray and notifications follow the saved choice |
 
-Launch at login is managed by the operating system, not stored in Nida's settings file. In development, its startup entry points to the current build; disable it before switching back to a release build. Linux desktop notifications require a notification daemon.
+Launch at login is managed by the operating system, not stored in Nida's settings file. In development, its startup entry points to the current build; disable it before switching back to a release build. Linux desktop notifications require a notification daemon. The end-of-time reminder fires before the next prayer begins: Fajr ends at sunrise and Isha ends at the next day's Fajr.
 
 ## Privacy
 

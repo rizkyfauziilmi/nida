@@ -99,6 +99,12 @@ fn validate_notifications(settings: &AppSettings) -> Result<(), SettingsError> {
         ));
     }
 
+    if ![5, 10, 15, 30].contains(&settings.notifications.end_reminder_minutes) {
+        return Err(SettingsError::invalid_notifications(
+            "end-reminder minutes must be one of 5, 10, 15, or 30",
+        ));
+    }
+
     Ok(())
 }
 
@@ -283,6 +289,19 @@ mod tests {
         input.notifications.pre_reminder_minutes = 7;
 
         let error = validate(&input).expect_err("pre-reminder minutes must use a preset");
+
+        assert_eq!(
+            error.code,
+            super::super::error::SettingsErrorCode::InvalidNotifications
+        );
+    }
+
+    #[test]
+    fn rejects_unsupported_end_reminder_minutes() {
+        let mut input = settings();
+        input.notifications.end_reminder_minutes = 7;
+
+        let error = validate(&input).expect_err("end-reminder minutes must use a preset");
 
         assert_eq!(
             error.code,

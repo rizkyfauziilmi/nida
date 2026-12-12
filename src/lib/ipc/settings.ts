@@ -37,6 +37,9 @@ export type NotificationPreferences = {
   enabled: boolean;
   preReminderEnabled: boolean;
   preReminderMinutes: ReminderMinutes;
+  /** Notify before the current prayer's window closes. */
+  endReminderEnabled: boolean;
+  endReminderMinutes: ReminderMinutes;
 };
 
 export type AdhanPrayer = Exclude<Prayer, "sunrise">;
@@ -110,6 +113,8 @@ export function defaultNotifications(): NotificationPreferences {
     enabled: true,
     preReminderEnabled: true,
     preReminderMinutes: 10,
+    endReminderEnabled: false,
+    endReminderMinutes: 10,
   };
 }
 

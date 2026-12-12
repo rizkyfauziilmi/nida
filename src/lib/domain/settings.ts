@@ -119,6 +119,15 @@ function savedFields(messages: Messages): SavedField[] {
         fields.preReminderMinutes(after.notifications.preReminderMinutes),
     },
     toggle(
+      (settings) => settings.notifications.endReminderEnabled,
+      (messages) => messages.settings.reminders.endReminder,
+    ),
+    {
+      getValue: (settings) => settings.notifications.endReminderMinutes,
+      title: (_before, after) =>
+        fields.endReminderMinutes(after.notifications.endReminderMinutes),
+    },
+    toggle(
       (settings) => settings.adhan.enabled,
       (messages) => messages.settings.adhan.enabled,
     ),

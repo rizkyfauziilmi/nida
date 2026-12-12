@@ -32,6 +32,8 @@ const settings: AppSettings = {
     enabled: true,
     preReminderEnabled: true,
     preReminderMinutes: 10,
+    endReminderEnabled: false,
+    endReminderMinutes: 10,
   },
   adhan: {
     enabled: false,
@@ -108,6 +110,25 @@ describe("savedSettingsTitle", () => {
         en,
       ),
     ).toBe("Reminder time changed to 15 minutes before prayer");
+  });
+
+  test("names end-of-time reminder changes", () => {
+    expect(
+      savedSettingsTitle(
+        settings,
+        {
+          ...settings,
+          notifications: {
+            ...settings.notifications,
+            endReminderEnabled: true,
+            endReminderMinutes: 15,
+          },
+        },
+        en,
+      ),
+    ).toBe(
+      "End-of-time reminder enabled; End-of-time reminder changed to 15 minutes before the window closes",
+    );
   });
 
   test("describes each setting when several settings change", () => {

@@ -417,6 +417,15 @@ export const id: Messages = {
       leadTimeOff: "Aktifkan pengingat awal untuk memilih jeda waktu.",
       leadTimeBody:
         "Nida mengingatkan beberapa menit sebelum setiap waktu salat.",
+      endReminder: "Pengingat akhir waktu",
+      endReminderOn:
+        "Kirim juga pengingat sebelum waktu salat saat ini berakhir.",
+      endReminderOff: "Aktifkan notifikasi salat terlebih dahulu.",
+      endLeadTime: "Jeda pengingat sebelum waktu berakhir",
+      endLeadTimeOff:
+        "Aktifkan pengingat akhir waktu untuk memilih jeda waktu.",
+      endLeadTimeBody:
+        "Nida mengingatkan beberapa menit sebelum waktu salat berikutnya masuk.",
     },
     adhan: {
       title: "Azan",
@@ -571,6 +580,8 @@ export const id: Messages = {
         `${label} ${enabled ? "diaktifkan" : "dinonaktifkan"}`,
       preReminderMinutes: (minutes) =>
         `Jeda pengingat diubah menjadi ${minutes} menit sebelum salat`,
+      endReminderMinutes: (minutes) =>
+        `Jeda pengingat akhir waktu diubah menjadi ${minutes} menit sebelum waktu berakhir`,
       volume: (volume) => `Volume azan diubah menjadi ${volume}%`,
       sound: (custom: boolean): string =>
         custom

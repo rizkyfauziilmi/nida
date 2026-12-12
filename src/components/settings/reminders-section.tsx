@@ -29,6 +29,8 @@ export function RemindersSection({
   const messages = useMessages();
   const preReminderDisabled =
     !notifications.enabled || !notifications.preReminderEnabled;
+  const endReminderDisabled =
+    !notifications.enabled || !notifications.endReminderEnabled;
 
   return (
     <SettingsSection
@@ -107,6 +109,69 @@ export function RemindersSection({
             {preReminderDisabled
               ? messages.settings.reminders.leadTimeOff
               : messages.settings.reminders.leadTimeBody}
+          </FieldDescription>
+        </Field>
+      </div>
+
+      <SettingRow
+        id="end-reminder-enabled"
+        label={messages.settings.reminders.endReminder}
+        description={
+          notifications.enabled
+            ? messages.settings.reminders.endReminderOn
+            : messages.settings.reminders.endReminderOff
+        }
+      >
+        <Switch
+          id="end-reminder-enabled"
+          checked={notifications.endReminderEnabled}
+          disabled={!notifications.enabled}
+          onCheckedChange={(endReminderEnabled) =>
+            onChange({ endReminderEnabled })
+          }
+          aria-labelledby="end-reminder-enabled-label"
+        />
+      </SettingRow>
+
+      <div className="px-5 py-4">
+        <Field>
+          <FieldLabel htmlFor="end-reminder-minutes">
+            {messages.settings.reminders.endLeadTime}
+          </FieldLabel>
+          <Select
+            items={PRE_REMINDER_MINUTES.map((minutes) => ({
+              value: String(minutes),
+              label: messages.settings.reminders.minutes(minutes),
+            }))}
+            value={String(notifications.endReminderMinutes)}
+            onValueChange={(next) => {
+              const minutes = PRE_REMINDER_MINUTES.find(
+                (option) => String(option) === next,
+              );
+              if (minutes) {
+                onChange({ endReminderMinutes: minutes });
+              }
+            }}
+          >
+            <SelectTrigger
+              id="end-reminder-minutes"
+              className="w-full"
+              disabled={endReminderDisabled}
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {PRE_REMINDER_MINUTES.map((minutes) => (
+                <SelectItem key={minutes} value={String(minutes)}>
+                  {messages.settings.reminders.minutes(minutes)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <FieldDescription>
+            {endReminderDisabled
+              ? messages.settings.reminders.endLeadTimeOff
+              : messages.settings.reminders.endLeadTimeBody}
           </FieldDescription>
         </Field>
       </div>
