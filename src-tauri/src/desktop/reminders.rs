@@ -57,8 +57,8 @@ impl Reminder {
 
         let stop_hint = if tray_available {
             match language {
-                Language::En => "Stop it from the Nida tray menu.",
-                Language::Id => "Hentikan melalui menu baki Nida.",
+                Language::En => "Stop it here or from the Nida tray menu.",
+                Language::Id => "Hentikan di sini atau lewat menu baki Nida.",
             }
         } else {
             match language {
@@ -67,7 +67,12 @@ impl Reminder {
             }
         };
 
-        format!("{} Adhan is playing. {stop_hint}", self.body)
+        let playing = match language {
+            Language::En => "Adhan is playing.",
+            Language::Id => "Azan sedang diputar.",
+        };
+
+        format!("{} {playing} {stop_hint}", self.body)
     }
 }
 
@@ -435,7 +440,7 @@ mod tests {
 
         assert_eq!(
             reminder.notification_body(true, true),
-            "Scheduled for 11:55. Adhan is playing. Stop it from the Nida tray menu."
+            "Scheduled for 11:55. Adhan is playing. Stop it here or from the Nida tray menu."
         );
         assert_eq!(
             reminder.notification_body(true, false),
@@ -444,6 +449,30 @@ mod tests {
         assert_eq!(
             reminder.notification_body(false, true),
             "Scheduled for 11:55."
+        );
+    }
+
+    #[test]
+    fn indonesian_body_localizes_the_playing_sentence() {
+        let mut sent = HashSet::new();
+        let adhan = AdhanPreferences {
+            enabled: true,
+            ..AdhanPreferences::default()
+        };
+        let reminder = due_localized(
+            &today(),
+            Some(&tomorrow()),
+            &NotificationPreferences::default(),
+            &adhan,
+            30 * PRE,
+            &mut sent,
+            Language::Id,
+        )
+        .remove(0);
+
+        assert_eq!(
+            reminder.localized_notification_body(true, true, Language::Id),
+            "Terjadwal pukul 11.55. Azan sedang diputar. Hentikan di sini atau lewat menu baki Nida."
         );
     }
 

@@ -96,6 +96,66 @@ fn tray_headline(language: Language) -> &'static str {
     }
 }
 
+/// Action type attached to a prayer notification while its Adhan plays.
+const ADHAN_ACTION_TYPE: &str = "adhan";
+/// Action that stops the playing Adhan from the notification itself.
+const STOP_ADHAN_ACTION: &str = "stop-adhan";
+
+fn adhan_action_type(language: Language) -> tauri_plugin_notification::ActionType {
+    use tauri_plugin_notification::{Action, ActionType};
+
+    let title = match language {
+        Language::En => "Stop Adhan",
+        Language::Id => "Hentikan azan",
+    };
+
+    ActionType::builder(ADHAN_ACTION_TYPE)
+        .actions(vec![Action::builder(STOP_ADHAN_ACTION, title).build()])
+        .build()
+}
+
+fn register_notification_actions<R: Runtime>(app: &AppHandle<R>, language: Language) {
+    use tauri_plugin_notification::NotificationExt;
+
+    if let Err(error) = app
+        .notification()
+        .register_action_types(vec![adhan_action_type(language)])
+    {
+        crate::logs::record(
+            app,
+            crate::logs::LogLevel::Warn,
+            crate::logs::LogSource::Notifications,
+            "Notification actions unavailable",
+            Some(json!({ "error": error.to_string() })),
+        );
+        return;
+    }
+
+    let handle = app.clone();
+    if let Err(error) = app.notification().on_action(move |performed| {
+        if performed.action_id() != STOP_ADHAN_ACTION {
+            return;
+        }
+
+        handle.state::<DesktopState>().audio.stop();
+        crate::logs::record(
+            &handle,
+            crate::logs::LogLevel::Info,
+            crate::logs::LogSource::Audio,
+            "Adhan stopped from notification",
+            None,
+        );
+    }) {
+        crate::logs::record(
+            app,
+            crate::logs::LogLevel::Warn,
+            crate::logs::LogSource::Notifications,
+            "Notification actions unavailable",
+            Some(json!({ "error": error.to_string() })),
+        );
+    }
+}
+
 pub(crate) fn settings_changed<R: Runtime>(app: &AppHandle<R>) {
     app.state::<DesktopState>()
         .settings_revision
@@ -103,6 +163,15 @@ pub(crate) fn settings_changed<R: Runtime>(app: &AppHandle<R>) {
 }
 
 pub fn setup<R: Runtime>(app: &App<R>) -> Result<(), Box<dyn std::error::Error>> {
+    // Actions must be registered before any notification is shown, otherwise the
+    // notification server drops the buttons.
+    let language = settings::load_current(app.handle())
+        .ok()
+        .flatten()
+        .map(|settings| settings.language)
+        .unwrap_or_default();
+    register_notification_actions(app.handle(), language);
+
     // Reminders are independent of the tray: a session without an appindicator
     // must still get prayer notifications and local Adhan playback.
     let tray = build_tray(app);
@@ -387,13 +456,18 @@ fn notify<R: Runtime>(
         language,
     );
 
-    match app
+    let mut builder = app
         .notification()
         .builder()
         .title(reminder.title.as_str())
-        .body(body)
-        .show()
-    {
+        .body(body);
+
+    // The button only appears when there is a playback to stop.
+    if adhan_started {
+        builder = builder.action_type_id(ADHAN_ACTION_TYPE);
+    }
+
+    match builder.show() {
         Ok(()) => crate::logs::record(
             app,
             crate::logs::LogLevel::Info,
@@ -561,6 +635,21 @@ mod tests {
             notifications: Default::default(),
             adhan: Default::default(),
             language: Language::En,
+        }
+    }
+
+    #[test]
+    fn notification_exposes_one_localized_stop_action() {
+        for (language, title) in [
+            (Language::En, "Stop Adhan"),
+            (Language::Id, "Hentikan azan"),
+        ] {
+            let action_type = adhan_action_type(language);
+
+            assert_eq!(action_type.id(), ADHAN_ACTION_TYPE);
+            assert_eq!(action_type.actions().len(), 1);
+            assert_eq!(action_type.actions()[0].id(), STOP_ADHAN_ACTION);
+            assert_eq!(action_type.actions()[0].title(), title);
         }
     }
 

@@ -135,7 +135,10 @@ of inventing a workaround.
   playback; `schedule.rs` is the pure display model; `reminders.rs` decides
   which notifications and audio are due and must stay pure (no clock, no system
   calls); `commands.rs` exposes desktop commands; `error.rs` holds typed command
-  errors. Do not add mobile-only notification action buttons: Nida is desktop-only.
+  errors. Notification actions are desktop-supported through the notification
+  plugin; register them in `setup()` before the first notification and always
+  keep the tray menu as the fallback, because not every notification server
+  renders buttons. Nida is desktop-only.
   The OS is the source of truth for autostart; do not duplicate it in
   `AppSettings`. Reminders run in-process: do not rely on desktop scheduler
   APIs, because they are unreliable and can outlive the app.

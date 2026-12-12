@@ -91,7 +91,7 @@ Closing the window minimizes Nida to the tray by default so reminders can contin
 
 New setups enable launch at login and start hidden when launched automatically. Existing installations keep their OS startup choice. Both behaviors can be changed in Settings.
 
-Notifications and Adhan audio are separate settings. Audio is off by default and plays from a bundled recording. While scheduled Adhan is playing, use **Stop Adhan** in the tray menu; clearing an OS notification does not stop playback.
+Notifications and Adhan audio are separate settings. Audio is off by default and plays from a bundled recording. While scheduled Adhan is playing, the prayer notification offers a **Stop Adhan** button where the desktop supports notification actions; the tray menu and Settings always stop it too. Clearing an OS notification does not stop playback.
 
 ## Try it locally
 
