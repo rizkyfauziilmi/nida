@@ -118,7 +118,9 @@ pub fn due_localized(
     sent: &mut HashSet<(i64, ReminderKind)>,
     language: Language,
 ) -> Vec<Reminder> {
-    sent.retain(|(trigger, _)| *trigger > now_ms - RETENTION_MS);
+    // A device clock that ran fast marks triggers in the future as sent. Drop
+    // those marks so a corrected clock can still deliver the reminder.
+    sent.retain(|(trigger, _)| *trigger > now_ms - RETENTION_MS && *trigger <= now_ms);
 
     // Ordered schedule today, then tomorrow. A prayer's window closes at the
     // next entry; Fajr closes at sunrise and Isha at tomorrow's Fajr.
@@ -562,6 +564,45 @@ mod tests {
 
         assert_eq!(first.len(), 1);
         assert!(second.is_empty());
+    }
+
+    #[test]
+    fn a_corrected_backward_clock_releases_marked_future_reminders() {
+        let mut sent = HashSet::new();
+
+        // The device clock ran ahead, so Dhuhr was marked as delivered early.
+        let early = due(
+            &today(),
+            Some(&tomorrow()),
+            &NotificationPreferences::default(),
+            &AdhanPreferences::default(),
+            30 * PRE,
+            &mut sent,
+        );
+        assert_eq!(early.len(), 1);
+
+        // The user corrects the clock to five hours earlier.
+        let corrected = due(
+            &today(),
+            Some(&tomorrow()),
+            &NotificationPreferences::default(),
+            &AdhanPreferences::default(),
+            25 * PRE,
+            &mut sent,
+        );
+        assert!(corrected.is_empty());
+
+        // Dhuhr must still be delivered at the corrected prayer time.
+        let reminders = due(
+            &today(),
+            Some(&tomorrow()),
+            &NotificationPreferences::default(),
+            &AdhanPreferences::default(),
+            30 * PRE,
+            &mut sent,
+        );
+        assert_eq!(reminders.len(), 1);
+        assert_eq!(reminders[0].title, "It is time for Dhuhr");
     }
 
     #[test]
