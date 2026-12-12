@@ -1,7 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  clearAdhanSound,
   getAdhanPlaying,
   getLaunchAtLogin,
+  pickAdhanSound,
   previewAdhan,
   setLaunchAtLogin,
   stopAdhan,
@@ -42,11 +44,27 @@ export function usePreviewAdhan() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: previewAdhan,
+    mutationFn: ({
+      volume,
+      sound,
+      fadeIn,
+    }: {
+      volume: number;
+      sound: string | null;
+      fadeIn: boolean;
+    }) => previewAdhan(volume, sound, fadeIn),
     onSuccess: () => {
       queryClient.setQueryData(queryKeys.adhanPlaying, true);
     },
   });
+}
+
+export function usePickAdhanSound() {
+  return useMutation({ mutationFn: pickAdhanSound });
+}
+
+export function useClearAdhanSound() {
+  return useMutation({ mutationFn: clearAdhanSound });
 }
 
 export function useStopAdhan() {

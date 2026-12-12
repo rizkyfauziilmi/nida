@@ -11,7 +11,6 @@
 
 
 <p align="center">
-<a href="#status"><img src="https://img.shields.io/badge/status-early%20development-orange?style=flat-square" alt="Status"></a>
 <a href="#requirements"><img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-4B5563?style=flat-square" alt="Platforms"></a>
 <a href="https://tauri.app"><img src="https://img.shields.io/badge/Tauri-2-24C8DB?style=flat-square&logo=tauri&logoColor=white" alt="Tauri"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-8250DF" alt="License"></a>
@@ -22,7 +21,7 @@
 Nida (Arabic: **نِدَاء**, “the call”) is a cross-platform desktop companion for the five daily prayers. It calculates times on your device, keeps reminders running in the system tray, and gives you control over calculation and notification preferences.
 </p>
 
-> **Early development:** features and interfaces may change. Nida is for Windows 10 or newer, macOS, and Linux desktops; there is no mobile build.
+> Nida is for Windows 10 or newer, macOS, and Linux desktops; there is no mobile build.
 
 ## Table of contents
 
@@ -70,35 +69,41 @@ The AppImage needs FUSE 2. On Ubuntu install `libfuse2t64`, on Fedora install `f
 
 - **Offline by default:** prayer times and city search use data bundled with the app.
 - **Private:** no accounts, analytics, telemetry, or coordinate uploads.
-- **Made for desktop:** tray schedule, native notifications, optional local Adhan playback, and launch at login.
+- **Made for desktop:** tray schedule, native notifications, optional local Adhan playback with a gradual fade-in, and launch at login.
 - **Configurable:** choose calculation method, Asr method, high-latitude rule, rounding, and per-prayer adjustments.
 
 ## Features
 
-| Available | Planned |
-| --- | --- |
-| Prayer times for five prayers and sunrise, calculated locally in Rust | Code signing for macOS and Windows; automatic updates |
-| Installers for macOS, Windows, and Linux published on GitHub Releases | |
-| First-run setup with language and theme choices, offline city search, manual coordinates, and calculation review | Arabic localization |
-| Device location can suggest a nearby bundled city for confirmation (Windows and Linux) | |
-| Today view with next prayer and countdown; tray schedule and controls | |
-| Native notifications and optional pre-reminders | |
-| Optional desktop Adhan audio, per-prayer mute, and volume | |
-| Qibla direction, themes, and launch-at-login setting | |
-| Local searchable logs and reviewable GitHub report drafts | |
+### Available
+
+- 🕌 **Prayer times:** five prayers and sunrise, calculated locally in Rust.
+- 📦 **Installers:** macOS, Windows, and Linux packages published on GitHub Releases.
+- 🛠️ **First-run setup:** language and theme choices, offline city search, manual coordinates, and calculation review.
+- 📍 **Device location:** suggests a nearby bundled city for confirmation (Windows and Linux).
+- 🕐 **Today view:** next prayer, countdown, full schedule, qibla, reminder and calculation summary; plus tray schedule and controls.
+- 🔔 **Notifications:** native reminders and optional pre-reminders.
+- 🔊 **Adhan audio:** optional desktop playback with a bundled or custom recording, per-prayer mute, volume, gradual fade-in, and pausing other media during scheduled playback.
+- 🎨 **Preferences:** qibla direction, themes, and launch-at-login setting.
+- 🗂️ **Logs and reports:** local searchable logs and reviewable GitHub report drafts.
+
+### Planned
+
+- ✍️ Code signing for macOS and Windows.
+- 🔄 Automatic updates.
+- 🌐 Arabic localization.
 
 Closing the window minimizes Nida to the tray by default so reminders can continue. Choose **Quit Application** in Settings or **Quit** from the tray menu to exit. If the tray is unavailable, closing the window exits normally.
 
 New setups enable launch at login and start hidden when launched automatically. Existing installations keep their OS startup choice. Both behaviors can be changed in Settings.
 
-Notifications and Adhan audio are separate settings. Audio is off by default and plays from a bundled recording. While scheduled Adhan is playing, use **Stop Adhan** in the tray menu; clearing an OS notification does not stop playback.
+Notifications and Adhan audio are separate settings. Audio is off by default and plays from a bundled recording. Scheduled Adhan fades in over a short share of the recording—about five percent, between 1.5 and 8 seconds—so it never starts at full volume; fade-in is on by default and can be turned off in Settings, and the preview follows the same toggle. You can import your own OGG, MP3, or WAV recording; Nida copies it into its local app data and plays the bundled recording if the custom file is missing. Optionally, Nida pauses other media while the scheduled Adhan plays and resumes only the players it paused. While scheduled Adhan is playing, the prayer notification offers a **Stop Adhan** button where the desktop supports notification actions; the tray menu and Settings always stop it too. Clearing an OS notification does not stop playback.
 
 ## Try it locally
 
 ### Requirements
 
-- Node.js 22 LTS or newer
-- pnpm 10 or newer (`corepack enable` can install the package manager)
+- [Node.js](https://nodejs.org) 22 LTS or newer
+- [pnpm](https://pnpm.io/installation) 12 or newer (`corepack enable` can install the package manager)
 - Rust stable 1.85 or newer, installed with [rustup](https://rustup.rs)
 - Native prerequisites for Tauri:
   - **Windows:** Windows 10 or newer, Microsoft C++ Build Tools with *Desktop development with C++*, and WebView2. See the [Tauri Windows prerequisites](https://tauri.app/start/prerequisites/#windows).
@@ -157,22 +162,26 @@ Onboarding runs on first launch and after **Reset Nida**. After setup, change op
 | Polar day/night | Nearest latitude | Estimated times are labelled |
 | Rounding | Method default | Method default, nearest, up, or none |
 | Prayer adjustments | 0 minutes | Each prayer can be adjusted by -60 to +60 minutes |
-| Notifications | On | Native notifications; optional pre-reminders at 5, 10, 15, or 30 minutes |
-| Adhan audio | Off, 70% volume | Local desktop playback, independent of notifications; mute prayers separately |
+| Notifications | On | Native notifications; optional pre-reminders at 5, 10, 15, or 30 minutes; optional end-of-time reminder, off by default |
+| Adhan audio | Off, 70% volume | Local desktop playback, independent of notifications; bundled recording or an imported OGG/MP3/WAV file; mute prayers separately |
+| Fade in | On | Scheduled Adhan and the preview rise from silence over roughly the first five percent of the recording (1.5–8 seconds) |
+| Pause other media | Off | Pauses other players during scheduled Adhan playback and resumes the ones it paused |
 | Launch at login | On for new setups | Managed by the OS; existing installations retain their choice |
 | Start hidden in tray | On | Applies to automatic startup; manual launches show the window |
 | Close window | Minimize to tray | Choose **Quit Application** to exit instead |
 | Interface language | System language on first run | English and Bahasa Indonesia; tray and notifications follow the saved choice |
 
-Launch at login is managed by the operating system, not stored in Nida's settings file. In development, its startup entry points to the current build; disable it before switching back to a release build. Linux desktop notifications require a notification daemon.
+Launch at login is managed by the operating system, not stored in Nida's settings file. In development, its startup entry points to the current build; disable it before switching back to a release build. Linux desktop notifications require a notification daemon. The end-of-time reminder fires before the next prayer begins: Fajr ends at sunrise and Isha ends at the next day's Fajr.
 
 ## Privacy
 
 - Nida has no account, analytics, telemetry, or crash reporting.
 - Prayer calculations and city search run locally using bundled data.
+- A custom Adhan recording is copied into Nida's local app data when you choose it. The app keeps the file name in settings, never the full path, and does not upload it.
 - **Use my location** runs only after you click it. Nida does not send the result anywhere. Your OS location service may use Wi-Fi or network data according to your system privacy settings. macOS does not expose device location to Nida, so the app explains this and falls back to search.
 - Logs stay on-device. Up to 5,000 entries (2 MB) are retained; older entries are compacted during rotation. Debug entries are included.
 - When you ask to draft a bug report, Nida asks before opening GitHub. The draft masks coordinates, location labels, timezone, accuracy, city id, and search queries. No issue is submitted automatically; GitHub receives the draft text only when the browser opens.
+- When media pausing is enabled, Nida asks the OS media controls to pause and resume other players. It does not store or log media titles, artists, or file paths.
 - The core experience does not need an internet connection.
 
 Any future network feature, such as optional update checks, will be opt-in and documented here.

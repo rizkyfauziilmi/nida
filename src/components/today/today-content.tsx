@@ -61,35 +61,41 @@ export function TodayContent({
   }
 
   return (
-    <>
-      <NextPrayerHero
-        hero={hero}
-        next={next}
-        previous={previous}
-        now={now}
-        timezone={data.timezone}
-        tomorrow={tomorrow}
-        onRetryTomorrow={onRetryTomorrow}
-      />
+    <div className="flex flex-col gap-5">
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
+        <div className="flex min-w-0 flex-col gap-5">
+          <NextPrayerHero
+            hero={hero}
+            next={next}
+            previous={previous}
+            now={now}
+            timezone={data.timezone}
+            tomorrow={tomorrow}
+            onRetryTomorrow={onRetryTomorrow}
+          />
 
-      <PrayerScheduleList
-        times={data.times}
-        timezone={data.timezone}
-        now={now}
-        nextIndex={nextIndex}
-      />
+          <PrayerScheduleList
+            times={data.times}
+            timezone={data.timezone}
+            now={now}
+            nextIndex={nextIndex}
+          />
+        </div>
 
-      <QiblaCard />
+        <aside className="flex min-w-0 flex-col gap-4">
+          <QiblaCard />
+
+          <ReminderStatus
+            settings={settings}
+            adhanPlaying={adhanPlaying}
+            onStopAdhan={onStopAdhan}
+          />
+
+          <CalculationMeta calculation={settings.calculation} />
+        </aside>
+      </div>
 
       <CalculationNote notes={data.notes} />
-
-      <ReminderStatus
-        settings={settings}
-        adhanPlaying={adhanPlaying}
-        onStopAdhan={onStopAdhan}
-      />
-
-      <CalculationMeta calculation={settings.calculation} />
-    </>
+    </div>
   );
 }

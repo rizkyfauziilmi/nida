@@ -20,7 +20,7 @@ use super::validate::validate;
 pub const SETTINGS_FILE: &str = "settings.json";
 const SETTINGS_KEY: &str = "settings";
 /// Bump this when the persisted shape changes and add a migration.
-pub const SETTINGS_VERSION: u32 = 5;
+pub const SETTINGS_VERSION: u32 = 7;
 const FIRST_SETTINGS_VERSION: u32 = 1;
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -226,6 +226,7 @@ mod tests {
         settings.notifications.pre_reminder_enabled = false;
         settings.notifications.pre_reminder_minutes = 15;
         settings.adhan.enabled = true;
+        settings.adhan.pause_media = true;
         settings.adhan.volume = 45;
         settings.adhan.muted_prayers = vec![Prayer::Asr];
 
@@ -335,6 +336,58 @@ mod tests {
         assert_eq!(migrated.notifications, Default::default());
         assert_eq!(migrated.desktop, Default::default());
         assert_eq!(stored["version"], json!(SETTINGS_VERSION));
+    }
+
+    #[test]
+    fn migrates_version_five_with_media_pause_off() {
+        let backend = MemoryBackend::default();
+        let mut legacy_settings =
+            serde_json::to_value(settings()).expect("legacy settings should serialize");
+        legacy_settings["adhan"]
+            .as_object_mut()
+            .expect("adhan should be an object")
+            .remove("pauseMedia");
+        backend
+            .write(&json!({ "version": 5, "settings": legacy_settings }))
+            .expect("legacy settings should be written");
+
+        let migrated = load_from(&backend)
+            .expect("migration should succeed")
+            .expect("settings should exist");
+        let stored = backend
+            .read()
+            .expect("read should succeed")
+            .expect("migrated settings should be stored");
+
+        assert!(!migrated.adhan.pause_media);
+        assert_eq!(stored["version"], json!(SETTINGS_VERSION));
+        assert_eq!(stored["settings"]["adhan"]["pauseMedia"], json!(false));
+    }
+
+    #[test]
+    fn migrates_version_six_with_bundled_adhan_sound() {
+        let backend = MemoryBackend::default();
+        let mut legacy_settings =
+            serde_json::to_value(settings()).expect("legacy settings should serialize");
+        legacy_settings["adhan"]
+            .as_object_mut()
+            .expect("adhan should be an object")
+            .remove("customSound");
+        backend
+            .write(&json!({ "version": 6, "settings": legacy_settings }))
+            .expect("legacy settings should be written");
+
+        let migrated = load_from(&backend)
+            .expect("migration should succeed")
+            .expect("settings should exist");
+        let stored = backend
+            .read()
+            .expect("read should succeed")
+            .expect("migrated settings should be stored");
+
+        assert_eq!(migrated.adhan.custom_sound, None);
+        assert_eq!(stored["version"], json!(SETTINGS_VERSION));
+        assert_eq!(stored["settings"]["adhan"]["customSound"], json!(null));
     }
 
     #[test]

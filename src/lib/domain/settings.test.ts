@@ -32,8 +32,17 @@ const settings: AppSettings = {
     enabled: true,
     preReminderEnabled: true,
     preReminderMinutes: 10,
+    endReminderEnabled: false,
+    endReminderMinutes: 10,
   },
-  adhan: { enabled: false, volume: 70, mutedPrayers: [] },
+  adhan: {
+    enabled: false,
+    fadeIn: true,
+    pauseMedia: false,
+    customSound: null,
+    volume: 70,
+    mutedPrayers: [],
+  },
   desktop: { startHidden: true, closeBehavior: "minimizeToTray" },
 };
 
@@ -66,6 +75,30 @@ describe("savedSettingsTitle", () => {
     ).toBe(titles[key]);
   });
 
+  test("names a fade-in change instead of the generic save message", () => {
+    expect(
+      savedSettingsTitle(
+        settings,
+        { ...settings, adhan: { ...settings.adhan, fadeIn: false } },
+        en,
+      ),
+    ).toBe("Fade in disabled");
+  });
+
+  test("names a custom Adhan recording and its removal", () => {
+    const custom = {
+      ...settings,
+      adhan: { ...settings.adhan, customSound: "adhan-custom.ogg" },
+    };
+
+    expect(savedSettingsTitle(settings, custom, en)).toBe(
+      "Adhan sound changed to a custom recording",
+    );
+    expect(savedSettingsTitle(custom, settings, en)).toBe(
+      "Bundled Adhan sound restored",
+    );
+  });
+
   test("names individual settings within the same group", () => {
     expect(
       savedSettingsTitle(
@@ -77,6 +110,25 @@ describe("savedSettingsTitle", () => {
         en,
       ),
     ).toBe("Reminder time changed to 15 minutes before prayer");
+  });
+
+  test("names end-of-time reminder changes", () => {
+    expect(
+      savedSettingsTitle(
+        settings,
+        {
+          ...settings,
+          notifications: {
+            ...settings.notifications,
+            endReminderEnabled: true,
+            endReminderMinutes: 15,
+          },
+        },
+        en,
+      ),
+    ).toBe(
+      "End-of-time reminder enabled; End-of-time reminder changed to 15 minutes before the window closes",
+    );
   });
 
   test("describes each setting when several settings change", () => {

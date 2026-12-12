@@ -13,6 +13,32 @@ use crate::prayer::config::{MAX_ADJUSTMENT_MINUTES, MAX_TWILIGHT_ANGLE};
 
 const MAX_LABEL_CHARS: usize = 120;
 
+/// Imported Adhan recordings are renamed to this stem before they are stored.
+pub(crate) const CUSTOM_SOUND_STEM: &str = "adhan-custom";
+/// Decoders available in `rodio` for custom recordings.
+pub(crate) const CUSTOM_SOUND_EXTENSIONS: &[&str] = &["ogg", "oga", "mp3", "wav"];
+
+/// Store name for an imported recording, for example `adhan-custom.mp3`.
+pub(crate) fn custom_sound_name(extension: &str) -> Option<String> {
+    let extension = extension.to_ascii_lowercase();
+    CUSTOM_SOUND_EXTENSIONS
+        .contains(&extension.as_str())
+        .then(|| format!("{CUSTOM_SOUND_STEM}.{extension}"))
+}
+
+/// A persisted custom sound must stay a bare file name with a supported
+/// extension: the player joins it to the app's own audio directory.
+pub(crate) fn is_valid_custom_sound(name: &str) -> bool {
+    let Some(extension) = name
+        .strip_prefix(CUSTOM_SOUND_STEM)
+        .and_then(|rest| rest.strip_prefix('.'))
+    else {
+        return false;
+    };
+
+    !extension.is_empty() && custom_sound_name(extension).as_deref() == Some(name)
+}
+
 /// Check every persisted value that the engine depends on.
 pub fn validate(settings: &AppSettings) -> Result<(), SettingsError> {
     validate_location(settings)?;
@@ -73,6 +99,12 @@ fn validate_notifications(settings: &AppSettings) -> Result<(), SettingsError> {
         ));
     }
 
+    if ![5, 10, 15, 30].contains(&settings.notifications.end_reminder_minutes) {
+        return Err(SettingsError::invalid_notifications(
+            "end-reminder minutes must be one of 5, 10, 15, or 30",
+        ));
+    }
+
     Ok(())
 }
 
@@ -80,6 +112,14 @@ fn validate_adhan(settings: &AppSettings) -> Result<(), SettingsError> {
     if settings.adhan.volume > 100 {
         return Err(SettingsError::invalid_adhan(
             "Adhan volume must be between 0 and 100",
+        ));
+    }
+
+    if let Some(name) = &settings.adhan.custom_sound
+        && !is_valid_custom_sound(name)
+    {
+        return Err(SettingsError::invalid_adhan(
+            "custom Adhan sound must be a supported file name",
         ));
     }
 
@@ -257,6 +297,19 @@ mod tests {
     }
 
     #[test]
+    fn rejects_unsupported_end_reminder_minutes() {
+        let mut input = settings();
+        input.notifications.end_reminder_minutes = 7;
+
+        let error = validate(&input).expect_err("end-reminder minutes must use a preset");
+
+        assert_eq!(
+            error.code,
+            super::super::error::SettingsErrorCode::InvalidNotifications
+        );
+    }
+
+    #[test]
     fn rejects_invalid_adhan_preferences() {
         let mut input = settings();
         input.adhan.volume = 101;
@@ -281,6 +334,43 @@ mod tests {
             error.code,
             super::super::error::SettingsErrorCode::InvalidAdhan
         );
+    }
+
+    #[test]
+    fn accepts_supported_custom_sound_names() {
+        for name in [
+            "adhan-custom.ogg",
+            "adhan-custom.oga",
+            "adhan-custom.mp3",
+            "adhan-custom.wav",
+        ] {
+            let mut input = settings();
+            input.adhan.custom_sound = Some(name.to_string());
+
+            validate(&input).expect("supported custom sound should be valid");
+        }
+    }
+
+    #[test]
+    fn rejects_paths_and_unknown_custom_sound_formats() {
+        for name in [
+            "../adhan.ogg",
+            "/home/user/adhan.ogg",
+            "C:\\adhan.ogg",
+            "adhan-custom.exe",
+            "adhan-custom.ogg/../secret",
+            "other.mp3",
+        ] {
+            let mut input = settings();
+            input.adhan.custom_sound = Some(name.to_string());
+
+            let error = validate(&input).expect_err("unsafe sound name must fail");
+
+            assert_eq!(
+                error.code,
+                super::super::error::SettingsErrorCode::InvalidAdhan
+            );
+        }
     }
 
     #[test]

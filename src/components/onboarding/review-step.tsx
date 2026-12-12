@@ -28,7 +28,7 @@ export function ReviewStep({ draft }: { draft: OnboardingDraft }) {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h2 className="text-lg font-semibold tracking-tight">
+        <h2 className="text-xl font-semibold tracking-tight">
           {messages.onboarding.reviewTitle}
         </h2>
         <p className="mt-1 text-sm text-muted-foreground">
@@ -38,9 +38,9 @@ export function ReviewStep({ draft }: { draft: OnboardingDraft }) {
 
       <section
         aria-labelledby="review-location"
-        className="rounded-lg border border-border/70"
+        className="overflow-hidden rounded-xl border border-border/70"
       >
-        <header className="flex items-center gap-2 border-b border-border/60 px-4 py-3">
+        <header className="flex items-center gap-2 border-b border-border/60 bg-secondary/30 px-4 py-3">
           <MapPin className="size-4 text-muted-foreground" aria-hidden="true" />
           <h3 id="review-location" className="text-sm font-medium">
             {messages.onboarding.locationSection}
@@ -61,9 +61,9 @@ export function ReviewStep({ draft }: { draft: OnboardingDraft }) {
 
       <section
         aria-labelledby="review-calculation"
-        className="rounded-lg border border-border/70"
+        className="overflow-hidden rounded-xl border border-border/70"
       >
-        <header className="flex items-center gap-2 border-b border-border/60 px-4 py-3">
+        <header className="flex items-center gap-2 border-b border-border/60 bg-secondary/30 px-4 py-3">
           <SlidersHorizontal
             className="size-4 text-muted-foreground"
             aria-hidden="true"
@@ -109,7 +109,7 @@ export function ReviewStep({ draft }: { draft: OnboardingDraft }) {
         </dl>
       </section>
 
-      <div className="flex items-start gap-3 rounded-lg bg-secondary/50 p-4">
+      <div className="flex items-start gap-3 rounded-xl border border-border/70 bg-secondary/40 p-4">
         <ShieldCheck
           className="mt-0.5 size-4 text-muted-foreground"
           aria-hidden="true"

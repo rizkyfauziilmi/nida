@@ -126,6 +126,7 @@ pub async fn reset_settings(app: AppHandle) -> Result<(), SettingsError> {
     match &result {
         Ok(()) => {
             crate::desktop::stop_audio(&app);
+            crate::desktop::clear_custom_adhan_sound(&app);
             crate::desktop::settings_changed(&app);
             crate::logs::record(
                 &app,

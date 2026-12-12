@@ -25,29 +25,31 @@ export function SetupStepper({ stepIndex }: { stepIndex: number }) {
           <li
             key={item.id}
             aria-current={current ? "step" : undefined}
-            className="flex items-center gap-2"
+            className="flex min-w-0 flex-col gap-2"
           >
             <span
               aria-hidden="true"
               className={cn(
-                "flex size-6 shrink-0 items-center justify-center rounded-full border text-xs font-medium",
-                complete &&
-                  "border-transparent bg-primary text-primary-foreground",
-                current && "border-foreground text-foreground",
-                !complete && !current && "border-border text-muted-foreground",
+                "h-1 w-full rounded-full",
+                complete || current ? "bg-primary" : "bg-muted",
               )}
-            >
-              {complete ? <Check className="size-3.5" /> : index + 1}
-            </span>
+            />
             <span
               className={cn(
-                "truncate text-xs",
+                "flex items-center gap-1.5 text-xs",
                 current
                   ? "font-medium text-foreground"
                   : "text-muted-foreground",
               )}
             >
-              {messages.onboarding.steps[item.id]}
+              {complete ? (
+                <Check className="size-3 shrink-0" aria-hidden="true" />
+              ) : (
+                <span className="tabular-nums">{index + 1}</span>
+              )}
+              <span className="truncate">
+                {messages.onboarding.steps[item.id]}
+              </span>
             </span>
           </li>
         );

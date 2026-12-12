@@ -34,7 +34,7 @@ export function AdhanMuteList({
       <p className="mb-3 text-xs text-muted-foreground">
         {messages.settings.adhan.muteBody}
       </p>
-      <ItemGroup className="divide-y divide-border/60 overflow-hidden rounded-lg border border-border/70">
+      <ItemGroup className="divide-y divide-border/60 overflow-hidden rounded-xl border border-border/70">
         {ADHAN_PRAYERS.map((id) => {
           const muted = adhan.mutedPrayers.includes(id);
 

@@ -119,12 +119,33 @@ function savedFields(messages: Messages): SavedField[] {
         fields.preReminderMinutes(after.notifications.preReminderMinutes),
     },
     toggle(
+      (settings) => settings.notifications.endReminderEnabled,
+      (messages) => messages.settings.reminders.endReminder,
+    ),
+    {
+      getValue: (settings) => settings.notifications.endReminderMinutes,
+      title: (_before, after) =>
+        fields.endReminderMinutes(after.notifications.endReminderMinutes),
+    },
+    toggle(
       (settings) => settings.adhan.enabled,
       (messages) => messages.settings.adhan.enabled,
+    ),
+    toggle(
+      (settings) => settings.adhan.fadeIn,
+      (messages) => messages.settings.adhan.fadeIn,
+    ),
+    toggle(
+      (settings) => settings.adhan.pauseMedia,
+      (messages) => messages.settings.adhan.pauseMedia,
     ),
     {
       getValue: (settings) => settings.adhan.volume,
       title: (_before, after) => fields.volume(after.adhan.volume),
+    },
+    {
+      getValue: (settings) => settings.adhan.customSound,
+      title: (_before, after) => fields.sound(after.adhan.customSound !== null),
     },
     {
       getValue: (settings) => settings.adhan.mutedPrayers,

@@ -9,7 +9,7 @@ pub mod settings;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
+    let app = tauri::Builder::default()
         // The location step asks for geolocation only after a user click. The
         // OS still applies its own location permission on top of this.
         .on_permission_request(|_, kind| match kind {
@@ -22,6 +22,7 @@ pub fn run() {
             desktop::show_main_window(app);
         }))
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_store::Builder::default().build())
         .plugin(tauri_plugin_notification::init())
         .plugin(
@@ -68,6 +69,8 @@ pub fn run() {
             desktop::commands::get_launch_at_login,
             desktop::commands::set_launch_at_login,
             desktop::commands::preview_adhan,
+            desktop::commands::pick_adhan_sound,
+            desktop::commands::clear_adhan_sound,
             desktop::commands::stop_adhan,
             desktop::commands::adhan_playing,
             logs::commands::list_logs,
@@ -75,6 +78,12 @@ pub fn run() {
             logs::commands::clear_logs,
             logs::commands::open_issue_report,
         ])
-        .run(tauri::generate_context!())
-        .expect("error while running tauri application");
+        .build(tauri::generate_context!())
+        .expect("error while building tauri application");
+
+    app.run(|app_handle, event| {
+        if let tauri::RunEvent::ExitRequested { .. } = event {
+            desktop::shutdown(app_handle);
+        }
+    });
 }

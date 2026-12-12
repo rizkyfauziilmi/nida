@@ -121,8 +121,17 @@ describe("OnboardingFlow", () => {
         enabled: true,
         preReminderEnabled: true,
         preReminderMinutes: 10,
+        endReminderEnabled: false,
+        endReminderMinutes: 10,
       },
-      adhan: { enabled: false, volume: 70, mutedPrayers: [] },
+      adhan: {
+        enabled: false,
+        fadeIn: true,
+        pauseMedia: false,
+        customSound: null,
+        volume: 70,
+        mutedPrayers: [],
+      },
       desktop: {
         startHidden: true,
         closeBehavior: "minimizeToTray",

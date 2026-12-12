@@ -17,9 +17,23 @@ export function setLaunchAtLogin(enabled: boolean): Promise<boolean> {
   return invoke<boolean>("set_launch_at_login", { enabled });
 }
 
-/** Play the bundled Adhan sample at the selected volume. */
-export function previewAdhan(volume: number): Promise<void> {
-  return invoke<void>("preview_adhan", { volume });
+/** Play the selected Adhan sample at the selected volume. */
+export function previewAdhan(
+  volume: number,
+  sound: string | null,
+  fadeIn: boolean,
+): Promise<void> {
+  return invoke<void>("preview_adhan", { volume, sound, fadeIn });
+}
+
+/** Choose and import a recording. Returns the stored file name, or null when cancelled. */
+export function pickAdhanSound(): Promise<string | null> {
+  return invoke<string | null>("pick_adhan_sound");
+}
+
+/** Delete the imported recording and go back to the bundled Adhan. */
+export function clearAdhanSound(): Promise<void> {
+  return invoke<void>("clear_adhan_sound");
 }
 
 /** Stop a scheduled Adhan or preview immediately. */

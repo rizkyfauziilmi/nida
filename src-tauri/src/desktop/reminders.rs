@@ -21,10 +21,19 @@ const GRACE_MS: i64 = 5 * 60_000;
 /// Fired triggers are pruned once they are older than both shown days.
 const RETENTION_MS: i64 = 2 * 24 * 60 * 60 * 1000;
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum ReminderKind {
+    PreReminder,
+    Start,
+    /// Before the prayer's window closes, at the next prayer time.
+    End,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Reminder {
     /// Trigger instant, used to deduplicate across ticks.
     pub trigger_ms: i64,
+    pub kind: ReminderKind,
     pub prayer: Prayer,
     pub send_notification: bool,
     pub play_adhan: bool,
@@ -37,6 +46,7 @@ pub struct Reminder {
 pub struct DeliveryEffect {
     pub reminder: Reminder,
     pub adhan_volume: u8,
+    pub pause_media: bool,
 }
 
 impl Reminder {
@@ -57,8 +67,8 @@ impl Reminder {
 
         let stop_hint = if tray_available {
             match language {
-                Language::En => "Stop it from the Nida tray menu.",
-                Language::Id => "Hentikan melalui menu baki Nida.",
+                Language::En => "Stop it here or from the Nida tray menu.",
+                Language::Id => "Hentikan di sini atau lewat menu baki Nida.",
             }
         } else {
             match language {
@@ -67,7 +77,12 @@ impl Reminder {
             }
         };
 
-        format!("{} Adhan is playing. {stop_hint}", self.body)
+        let playing = match language {
+            Language::En => "Adhan is playing.",
+            Language::Id => "Azan sedang diputar.",
+        };
+
+        format!("{} {playing} {stop_hint}", self.body)
     }
 }
 
@@ -81,7 +96,7 @@ pub fn due(
     notifications: &NotificationPreferences,
     adhan: &AdhanPreferences,
     now_ms: i64,
-    sent: &mut HashSet<i64>,
+    sent: &mut HashSet<(i64, ReminderKind)>,
 ) -> Vec<Reminder> {
     due_localized(
         today,
@@ -100,67 +115,104 @@ pub fn due_localized(
     notifications: &NotificationPreferences,
     adhan: &AdhanPreferences,
     now_ms: i64,
-    sent: &mut HashSet<i64>,
+    sent: &mut HashSet<(i64, ReminderKind)>,
     language: Language,
 ) -> Vec<Reminder> {
-    sent.retain(|trigger| *trigger > now_ms - RETENTION_MS);
+    sent.retain(|(trigger, _)| *trigger > now_ms - RETENTION_MS);
 
-    let due: Vec<Reminder> = today
+    // Ordered schedule today, then tomorrow. A prayer's window closes at the
+    // next entry; Fajr closes at sunrise and Isha at tomorrow's Fajr.
+    let chain: Vec<&crate::prayer::PrayerTime> = today
         .times
         .iter()
         .chain(tomorrow.into_iter().flat_map(|day| day.times.iter()))
-        .filter(|time| TRAY_PRAYERS.contains(&time.prayer))
-        .flat_map(|time| {
-            let pre_reminder_ms = i64::from(notifications.pre_reminder_minutes) * MILLIS_PER_MINUTE;
-            [
-                (
-                    time.epoch_ms - pre_reminder_ms,
-                    match language {
-                        Language::En => format!(
-                            "{} in {} minutes",
-                            time.prayer.localized_label(language),
-                            notifications.pre_reminder_minutes
-                        ),
-                        Language::Id => format!(
-                            "{} dalam {} menit",
-                            time.prayer.localized_label(language),
-                            notifications.pre_reminder_minutes
-                        ),
-                    },
-                    true,
+        .collect();
+
+    let mut due = Vec::new();
+    for (index, time) in chain.iter().enumerate() {
+        if !TRAY_PRAYERS.contains(&time.prayer) {
+            continue;
+        }
+
+        let pre_reminder_ms = i64::from(notifications.pre_reminder_minutes) * MILLIS_PER_MINUTE;
+        due.push(Reminder {
+            trigger_ms: time.epoch_ms - pre_reminder_ms,
+            kind: ReminderKind::PreReminder,
+            prayer: time.prayer,
+            send_notification: notifications.enabled && notifications.pre_reminder_enabled,
+            play_adhan: false,
+            title: match language {
+                Language::En => format!(
+                    "{} in {} minutes",
+                    time.prayer.localized_label(language),
+                    notifications.pre_reminder_minutes
                 ),
-                (
-                    time.epoch_ms,
-                    match language {
-                        Language::En => {
-                            format!("It is time for {}", time.prayer.localized_label(language))
-                        }
-                        Language::Id => format!("Waktu {}", time.prayer.localized_label(language)),
-                    },
-                    false,
+                Language::Id => format!(
+                    "{} dalam {} menit",
+                    time.prayer.localized_label(language),
+                    notifications.pre_reminder_minutes
                 ),
-            ]
-            .map(|(trigger_ms, title, is_pre_reminder)| Reminder {
-                trigger_ms,
-                prayer: time.prayer,
-                send_notification: notifications.enabled
-                    && (!is_pre_reminder || notifications.pre_reminder_enabled),
-                play_adhan: !is_pre_reminder
-                    && adhan.enabled
-                    && !adhan.muted_prayers.contains(&time.prayer),
-                title,
-                body: match language {
-                    Language::En => format!("Scheduled for {}.", clock(&time.local, language)),
-                    Language::Id => format!("Terjadwal pukul {}.", clock(&time.local, language)),
-                },
-            })
-        })
+            },
+            body: match language {
+                Language::En => format!("Scheduled for {}.", clock(&time.local, language)),
+                Language::Id => format!("Terjadwal pukul {}.", clock(&time.local, language)),
+            },
+        });
+        due.push(Reminder {
+            trigger_ms: time.epoch_ms,
+            kind: ReminderKind::Start,
+            prayer: time.prayer,
+            send_notification: notifications.enabled,
+            play_adhan: adhan.enabled && !adhan.muted_prayers.contains(&time.prayer),
+            title: match language {
+                Language::En => {
+                    format!("It is time for {}", time.prayer.localized_label(language))
+                }
+                Language::Id => format!("Waktu {}", time.prayer.localized_label(language)),
+            },
+            body: match language {
+                Language::En => format!("Scheduled for {}.", clock(&time.local, language)),
+                Language::Id => format!("Terjadwal pukul {}.", clock(&time.local, language)),
+            },
+        });
+
+        let Some(next) = chain.get(index + 1) else {
+            continue;
+        };
+        let end_reminder_ms = i64::from(notifications.end_reminder_minutes) * MILLIS_PER_MINUTE;
+        due.push(Reminder {
+            trigger_ms: next.epoch_ms - end_reminder_ms,
+            kind: ReminderKind::End,
+            prayer: time.prayer,
+            send_notification: notifications.enabled && notifications.end_reminder_enabled,
+            play_adhan: false,
+            title: match language {
+                Language::En => format!(
+                    "{} ends in {} minutes",
+                    time.prayer.localized_label(language),
+                    notifications.end_reminder_minutes
+                ),
+                Language::Id => format!(
+                    "{} berakhir dalam {} menit",
+                    time.prayer.localized_label(language),
+                    notifications.end_reminder_minutes
+                ),
+            },
+            body: match language {
+                Language::En => format!("Ends at {}.", clock(&next.local, language)),
+                Language::Id => format!("Berakhir pukul {}.", clock(&next.local, language)),
+            },
+        });
+    }
+
+    let due: Vec<Reminder> = due
+        .into_iter()
         .filter(|reminder| now_ms >= reminder.trigger_ms && now_ms - reminder.trigger_ms < GRACE_MS)
-        .filter(|reminder| !sent.contains(&reminder.trigger_ms))
+        .filter(|reminder| !sent.contains(&(reminder.trigger_ms, reminder.kind)))
         .collect();
 
     for reminder in &due {
-        sent.insert(reminder.trigger_ms);
+        sent.insert((reminder.trigger_ms, reminder.kind));
     }
 
     due.into_iter()
@@ -176,7 +228,7 @@ pub fn step(
     notifications: &NotificationPreferences,
     adhan: &AdhanPreferences,
     now_ms: i64,
-    sent: &mut HashSet<i64>,
+    sent: &mut HashSet<(i64, ReminderKind)>,
 ) -> Vec<DeliveryEffect> {
     step_localized(
         today,
@@ -195,7 +247,7 @@ pub fn step_localized(
     notifications: &NotificationPreferences,
     adhan: &AdhanPreferences,
     now_ms: i64,
-    sent: &mut HashSet<i64>,
+    sent: &mut HashSet<(i64, ReminderKind)>,
     language: Language,
 ) -> Vec<DeliveryEffect> {
     due_localized(
@@ -209,6 +261,7 @@ pub fn step_localized(
     )
     .into_iter()
     .map(|reminder| DeliveryEffect {
+        pause_media: reminder.play_adhan && adhan.pause_media,
         reminder,
         adhan_volume: adhan.volume,
     })
@@ -286,7 +339,7 @@ mod tests {
         assert!(!reminders[0].play_adhan);
         assert_eq!(reminders[0].title, "Dhuhr in 10 minutes");
         assert_eq!(reminders[0].body, "Scheduled for 11:55.");
-        assert!(sent.contains(&(29 * PRE)));
+        assert!(sent.contains(&(29 * PRE, ReminderKind::PreReminder)));
     }
 
     #[test]
@@ -435,7 +488,7 @@ mod tests {
 
         assert_eq!(
             reminder.notification_body(true, true),
-            "Scheduled for 11:55. Adhan is playing. Stop it from the Nida tray menu."
+            "Scheduled for 11:55. Adhan is playing. Stop it here or from the Nida tray menu."
         );
         assert_eq!(
             reminder.notification_body(true, false),
@@ -444,6 +497,30 @@ mod tests {
         assert_eq!(
             reminder.notification_body(false, true),
             "Scheduled for 11:55."
+        );
+    }
+
+    #[test]
+    fn indonesian_body_localizes_the_playing_sentence() {
+        let mut sent = HashSet::new();
+        let adhan = AdhanPreferences {
+            enabled: true,
+            ..AdhanPreferences::default()
+        };
+        let reminder = due_localized(
+            &today(),
+            Some(&tomorrow()),
+            &NotificationPreferences::default(),
+            &adhan,
+            30 * PRE,
+            &mut sent,
+            Language::Id,
+        )
+        .remove(0);
+
+        assert_eq!(
+            reminder.localized_notification_body(true, true, Language::Id),
+            "Terjadwal pukul 11.55. Azan sedang diputar. Hentikan di sini atau lewat menu baki Nida."
         );
     }
 
@@ -557,6 +634,7 @@ mod tests {
         let adhan = AdhanPreferences {
             enabled: true,
             volume: 63,
+            pause_media: true,
             ..AdhanPreferences::default()
         };
 
@@ -572,6 +650,178 @@ mod tests {
         assert_eq!(effects.len(), 1);
         assert!(effects[0].reminder.send_notification);
         assert!(effects[0].reminder.play_adhan);
+        assert!(effects[0].pause_media);
         assert_eq!(effects[0].adhan_volume, 63);
+    }
+
+    fn end_reminder_preferences() -> NotificationPreferences {
+        NotificationPreferences {
+            end_reminder_enabled: true,
+            end_reminder_minutes: 15,
+            ..NotificationPreferences::default()
+        }
+    }
+
+    #[test]
+    fn end_reminder_for_isha_uses_tomorrows_fajr() {
+        let mut sent = HashSet::new();
+        let reminders = due(
+            &today(),
+            Some(&tomorrow()),
+            &end_reminder_preferences(),
+            &AdhanPreferences::default(),
+            80 * PRE - 15 * MILLIS_PER_MINUTE,
+            &mut sent,
+        );
+
+        assert_eq!(reminders.len(), 1);
+        assert_eq!(reminders[0].kind, ReminderKind::End);
+        assert_eq!(reminders[0].prayer, Prayer::Isha);
+        assert_eq!(reminders[0].title, "Isha ends in 15 minutes");
+        assert_eq!(reminders[0].body, "Ends at 04:33.");
+    }
+
+    #[test]
+    fn end_reminder_for_fajr_uses_sunrise() {
+        let mut sent = HashSet::new();
+        let reminders = due(
+            &today(),
+            Some(&tomorrow()),
+            &end_reminder_preferences(),
+            &AdhanPreferences::default(),
+            20 * PRE - 15 * MILLIS_PER_MINUTE,
+            &mut sent,
+        );
+
+        let end = reminders
+            .iter()
+            .find(|reminder| reminder.kind == ReminderKind::End)
+            .expect("Fajr end reminder must be due");
+
+        assert_eq!(end.prayer, Prayer::Fajr);
+        assert_eq!(end.body, "Ends at 05:48.");
+    }
+
+    #[test]
+    fn end_reminder_never_plays_adhan() {
+        let mut sent = HashSet::new();
+        let adhan = AdhanPreferences {
+            enabled: true,
+            ..AdhanPreferences::default()
+        };
+        let reminders = due(
+            &today(),
+            Some(&tomorrow()),
+            &end_reminder_preferences(),
+            &adhan,
+            80 * PRE - 15 * MILLIS_PER_MINUTE,
+            &mut sent,
+        );
+
+        assert_eq!(reminders.len(), 1);
+        assert!(reminders[0].send_notification);
+        assert!(!reminders[0].play_adhan);
+    }
+
+    #[test]
+    fn end_reminder_is_off_by_default() {
+        let mut sent = HashSet::new();
+
+        assert!(
+            due(
+                &today(),
+                Some(&tomorrow()),
+                &NotificationPreferences::default(),
+                &AdhanPreferences::default(),
+                80 * PRE - 15 * MILLIS_PER_MINUTE,
+                &mut sent,
+            )
+            .is_empty()
+        );
+    }
+
+    #[test]
+    fn end_reminder_for_isha_needs_tomorrows_schedule() {
+        let mut sent = HashSet::new();
+
+        assert!(
+            due(
+                &today(),
+                None,
+                &end_reminder_preferences(),
+                &AdhanPreferences::default(),
+                80 * PRE - 15 * MILLIS_PER_MINUTE,
+                &mut sent,
+            )
+            .is_empty()
+        );
+    }
+
+    #[test]
+    fn keeps_window_end_and_next_pre_reminder_that_share_an_instant() {
+        let mut sent = HashSet::new();
+        let preferences = NotificationPreferences {
+            end_reminder_enabled: true,
+            end_reminder_minutes: 10,
+            ..NotificationPreferences::default()
+        };
+        let reminders = due(
+            &today(),
+            Some(&tomorrow()),
+            &preferences,
+            &AdhanPreferences::default(),
+            39 * PRE,
+            &mut sent,
+        );
+
+        // Dhuhr ends just as the pre-reminder for Asr fires.
+        assert_eq!(reminders.len(), 2);
+        assert!(reminders.iter().any(|reminder| {
+            reminder.kind == ReminderKind::End && reminder.prayer == Prayer::Dhuhr
+        }));
+        assert!(reminders.iter().any(|reminder| {
+            reminder.kind == ReminderKind::PreReminder && reminder.prayer == Prayer::Asr
+        }));
+    }
+
+    #[test]
+    fn localizes_the_end_reminder() {
+        let mut sent = HashSet::new();
+        let reminders = due_localized(
+            &today(),
+            Some(&tomorrow()),
+            &end_reminder_preferences(),
+            &AdhanPreferences::default(),
+            80 * PRE - 15 * MILLIS_PER_MINUTE,
+            &mut sent,
+            Language::Id,
+        );
+
+        assert_eq!(reminders.len(), 1);
+        assert_eq!(reminders[0].title, "Isya berakhir dalam 15 menit");
+        assert_eq!(reminders[0].body, "Berakhir pukul 04.33.");
+    }
+
+    #[test]
+    fn step_does_not_pause_media_for_a_pre_reminder() {
+        let mut sent = HashSet::new();
+        let adhan = AdhanPreferences {
+            enabled: true,
+            pause_media: true,
+            ..AdhanPreferences::default()
+        };
+
+        let effects = step(
+            &today(),
+            Some(&tomorrow()),
+            &NotificationPreferences::default(),
+            &adhan,
+            29 * PRE,
+            &mut sent,
+        );
+
+        assert_eq!(effects.len(), 1);
+        assert!(!effects[0].reminder.play_adhan);
+        assert!(!effects[0].pause_media);
     }
 }

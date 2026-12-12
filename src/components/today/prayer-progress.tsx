@@ -37,7 +37,7 @@ export function PrayerProgress({
       aria-valuemax={100}
       aria-valuenow={percent}
       aria-valuetext={`${percent}%`}
-      className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-muted"
+      className="mt-5 h-1.5 w-full overflow-hidden rounded-full bg-primary/10"
     >
       <div
         className="h-full rounded-full bg-primary/70 transition-[width] duration-500 motion-reduce:transition-none"

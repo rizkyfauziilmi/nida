@@ -103,24 +103,24 @@ export function OnboardingFlow({
   return (
     <div className="flex min-h-svh items-start justify-center bg-background px-4 py-10 sm:items-center">
       <Card className="w-full max-w-2xl shadow-sm">
-        <CardHeader className="gap-5">
-          <div className="flex items-center gap-2">
+        <CardHeader className="gap-6 border-b border-border/60">
+          <div className="flex items-center gap-2.5">
             <BrandMark />
             <div>
-              <p className="text-sm font-semibold tracking-tight">
+              <p className="text-sm leading-none font-semibold tracking-tight">
                 {messages.brand.name}
               </p>
-              <p className="text-xs text-muted-foreground">
+              <p className="mt-1.5 text-[0.625rem] leading-none tracking-[0.14em] text-muted-foreground uppercase">
                 {messages.brand.tagline}
               </p>
             </div>
           </div>
 
           <div>
-            <h1 className="font-heading text-2xl leading-snug font-medium">
+            <h1 className="text-3xl font-semibold tracking-tight">
               {messages.onboarding.welcomeTitle}
             </h1>
-            <CardDescription className="mt-1">
+            <CardDescription className="mt-1.5">
               {messages.onboarding.welcomeBody}
             </CardDescription>
           </div>
@@ -128,7 +128,7 @@ export function OnboardingFlow({
           <SetupStepper stepIndex={stepIndex} />
         </CardHeader>
 
-        <CardContent className="flex flex-col gap-5">
+        <CardContent className="flex flex-col gap-6">
           {step.id === "preferences" && (
             <PreferencesStep
               language={draft.language}

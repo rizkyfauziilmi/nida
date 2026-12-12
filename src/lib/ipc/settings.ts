@@ -37,12 +37,21 @@ export type NotificationPreferences = {
   enabled: boolean;
   preReminderEnabled: boolean;
   preReminderMinutes: ReminderMinutes;
+  /** Notify before the current prayer's window closes. */
+  endReminderEnabled: boolean;
+  endReminderMinutes: ReminderMinutes;
 };
 
 export type AdhanPrayer = Exclude<Prayer, "sunrise">;
 
 export type AdhanPreferences = {
   enabled: boolean;
+  /** Fade scheduled playback and the preview in from silence. */
+  fadeIn: boolean;
+  /** Pause other players while the scheduled Adhan plays. */
+  pauseMedia: boolean;
+  /** Stored file name of the imported recording, or null for the bundled one. */
+  customSound: string | null;
   volume: number;
   mutedPrayers: AdhanPrayer[];
 };
@@ -104,12 +113,17 @@ export function defaultNotifications(): NotificationPreferences {
     enabled: true,
     preReminderEnabled: true,
     preReminderMinutes: 10,
+    endReminderEnabled: false,
+    endReminderMinutes: 10,
   };
 }
 
 export function defaultAdhan(): AdhanPreferences {
   return {
     enabled: false,
+    fadeIn: true,
+    pauseMedia: false,
+    customSound: null,
     volume: 70,
     mutedPrayers: [],
   };

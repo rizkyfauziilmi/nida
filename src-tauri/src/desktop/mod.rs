@@ -12,8 +12,10 @@
 mod audio;
 pub(crate) mod commands;
 mod error;
+mod media;
 mod reminders;
 mod schedule;
+mod sound;
 
 use std::{
     collections::HashSet,
@@ -39,6 +41,7 @@ use crate::{
 };
 
 use audio::AdhanPlayer;
+use media::MediaPause;
 use schedule::{TRAY_PRAYERS, TraySchedule};
 
 /// Set after the tray icon is created, so the close handler knows the app can
@@ -47,6 +50,7 @@ pub struct DesktopState {
     tray_ready: AtomicBool,
     settings_revision: AtomicU64,
     audio: Arc<AdhanPlayer>,
+    media: MediaPause,
 }
 
 struct LoadedDay {
@@ -80,19 +84,93 @@ pub(crate) fn apply_adhan_preferences<R: Runtime>(
     app: &AppHandle<R>,
     preferences: &AdhanPreferences,
 ) {
-    app.state::<DesktopState>()
-        .audio
-        .apply_preferences(preferences);
+    let state = app.state::<DesktopState>();
+    if !preferences.pause_media {
+        state.media.resume();
+    }
+    state.audio.apply_preferences(preferences);
 }
 
 pub(crate) fn stop_audio<R: Runtime>(app: &AppHandle<R>) {
     app.state::<DesktopState>().audio.stop();
 }
 
+/// Delete the imported recording when the user returns to onboarding.
+pub(crate) fn clear_custom_adhan_sound<R: Runtime>(app: &AppHandle<R>) {
+    sound::remove_all(app);
+}
+
+/// Stop playback and restore any media paused by the Adhan before exit.
+pub(crate) fn shutdown<R: Runtime>(app: &AppHandle<R>) {
+    let state = app.state::<DesktopState>();
+    state.audio.stop();
+    state.media.shutdown();
+}
+
 fn tray_headline(language: Language) -> &'static str {
     match language {
         Language::En => "Next prayer",
         Language::Id => "Waktu salat berikutnya",
+    }
+}
+
+/// Action type attached to a prayer notification while its Adhan plays.
+const ADHAN_ACTION_TYPE: &str = "adhan";
+/// Action that stops the playing Adhan from the notification itself.
+const STOP_ADHAN_ACTION: &str = "stop-adhan";
+
+fn adhan_action_type(language: Language) -> tauri_plugin_notification::ActionType {
+    use tauri_plugin_notification::{Action, ActionType};
+
+    let title = match language {
+        Language::En => "Stop Adhan",
+        Language::Id => "Hentikan azan",
+    };
+
+    ActionType::builder(ADHAN_ACTION_TYPE)
+        .actions(vec![Action::builder(STOP_ADHAN_ACTION, title).build()])
+        .build()
+}
+
+fn register_notification_actions<R: Runtime>(app: &AppHandle<R>, language: Language) {
+    use tauri_plugin_notification::NotificationExt;
+
+    if let Err(error) = app
+        .notification()
+        .register_action_types(vec![adhan_action_type(language)])
+    {
+        crate::logs::record(
+            app,
+            crate::logs::LogLevel::Warn,
+            crate::logs::LogSource::Notifications,
+            "Notification actions unavailable",
+            Some(json!({ "error": error.to_string() })),
+        );
+        return;
+    }
+
+    let handle = app.clone();
+    if let Err(error) = app.notification().on_action(move |performed| {
+        if performed.action_id() != STOP_ADHAN_ACTION {
+            return;
+        }
+
+        handle.state::<DesktopState>().audio.stop();
+        crate::logs::record(
+            &handle,
+            crate::logs::LogLevel::Info,
+            crate::logs::LogSource::Audio,
+            "Adhan stopped from notification",
+            None,
+        );
+    }) {
+        crate::logs::record(
+            app,
+            crate::logs::LogLevel::Warn,
+            crate::logs::LogSource::Notifications,
+            "Notification actions unavailable",
+            Some(json!({ "error": error.to_string() })),
+        );
     }
 }
 
@@ -103,16 +181,31 @@ pub(crate) fn settings_changed<R: Runtime>(app: &AppHandle<R>) {
 }
 
 pub fn setup<R: Runtime>(app: &App<R>) -> Result<(), Box<dyn std::error::Error>> {
+    // Actions must be registered before any notification is shown, otherwise the
+    // notification server drops the buttons.
+    let language = settings::load_current(app.handle())
+        .ok()
+        .flatten()
+        .map(|settings| settings.language)
+        .unwrap_or_default();
+    register_notification_actions(app.handle(), language);
+
     // Reminders are independent of the tray: a session without an appindicator
     // must still get prayer notifications and local Adhan playback.
     let tray = build_tray(app);
     let audio = Arc::new(AdhanPlayer::default());
+    let media = MediaPause::default();
     let tray_ready = tray.is_ok();
     let _ = app.manage(DesktopState {
         tray_ready: AtomicBool::new(tray_ready),
         settings_revision: AtomicU64::new(0),
         audio: audio.clone(),
+        media,
     });
+
+    // Media resume must work even when the tray could not be created.
+    let stop_adhan = tray.as_ref().ok().map(|items| items.stop_adhan.clone());
+    monitor_playback(app.handle().clone(), audio.clone(), stop_adhan);
 
     match tray {
         Ok(items) => {
@@ -122,11 +215,6 @@ pub fn setup<R: Runtime>(app: &App<R>) -> Result<(), Box<dyn std::error::Error>>
                 crate::logs::LogSource::Desktop,
                 "System tray ready",
                 None,
-            );
-            monitor_audio(
-                app.handle().clone(),
-                audio.clone(),
-                items.stop_adhan.clone(),
             );
             spawn_updates(app.handle().clone(), Some(items), audio);
             Ok(())
@@ -236,13 +324,24 @@ fn build_tray<R: Runtime>(
     })
 }
 
-fn monitor_audio<R: Runtime>(app: AppHandle<R>, audio: Arc<AdhanPlayer>, stop_adhan: MenuItem<R>) {
+fn monitor_playback<R: Runtime>(
+    app: AppHandle<R>,
+    audio: Arc<AdhanPlayer>,
+    stop_adhan: Option<MenuItem<R>>,
+) {
+    let monitor_app = app.clone();
     let spawned = std::thread::Builder::new()
         .name("nida-audio-monitor".to_string())
         .spawn(move || {
             loop {
                 audio.wait_for_change();
-                let _ = stop_adhan.set_enabled(audio.is_playing());
+                let playing = audio.is_playing();
+                if let Some(stop_adhan) = &stop_adhan {
+                    let _ = stop_adhan.set_enabled(playing);
+                }
+                if !playing {
+                    monitor_app.state::<DesktopState>().media.resume();
+                }
             }
         });
 
@@ -251,7 +350,7 @@ fn monitor_audio<R: Runtime>(app: AppHandle<R>, audio: Arc<AdhanPlayer>, stop_ad
             &app,
             crate::logs::LogLevel::Warn,
             crate::logs::LogSource::Desktop,
-            "Adhan tray control unavailable",
+            "Adhan playback monitor unavailable",
             Some(json!({ "error": error.to_string() })),
         );
     }
@@ -323,8 +422,43 @@ fn spawn_updates<R: Runtime>(
                         day.language,
                     ) {
                         let reminder = &effect.reminder;
+                        if effect.pause_media {
+                            match app.state::<DesktopState>().media.pause_playing() {
+                                Ok(0) => {}
+                                Ok(sessions) => crate::logs::record(
+                                    &app,
+                                    crate::logs::LogLevel::Info,
+                                    crate::logs::LogSource::Desktop,
+                                    "Media paused for Adhan",
+                                    Some(json!({ "sessions": sessions })),
+                                ),
+                                Err(error) => crate::logs::record(
+                                    &app,
+                                    crate::logs::LogLevel::Warn,
+                                    crate::logs::LogSource::Desktop,
+                                    "Media pause unavailable",
+                                    Some(json!({ "error": error })),
+                                ),
+                            }
+                        }
+
                         let adhan_started = if reminder.play_adhan {
-                            match audio.play(Some(reminder.prayer), effect.adhan_volume) {
+                            let custom = sound::load(&app, day.adhan.custom_sound.as_deref());
+                            if day.adhan.custom_sound.is_some() && custom.is_none() {
+                                crate::logs::record(
+                                    &app,
+                                    crate::logs::LogLevel::Warn,
+                                    crate::logs::LogSource::Audio,
+                                    "Custom Adhan sound unavailable",
+                                    None,
+                                );
+                            }
+                            match audio.play(
+                                Some(reminder.prayer),
+                                effect.adhan_volume,
+                                custom,
+                                day.adhan.fade_in,
+                            ) {
                                 Ok(()) => {
                                     crate::logs::record(
                                         &app,
@@ -349,6 +483,10 @@ fn spawn_updates<R: Runtime>(
                         } else {
                             false
                         };
+
+                        if effect.pause_media && !adhan_started {
+                            app.state::<DesktopState>().media.resume();
+                        }
 
                         if reminder.send_notification {
                             notify(&app, reminder, adhan_started, day.language);
@@ -387,13 +525,18 @@ fn notify<R: Runtime>(
         language,
     );
 
-    match app
+    let mut builder = app
         .notification()
         .builder()
         .title(reminder.title.as_str())
-        .body(body)
-        .show()
-    {
+        .body(body);
+
+    // The button only appears when there is a playback to stop.
+    if adhan_started {
+        builder = builder.action_type_id(ADHAN_ACTION_TYPE);
+    }
+
+    match builder.show() {
         Ok(()) => crate::logs::record(
             app,
             crate::logs::LogLevel::Info,
@@ -561,6 +704,21 @@ mod tests {
             notifications: Default::default(),
             adhan: Default::default(),
             language: Language::En,
+        }
+    }
+
+    #[test]
+    fn notification_exposes_one_localized_stop_action() {
+        for (language, title) in [
+            (Language::En, "Stop Adhan"),
+            (Language::Id, "Hentikan azan"),
+        ] {
+            let action_type = adhan_action_type(language);
+
+            assert_eq!(action_type.id(), ADHAN_ACTION_TYPE);
+            assert_eq!(action_type.actions().len(), 1);
+            assert_eq!(action_type.actions()[0].id(), STOP_ADHAN_ACTION);
+            assert_eq!(action_type.actions()[0].title(), title);
         }
     }
 

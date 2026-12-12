@@ -16,6 +16,7 @@ pub use model::{
     AdhanPreferences, AppSettings, CalculationPreferences, DesktopPreferences, Language,
     LocationSelection, NotificationPreferences, WindowCloseBehavior,
 };
+pub(crate) use validate::{CUSTOM_SOUND_EXTENSIONS, custom_sound_name, is_valid_custom_sound};
 
 use tauri::{AppHandle, Runtime};
 

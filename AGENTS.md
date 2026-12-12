@@ -132,10 +132,15 @@ of inventing a workaround.
   close-to-tray lifecycle, launch at login, native reminders, and local Adhan
   playback. `mod.rs` owns the tray, window behavior, the 30-second updater,
   notification delivery, and the tray Stop Adhan action; `audio.rs` owns Rodio
-  playback; `schedule.rs` is the pure display model; `reminders.rs` decides
+  playback; `media.rs` pauses and resumes other players during scheduled Adhan
+  playback through a dedicated worker thread; `schedule.rs` is the pure display
+  model; `reminders.rs` decides
   which notifications and audio are due and must stay pure (no clock, no system
   calls); `commands.rs` exposes desktop commands; `error.rs` holds typed command
-  errors. Do not add mobile-only notification action buttons: Nida is desktop-only.
+  errors. Notification actions are desktop-supported through the notification
+  plugin; register them in `setup()` before the first notification and always
+  keep the tray menu as the fallback, because not every notification server
+  renders buttons. Nida is desktop-only.
   The OS is the source of truth for autostart; do not duplicate it in
   `AppSettings`. Reminders run in-process: do not rely on desktop scheduler
   APIs, because they are unreliable and can outlive the app.
@@ -221,6 +226,10 @@ add a fixture and explain the difference in the pull request.
   (`src/lib/domain/onboarding.ts`) so the flow can be tested without Tauri.
 - Preserve the user's existing settings when a reconfigure is cancelled, and
   restore them if saving fails.
+- Every user-facing setting needs its own saved-change message. Register new
+  fields in `savedSettingsTitle` (`src/lib/domain/settings.ts`) with a specific
+  English and Indonesian message; never let a setting fall back to the generic
+  `Settings saved` toast. Keep the generic message only when nothing changed.
 - Add a migration when the on-disk shape changes; never silently discard
   settings.
 - The bundled city dataset must stay offline. Record its source, license, and

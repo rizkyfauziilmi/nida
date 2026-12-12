@@ -68,6 +68,15 @@ pub struct NotificationPreferences {
     pub enabled: bool,
     pub pre_reminder_enabled: bool,
     pub pre_reminder_minutes: u8,
+    /// Notify before the current prayer's window closes.
+    #[serde(default)]
+    pub end_reminder_enabled: bool,
+    #[serde(default = "default_end_reminder_minutes")]
+    pub end_reminder_minutes: u8,
+}
+
+fn default_end_reminder_minutes() -> u8 {
+    10
 }
 
 impl Default for NotificationPreferences {
@@ -76,6 +85,8 @@ impl Default for NotificationPreferences {
             enabled: true,
             pre_reminder_enabled: true,
             pre_reminder_minutes: 10,
+            end_reminder_enabled: false,
+            end_reminder_minutes: 10,
         }
     }
 }
@@ -85,14 +96,31 @@ impl Default for NotificationPreferences {
 #[serde(rename_all = "camelCase")]
 pub struct AdhanPreferences {
     pub enabled: bool,
+    /// Fade the scheduled Adhan and the preview in from silence.
+    #[serde(default = "default_true")]
+    pub fade_in: bool,
+    /// Pause other players while the scheduled Adhan plays.
+    #[serde(default)]
+    pub pause_media: bool,
+    /// File name of the imported recording inside the app's `adhan` directory.
+    /// `None` plays the bundled recording.
+    #[serde(default)]
+    pub custom_sound: Option<String>,
     pub volume: u8,
     pub muted_prayers: Vec<Prayer>,
+}
+
+fn default_true() -> bool {
+    true
 }
 
 impl Default for AdhanPreferences {
     fn default() -> Self {
         Self {
             enabled: false,
+            fade_in: true,
+            pause_media: false,
+            custom_sound: None,
             volume: 70,
             muted_prayers: Vec::new(),
         }
@@ -176,6 +204,33 @@ mod tests {
         assert_eq!(settings.adhan, AdhanPreferences::default());
         assert_eq!(settings.desktop, DesktopPreferences::default());
         assert_eq!(settings.language, Language::En);
+    }
+
+    #[test]
+    fn older_notification_settings_without_end_reminder_still_load() {
+        let preferences: NotificationPreferences = serde_json::from_str(
+            r#"{"enabled": true, "preReminderEnabled": true, "preReminderMinutes": 10}"#,
+        )
+        .expect("older notification settings must deserialize");
+
+        assert!(!preferences.end_reminder_enabled);
+        assert_eq!(preferences.end_reminder_minutes, 10);
+    }
+
+    #[test]
+    fn adhan_defaults_keep_media_pause_off() {
+        assert!(!AdhanPreferences::default().pause_media);
+        assert!(AdhanPreferences::default().fade_in);
+    }
+
+    #[test]
+    fn older_adhan_settings_without_media_pause_still_load() {
+        let preferences: AdhanPreferences =
+            serde_json::from_str(r#"{"enabled": true, "volume": 70, "mutedPrayers": []}"#)
+                .expect("older Adhan settings must deserialize");
+
+        assert!(!preferences.pause_media);
+        assert!(preferences.fade_in);
     }
 
     #[test]

@@ -1,3 +1,12 @@
+import {
+  Bell,
+  Info,
+  MapPin,
+  Monitor,
+  ScrollText,
+  SlidersHorizontal,
+  Volume2,
+} from "lucide-react";
 import { useSearchParams } from "react-router";
 import { useMessages } from "@/app/language-context";
 import { AboutSection } from "@/components/settings/about-section";
@@ -63,26 +72,40 @@ export function SettingsRoute() {
   };
 
   const sections = [
-    { id: "location", label: messages.settings.sections.location },
-    { id: "calculation", label: messages.settings.sections.calculation },
-    { id: "reminders", label: messages.settings.sections.reminders },
-    { id: "adhan", label: messages.settings.sections.adhan },
-    { id: "app", label: messages.settings.sections.app },
-    { id: "logs", label: messages.settings.sections.logs },
-    { id: "about", label: messages.settings.sections.about },
+    {
+      id: "location",
+      label: messages.settings.sections.location,
+      icon: MapPin,
+    },
+    {
+      id: "calculation",
+      label: messages.settings.sections.calculation,
+      icon: SlidersHorizontal,
+    },
+    {
+      id: "reminders",
+      label: messages.settings.sections.reminders,
+      icon: Bell,
+    },
+    {
+      id: "adhan",
+      label: messages.settings.sections.adhan,
+      icon: Volume2,
+    },
+    { id: "app", label: messages.settings.sections.app, icon: Monitor },
+    { id: "logs", label: messages.settings.sections.logs, icon: ScrollText },
+    { id: "about", label: messages.settings.sections.about, icon: Info },
   ] as const;
 
   return (
-    <div className="flex flex-col gap-5">
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight">
-            {messages.settings.title}
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {messages.settings.intro}
-          </p>
-        </div>
+    <div className="flex flex-col gap-6">
+      <header>
+        <h1 className="text-2xl font-semibold tracking-tight">
+          {messages.settings.title}
+        </h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          {messages.settings.intro}
+        </p>
       </header>
 
       <Tabs
@@ -91,17 +114,26 @@ export function SettingsRoute() {
         onValueChange={(value) => {
           setParams({ section: String(value) }, { replace: true });
         }}
-        className="flex-col gap-5 md:flex-row md:gap-6"
+        className="flex-col gap-5 md:flex-row md:gap-8"
       >
-        <TabsList
-          variant="line"
-          className="h-auto w-full shrink-0 items-stretch overflow-x-auto md:sticky md:top-20 md:w-44 md:self-start"
-        >
-          {sections.map((item) => (
-            <TabsTrigger key={item.id} value={item.id}>
-              {item.label}
-            </TabsTrigger>
-          ))}
+        <TabsList className="h-auto w-full shrink-0 items-stretch gap-0.5 overflow-x-auto rounded-xl border border-border/70 bg-card p-1 md:sticky md:top-24 md:w-48 md:self-start">
+          {sections.map((item) => {
+            const Icon = item.icon;
+
+            return (
+              <TabsTrigger
+                key={item.id}
+                value={item.id}
+                className="justify-start gap-2 px-3 py-2 data-active:bg-secondary"
+              >
+                <Icon
+                  className="size-4 text-muted-foreground"
+                  aria-hidden="true"
+                />
+                {item.label}
+              </TabsTrigger>
+            );
+          })}
         </TabsList>
 
         <div className="min-w-0 flex-1">

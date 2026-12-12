@@ -198,7 +198,7 @@ export function CalculationFields({
         <Collapsible
           open={advancedOpen}
           onOpenChange={setAdvancedOpen}
-          className="rounded-lg border border-border/70 bg-muted/20 px-4 py-3"
+          className="rounded-xl border border-border/70 bg-secondary/20 px-4 py-3"
         >
           <CollapsibleTrigger className="group/trigger flex w-full items-center justify-between gap-2 text-left text-sm font-medium select-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">
             {messages.calculation.advancedSummary}

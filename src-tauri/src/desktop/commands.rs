@@ -70,9 +70,14 @@ pub fn set_launch_at_login(app: AppHandle, enabled: bool) -> Result<bool, Deskto
     result
 }
 
-/// Play the bundled Adhan sample at the volume currently shown in Settings.
+/// Play the saved Adhan at the volume currently shown in Settings.
 #[tauri::command]
-pub async fn preview_adhan(app: AppHandle, volume: u8) -> Result<(), DesktopError> {
+pub async fn preview_adhan(
+    app: AppHandle,
+    volume: u8,
+    sound: Option<String>,
+    fade_in: bool,
+) -> Result<(), DesktopError> {
     if volume > 100 {
         crate::logs::record(
             &app,
@@ -84,11 +89,29 @@ pub async fn preview_adhan(app: AppHandle, volume: u8) -> Result<(), DesktopErro
         return Err(DesktopError::invalid_audio_volume());
     }
 
+    if let Some(name) = &sound
+        && !crate::settings::is_valid_custom_sound(name)
+    {
+        return Err(DesktopError::audio("unknown Adhan sound"));
+    }
+
+    let custom = super::sound::load(&app, sound.as_deref());
+    if sound.is_some() && custom.is_none() {
+        crate::logs::record(
+            &app,
+            crate::logs::LogLevel::Warn,
+            crate::logs::LogSource::Audio,
+            "Custom Adhan sound unavailable",
+            None,
+        );
+    }
+
     let player = app.state::<super::DesktopState>().audio.clone();
-    let played = tauri::async_runtime::spawn_blocking(move || player.play(None, volume))
-        .await
-        .map_err(|error| DesktopError::audio(error.to_string()))?
-        .map_err(DesktopError::audio);
+    let played =
+        tauri::async_runtime::spawn_blocking(move || player.play(None, volume, custom, fade_in))
+            .await
+            .map_err(|error| DesktopError::audio(error.to_string()))?
+            .map_err(DesktopError::audio);
 
     match &played {
         Ok(()) => crate::logs::record(
@@ -96,7 +119,7 @@ pub async fn preview_adhan(app: AppHandle, volume: u8) -> Result<(), DesktopErro
             crate::logs::LogLevel::Info,
             crate::logs::LogSource::Audio,
             "Adhan preview started",
-            Some(json!({ "volume": volume })),
+            Some(json!({ "volume": volume, "custom": sound.is_some() })),
         ),
         Err(error) => crate::logs::record(
             &app,
@@ -107,6 +130,82 @@ pub async fn preview_adhan(app: AppHandle, volume: u8) -> Result<(), DesktopErro
         ),
     }
     played
+}
+
+/// Let the user choose a recording. Nida copies and validates it, then returns
+/// the stored file name, or `None` when the dialog was cancelled.
+#[tauri::command]
+pub async fn pick_adhan_sound(app: AppHandle) -> Result<Option<String>, DesktopError> {
+    use tauri_plugin_dialog::DialogExt;
+
+    let dialog_app = app.clone();
+    let picked = tauri::async_runtime::spawn_blocking(move || {
+        dialog_app
+            .dialog()
+            .file()
+            .set_title("Choose Adhan recording")
+            .add_filter("Audio", &["ogg", "oga", "mp3", "wav"])
+            .blocking_pick_file()
+    })
+    .await
+    .map_err(|error| DesktopError::audio(error.to_string()))?;
+
+    let Some(path) = picked else {
+        return Ok(None);
+    };
+    let path = path
+        .into_path()
+        .map_err(|error| DesktopError::audio(error.to_string()))?;
+
+    let import_app = app.clone();
+    let imported =
+        tauri::async_runtime::spawn_blocking(move || super::sound::import(&import_app, &path))
+            .await
+            .map_err(|error| DesktopError::audio(error.to_string()))?;
+
+    match &imported {
+        Ok(name) => crate::logs::record(
+            &app,
+            crate::logs::LogLevel::Info,
+            crate::logs::LogSource::Audio,
+            "Adhan sound imported",
+            Some(json!({
+                "format": name.rsplit_once('.').map(|(_, extension)| extension),
+            })),
+        ),
+        Err(error) => crate::logs::record(
+            &app,
+            crate::logs::LogLevel::Error,
+            crate::logs::LogSource::Audio,
+            "Adhan sound import failed",
+            Some(json!({ "error": error })),
+        ),
+    }
+
+    imported.map(Some).map_err(DesktopError::audio)
+}
+
+/// Delete the imported recording and return to the bundled Adhan.
+#[tauri::command]
+pub fn clear_adhan_sound(app: AppHandle) -> Result<(), DesktopError> {
+    let had_custom = crate::settings::load_current(&app)
+        .ok()
+        .flatten()
+        .is_some_and(|settings| settings.adhan.custom_sound.is_some());
+
+    super::sound::remove_all(&app);
+
+    if had_custom {
+        crate::logs::record(
+            &app,
+            crate::logs::LogLevel::Info,
+            crate::logs::LogSource::Audio,
+            "Adhan sound reset to bundled",
+            None,
+        );
+    }
+
+    Ok(())
 }
 
 /// Stop any scheduled Adhan or preview immediately.

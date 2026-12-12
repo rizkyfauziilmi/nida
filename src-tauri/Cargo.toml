@@ -1,6 +1,6 @@
 [package]
 name = "nida"
-version = "0.1.14"
+version = "1.0.0"
 description = "Prayer times and reminders, made for your desktop"
 authors = ["you"]
 edition = "2024"
@@ -28,8 +28,10 @@ tauri-plugin-store = "2"
 tauri-plugin-single-instance = "2"
 tauri-plugin-autostart = "2"
 tauri-plugin-notification = "2"
+tauri-plugin-dialog = "2"
 tauri-plugin-opener = "=2.5.3"
-rodio = { version = "=0.21.1", default-features = false, features = ["playback", "lewton"] }
+rodio = { version = "=0.21.1", default-features = false, features = ["playback", "lewton", "mp3", "wav"] }
+nowplaying = "=0.1.1"
 
 # Read the optimization guideline for more details: https://tauri.app/concept/size/#cargo-configuration
 [profile.release]

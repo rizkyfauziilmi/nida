@@ -137,11 +137,32 @@ export const BACKEND_CREDITS: Credit[] = [
     source: "github.com/tauri-apps/plugins-workspace",
   },
   {
+    name: "tauri-plugin-dialog",
+    version: "2.9.0",
+    purpose: "Native file picker for a custom Adhan recording.",
+    license: "Apache-2.0 OR MIT",
+    source: "github.com/tauri-apps/plugins-workspace",
+  },
+  {
     name: "Rodio",
     version: "0.21.1",
     purpose: "Local Adhan playback and volume control.",
     license: "MIT OR Apache-2.0",
     source: "github.com/RustAudio/rodio",
+  },
+  {
+    name: "Symphonia",
+    version: "0.5.5",
+    purpose: "Decode MP3 and WAV recordings for Adhan playback.",
+    license: "MPL-2.0",
+    source: "github.com/pdeljanov/Symphonia",
+  },
+  {
+    name: "nowplaying",
+    version: "0.1.1",
+    purpose: "Pause and resume other media players during Adhan playback.",
+    license: "MIT",
+    source: "github.com/pyanexu/nowplaying",
   },
   {
     name: "mawaqit",
