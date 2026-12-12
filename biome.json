@@ -14,7 +14,10 @@
       "!src/components/ui",
       "!public",
       "!src-tauri/gen",
-      "!src-tauri/target"
+      "!src-tauri/target",
+      "!build-dir",
+      "!.flatpak-builder",
+      "!flatpak"
     ]
   },
   "formatter": {

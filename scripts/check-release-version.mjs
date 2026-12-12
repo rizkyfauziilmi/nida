@@ -12,11 +12,17 @@ const cargoLockVersion = read("src-tauri/Cargo.lock").match(
   /\[\[package\]\]\r?\nname = "nida"\r?\nversion = "(.+)"/,
 )?.[1];
 
+// The newest AppStream release is what Flathub and app stores display.
+const metainfoVersion = read(
+  "flatpak/io.github.rizkyfauziilmi.nida.metainfo.xml",
+).match(/<release version="([^"]+)"/)?.[1];
+
 const versions = {
   "src-tauri/tauri.conf.json": config.version,
   "package.json": packageJson.version,
   "src-tauri/Cargo.toml": cargoVersion,
   "src-tauri/Cargo.lock": cargoLockVersion,
+  "flatpak/io.github.rizkyfauziilmi.nida.metainfo.xml": metainfoVersion,
 };
 
 let failed = false;

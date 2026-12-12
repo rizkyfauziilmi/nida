@@ -11,10 +11,13 @@ use super::error::DesktopError;
 
 #[tauri::command]
 pub fn get_launch_at_login(app: AppHandle) -> Result<bool, DesktopError> {
-    let result = app
-        .autolaunch()
-        .is_enabled()
-        .map_err(|error| DesktopError::autostart(error.to_string()));
+    let result = if super::autostart::in_flatpak() {
+        super::autostart::is_enabled()
+    } else {
+        app.autolaunch()
+            .is_enabled()
+            .map_err(|error| DesktopError::autostart(error.to_string()))
+    };
     match &result {
         Ok(enabled) => crate::logs::record(
             &app,
@@ -37,19 +40,23 @@ pub fn get_launch_at_login(app: AppHandle) -> Result<bool, DesktopError> {
 /// Enable or disable autostart and return the state the OS actually reports.
 #[tauri::command]
 pub fn set_launch_at_login(app: AppHandle, enabled: bool) -> Result<bool, DesktopError> {
-    let autolaunch = app.autolaunch();
-
-    let result = (if enabled {
-        autolaunch.enable()
+    let result = if super::autostart::in_flatpak() {
+        super::autostart::set_enabled(enabled)
     } else {
-        autolaunch.disable()
-    })
-    .map_err(|error| DesktopError::autostart(error.to_string()))
-    .and_then(|()| {
-        autolaunch
-            .is_enabled()
-            .map_err(|error| DesktopError::autostart(error.to_string()))
-    });
+        let autolaunch = app.autolaunch();
+
+        (if enabled {
+            autolaunch.enable()
+        } else {
+            autolaunch.disable()
+        })
+        .map_err(|error| DesktopError::autostart(error.to_string()))
+        .and_then(|()| {
+            autolaunch
+                .is_enabled()
+                .map_err(|error| DesktopError::autostart(error.to_string()))
+        })
+    };
 
     match &result {
         Ok(enabled) => crate::logs::record(

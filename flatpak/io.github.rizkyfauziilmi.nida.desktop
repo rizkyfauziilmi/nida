@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Nida
+Comment=Prayer times and reminders for your desktop
+Exec=nida
+Icon=io.github.rizkyfauziilmi.nida
+Terminal=false
+Categories=Utility;
+Keywords=prayer;salat;qibla;adhan;
+StartupNotify=true
+StartupWMClass=Nida
