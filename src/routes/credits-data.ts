@@ -144,6 +144,13 @@ export const BACKEND_CREDITS: Credit[] = [
     source: "github.com/RustAudio/rodio",
   },
   {
+    name: "nowplaying",
+    version: "0.1.1",
+    purpose: "Pause and resume other media players during Adhan playback.",
+    license: "MIT",
+    source: "github.com/pyanexu/nowplaying",
+  },
+  {
     name: "mawaqit",
     version: "0.5.0",
     purpose: "Local prayer-time calculations.",

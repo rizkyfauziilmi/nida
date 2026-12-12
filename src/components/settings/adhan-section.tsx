@@ -35,6 +35,24 @@ export function AdhanSection({
         />
       </SettingRow>
 
+      <SettingRow
+        id="adhan-pause-media"
+        label={messages.settings.adhan.pauseMedia}
+        description={
+          adhan.enabled
+            ? messages.settings.adhan.pauseMediaBody
+            : messages.settings.adhan.pauseMediaOff
+        }
+      >
+        <Switch
+          id="adhan-pause-media"
+          checked={adhan.pauseMedia}
+          disabled={!adhan.enabled}
+          onCheckedChange={(pauseMedia) => onChange({ pauseMedia })}
+          aria-labelledby="adhan-pause-media-label"
+        />
+      </SettingRow>
+
       <AdhanPreview
         volume={adhan.volume}
         enabled={adhan.enabled}

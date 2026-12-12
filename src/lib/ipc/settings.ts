@@ -43,6 +43,8 @@ export type AdhanPrayer = Exclude<Prayer, "sunrise">;
 
 export type AdhanPreferences = {
   enabled: boolean;
+  /** Pause other players while the scheduled Adhan plays. */
+  pauseMedia: boolean;
   volume: number;
   mutedPrayers: AdhanPrayer[];
 };
@@ -110,6 +112,7 @@ export function defaultNotifications(): NotificationPreferences {
 export function defaultAdhan(): AdhanPreferences {
   return {
     enabled: false,
+    pauseMedia: false,
     volume: 70,
     mutedPrayers: [],
   };

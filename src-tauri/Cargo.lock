@@ -2274,11 +2274,12 @@ checksum = "650eef8c711430f1a879fdd01d4745a7deea475becfb90269c06775983bbf086"
 
 [[package]]
 name = "nida"
-version = "0.1.16"
+version = "0.1.17"
 dependencies = [
  "chrono",
  "chrono-tz",
  "mawaqit",
+ "nowplaying",
  "rodio",
  "serde",
  "serde_json",
@@ -2315,6 +2316,25 @@ dependencies = [
  "serde",
  "tauri-winrt-notification",
  "zbus 6.6.0",
+]
+
+[[package]]
+name = "nowplaying"
+version = "0.1.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f2c1ffc4c2685cc86c409930d504c4eb187a943317101c953a761336036f75bb"
+dependencies = [
+ "block2",
+ "futures-util",
+ "libloading",
+ "objc2",
+ "objc2-foundation",
+ "serde",
+ "thiserror 2.0.21",
+ "tokio",
+ "tracing",
+ "windows 0.62.2",
+ "zbus 5.19.0",
 ]
 
 [[package]]
@@ -4142,8 +4162,10 @@ dependencies = [
  "libc",
  "mio",
  "pin-project-lite",
+ "signal-hook-registry",
  "socket2",
  "tokio-macros",
+ "tracing",
  "windows-sys 0.61.2",
 ]
 
@@ -5248,6 +5270,7 @@ dependencies = [
  "rustix",
  "serde",
  "serde_repr",
+ "tokio",
  "tracing",
  "uds_windows",
  "uuid",

@@ -132,7 +132,9 @@ of inventing a workaround.
   close-to-tray lifecycle, launch at login, native reminders, and local Adhan
   playback. `mod.rs` owns the tray, window behavior, the 30-second updater,
   notification delivery, and the tray Stop Adhan action; `audio.rs` owns Rodio
-  playback; `schedule.rs` is the pure display model; `reminders.rs` decides
+  playback; `media.rs` pauses and resumes other players during scheduled Adhan
+  playback through a dedicated worker thread; `schedule.rs` is the pure display
+  model; `reminders.rs` decides
   which notifications and audio are due and must stay pure (no clock, no system
   calls); `commands.rs` exposes desktop commands; `error.rs` holds typed command
   errors. Notification actions are desktop-supported through the notification

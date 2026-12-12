@@ -44,7 +44,7 @@ const settings: AppSettings = {
     preReminderEnabled: true,
     preReminderMinutes: 10,
   },
-  adhan: { enabled: false, volume: 70, mutedPrayers: [] },
+  adhan: { enabled: false, pauseMedia: false, volume: 70, mutedPrayers: [] },
   desktop: {
     startHidden: true,
     closeBehavior: "minimizeToTray",
@@ -277,6 +277,7 @@ describe("SettingsRoute", () => {
       "false",
     );
     await user.click(screen.getByRole("switch", { name: "Play Adhan" }));
+    await user.click(screen.getByRole("switch", { name: "Pause other media" }));
     await user.click(screen.getByRole("switch", { name: "Fajr" }));
     fireEvent.change(screen.getByRole("slider", { name: "Volume" }), {
       target: { value: "42" },
@@ -287,6 +288,7 @@ describe("SettingsRoute", () => {
         ...settings,
         adhan: {
           enabled: true,
+          pauseMedia: true,
           volume: 42,
           mutedPrayers: ["fajr"],
         },
@@ -309,11 +311,17 @@ describe("SettingsRoute", () => {
       "aria-disabled",
       "true",
     );
+    expect(
+      screen.getByRole("switch", { name: "Pause other media" }),
+    ).toHaveAttribute("aria-disabled", "true");
 
     await user.click(screen.getByRole("switch", { name: "Play Adhan" }));
 
     expect(screen.getByRole("slider", { name: "Volume" })).toBeEnabled();
     expect(screen.getByRole("button", { name: "Preview Adhan" })).toBeEnabled();
+    expect(
+      screen.getByRole("switch", { name: "Pause other media" }),
+    ).not.toHaveAttribute("aria-disabled", "true");
     expect(screen.getByRole("switch", { name: "Fajr" })).not.toHaveAttribute(
       "aria-disabled",
       "true",

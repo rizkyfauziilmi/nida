@@ -83,7 +83,7 @@ The AppImage needs FUSE 2. On Ubuntu install `libfuse2t64`, on Fedora install `f
 | Device location can suggest a nearby bundled city for confirmation (Windows and Linux) | |
 | Today view with next prayer, countdown, full schedule, qibla, reminder and calculation summary; tray schedule and controls | |
 | Native notifications and optional pre-reminders | |
-| Optional desktop Adhan audio, per-prayer mute, and volume | |
+| Optional desktop Adhan audio, per-prayer mute, volume, and pausing other media during scheduled playback | |
 | Qibla direction, themes, and launch-at-login setting | |
 | Local searchable logs and reviewable GitHub report drafts | |
 
@@ -91,7 +91,7 @@ Closing the window minimizes Nida to the tray by default so reminders can contin
 
 New setups enable launch at login and start hidden when launched automatically. Existing installations keep their OS startup choice. Both behaviors can be changed in Settings.
 
-Notifications and Adhan audio are separate settings. Audio is off by default and plays from a bundled recording. While scheduled Adhan is playing, the prayer notification offers a **Stop Adhan** button where the desktop supports notification actions; the tray menu and Settings always stop it too. Clearing an OS notification does not stop playback.
+Notifications and Adhan audio are separate settings. Audio is off by default and plays from a bundled recording. Optionally, Nida pauses other media while the scheduled Adhan plays and resumes only the players it paused. While scheduled Adhan is playing, the prayer notification offers a **Stop Adhan** button where the desktop supports notification actions; the tray menu and Settings always stop it too. Clearing an OS notification does not stop playback.
 
 ## Try it locally
 
@@ -159,6 +159,7 @@ Onboarding runs on first launch and after **Reset Nida**. After setup, change op
 | Prayer adjustments | 0 minutes | Each prayer can be adjusted by -60 to +60 minutes |
 | Notifications | On | Native notifications; optional pre-reminders at 5, 10, 15, or 30 minutes |
 | Adhan audio | Off, 70% volume | Local desktop playback, independent of notifications; mute prayers separately |
+| Pause other media | Off | Pauses other players during scheduled Adhan playback and resumes the ones it paused |
 | Launch at login | On for new setups | Managed by the OS; existing installations retain their choice |
 | Start hidden in tray | On | Applies to automatic startup; manual launches show the window |
 | Close window | Minimize to tray | Choose **Quit Application** to exit instead |
@@ -173,6 +174,7 @@ Launch at login is managed by the operating system, not stored in Nida's setting
 - **Use my location** runs only after you click it. Nida does not send the result anywhere. Your OS location service may use Wi-Fi or network data according to your system privacy settings. macOS does not expose device location to Nida, so the app explains this and falls back to search.
 - Logs stay on-device. Up to 5,000 entries (2 MB) are retained; older entries are compacted during rotation. Debug entries are included.
 - When you ask to draft a bug report, Nida asks before opening GitHub. The draft masks coordinates, location labels, timezone, accuracy, city id, and search queries. No issue is submitted automatically; GitHub receives the draft text only when the browser opens.
+- When media pausing is enabled, Nida asks the OS media controls to pause and resume other players. It does not store or log media titles, artists, or file paths.
 - The core experience does not need an internet connection.
 
 Any future network feature, such as optional update checks, will be opt-in and documented here.

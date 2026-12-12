@@ -85,6 +85,9 @@ impl Default for NotificationPreferences {
 #[serde(rename_all = "camelCase")]
 pub struct AdhanPreferences {
     pub enabled: bool,
+    /// Pause other players while the scheduled Adhan plays.
+    #[serde(default)]
+    pub pause_media: bool,
     pub volume: u8,
     pub muted_prayers: Vec<Prayer>,
 }
@@ -93,6 +96,7 @@ impl Default for AdhanPreferences {
     fn default() -> Self {
         Self {
             enabled: false,
+            pause_media: false,
             volume: 70,
             muted_prayers: Vec::new(),
         }
@@ -176,6 +180,20 @@ mod tests {
         assert_eq!(settings.adhan, AdhanPreferences::default());
         assert_eq!(settings.desktop, DesktopPreferences::default());
         assert_eq!(settings.language, Language::En);
+    }
+
+    #[test]
+    fn adhan_defaults_keep_media_pause_off() {
+        assert!(!AdhanPreferences::default().pause_media);
+    }
+
+    #[test]
+    fn older_adhan_settings_without_media_pause_still_load() {
+        let preferences: AdhanPreferences =
+            serde_json::from_str(r#"{"enabled": true, "volume": 70, "mutedPrayers": []}"#)
+                .expect("older Adhan settings must deserialize");
+
+        assert!(!preferences.pause_media);
     }
 
     #[test]

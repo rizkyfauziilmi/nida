@@ -122,6 +122,10 @@ function savedFields(messages: Messages): SavedField[] {
       (settings) => settings.adhan.enabled,
       (messages) => messages.settings.adhan.enabled,
     ),
+    toggle(
+      (settings) => settings.adhan.pauseMedia,
+      (messages) => messages.settings.adhan.pauseMedia,
+    ),
     {
       getValue: (settings) => settings.adhan.volume,
       title: (_before, after) => fields.volume(after.adhan.volume),

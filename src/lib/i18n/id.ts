@@ -425,6 +425,10 @@ export const id: Messages = {
       enabled: "Putar azan",
       enabledBody:
         "Nonaktif secara bawaan. Mematikan opsi ini akan menghentikan pemutaran terjadwal.",
+      pauseMedia: "Jeda media lain",
+      pauseMediaBody:
+        "Jeda musik dan video saat azan terjadwal diputar, lalu lanjutkan setelahnya.",
+      pauseMediaOff: "Aktifkan azan terlebih dahulu.",
       muteTitle: "Bisukan azan untuk",
       muteBody: "Bisukan waktu salat tertentu tanpa menonaktifkan fitur azan.",
       volume: "Volume",

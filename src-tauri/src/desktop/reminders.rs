@@ -37,6 +37,7 @@ pub struct Reminder {
 pub struct DeliveryEffect {
     pub reminder: Reminder,
     pub adhan_volume: u8,
+    pub pause_media: bool,
 }
 
 impl Reminder {
@@ -214,6 +215,7 @@ pub fn step_localized(
     )
     .into_iter()
     .map(|reminder| DeliveryEffect {
+        pause_media: reminder.play_adhan && adhan.pause_media,
         reminder,
         adhan_volume: adhan.volume,
     })
@@ -586,6 +588,7 @@ mod tests {
         let adhan = AdhanPreferences {
             enabled: true,
             volume: 63,
+            pause_media: true,
             ..AdhanPreferences::default()
         };
 
@@ -601,6 +604,30 @@ mod tests {
         assert_eq!(effects.len(), 1);
         assert!(effects[0].reminder.send_notification);
         assert!(effects[0].reminder.play_adhan);
+        assert!(effects[0].pause_media);
         assert_eq!(effects[0].adhan_volume, 63);
+    }
+
+    #[test]
+    fn step_does_not_pause_media_for_a_pre_reminder() {
+        let mut sent = HashSet::new();
+        let adhan = AdhanPreferences {
+            enabled: true,
+            pause_media: true,
+            ..AdhanPreferences::default()
+        };
+
+        let effects = step(
+            &today(),
+            Some(&tomorrow()),
+            &NotificationPreferences::default(),
+            &adhan,
+            29 * PRE,
+            &mut sent,
+        );
+
+        assert_eq!(effects.len(), 1);
+        assert!(!effects[0].reminder.play_adhan);
+        assert!(!effects[0].pause_media);
     }
 }

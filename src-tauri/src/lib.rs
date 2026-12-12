@@ -9,7 +9,7 @@ pub mod settings;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
+    let app = tauri::Builder::default()
         // The location step asks for geolocation only after a user click. The
         // OS still applies its own location permission on top of this.
         .on_permission_request(|_, kind| match kind {
@@ -75,6 +75,12 @@ pub fn run() {
             logs::commands::clear_logs,
             logs::commands::open_issue_report,
         ])
-        .run(tauri::generate_context!())
-        .expect("error while running tauri application");
+        .build(tauri::generate_context!())
+        .expect("error while building tauri application");
+
+    app.run(|app_handle, event| {
+        if let tauri::RunEvent::ExitRequested { .. } = event {
+            desktop::shutdown(app_handle);
+        }
+    });
 }
