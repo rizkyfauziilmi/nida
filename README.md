@@ -97,7 +97,7 @@ Notifications and Adhan audio are separate settings. Audio is off by default and
 
 ### Requirements
 
-- Node.js 22 LTS or newer
+- [Node.js](https://nodejs.org) 22 LTS or newer
 - pnpm 10 or newer (`corepack enable` can install the package manager)
 - Rust stable 1.85 or newer, installed with [rustup](https://rustup.rs)
 - Native prerequisites for Tauri:
