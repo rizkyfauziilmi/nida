@@ -44,8 +44,15 @@ export function usePreviewAdhan() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ volume, sound }: { volume: number; sound: string | null }) =>
-      previewAdhan(volume, sound),
+    mutationFn: ({
+      volume,
+      sound,
+      fadeIn,
+    }: {
+      volume: number;
+      sound: string | null;
+      fadeIn: boolean;
+    }) => previewAdhan(volume, sound, fadeIn),
     onSuccess: () => {
       queryClient.setQueryData(queryKeys.adhanPlaying, true);
     },

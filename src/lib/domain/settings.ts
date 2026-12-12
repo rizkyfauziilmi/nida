@@ -123,6 +123,10 @@ function savedFields(messages: Messages): SavedField[] {
       (messages) => messages.settings.adhan.enabled,
     ),
     toggle(
+      (settings) => settings.adhan.fadeIn,
+      (messages) => messages.settings.adhan.fadeIn,
+    ),
+    toggle(
       (settings) => settings.adhan.pauseMedia,
       (messages) => messages.settings.adhan.pauseMedia,
     ),

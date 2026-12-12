@@ -35,6 +35,7 @@ const settings: AppSettings = {
   },
   adhan: {
     enabled: false,
+    fadeIn: true,
     pauseMedia: false,
     customSound: null,
     volume: 70,
@@ -70,6 +71,16 @@ describe("savedSettingsTitle", () => {
     expect(
       savedSettingsTitle(settings, { ...settings, [key]: value }, en),
     ).toBe(titles[key]);
+  });
+
+  test("names a fade-in change instead of the generic save message", () => {
+    expect(
+      savedSettingsTitle(
+        settings,
+        { ...settings, adhan: { ...settings.adhan, fadeIn: false } },
+        en,
+      ),
+    ).toBe("Fade in disabled");
   });
 
   test("names a custom Adhan recording and its removal", () => {

@@ -70,7 +70,7 @@ The AppImage needs FUSE 2. On Ubuntu install `libfuse2t64`, on Fedora install `f
 
 - **Offline by default:** prayer times and city search use data bundled with the app.
 - **Private:** no accounts, analytics, telemetry, or coordinate uploads.
-- **Made for desktop:** tray schedule, native notifications, optional local Adhan playback, and launch at login.
+- **Made for desktop:** tray schedule, native notifications, optional local Adhan playback with a gradual fade-in, and launch at login.
 - **Configurable:** choose calculation method, Asr method, high-latitude rule, rounding, and per-prayer adjustments.
 
 ## Features
@@ -83,7 +83,7 @@ The AppImage needs FUSE 2. On Ubuntu install `libfuse2t64`, on Fedora install `f
 | Device location can suggest a nearby bundled city for confirmation (Windows and Linux) | |
 | Today view with next prayer, countdown, full schedule, qibla, reminder and calculation summary; tray schedule and controls | |
 | Native notifications and optional pre-reminders | |
-| Optional desktop Adhan audio with a bundled or custom recording, per-prayer mute, volume, and pausing other media during scheduled playback | |
+| Optional desktop Adhan audio with a bundled or custom recording, per-prayer mute, volume, gradual fade-in, and pausing other media during scheduled playback | |
 | Qibla direction, themes, and launch-at-login setting | |
 | Local searchable logs and reviewable GitHub report drafts | |
 
@@ -91,7 +91,7 @@ Closing the window minimizes Nida to the tray by default so reminders can contin
 
 New setups enable launch at login and start hidden when launched automatically. Existing installations keep their OS startup choice. Both behaviors can be changed in Settings.
 
-Notifications and Adhan audio are separate settings. Audio is off by default and plays from a bundled recording. You can import your own OGG, MP3, or WAV recording; Nida copies it into its local app data and plays the bundled recording if the custom file is missing. Optionally, Nida pauses other media while the scheduled Adhan plays and resumes only the players it paused. While scheduled Adhan is playing, the prayer notification offers a **Stop Adhan** button where the desktop supports notification actions; the tray menu and Settings always stop it too. Clearing an OS notification does not stop playback.
+Notifications and Adhan audio are separate settings. Audio is off by default and plays from a bundled recording. Scheduled Adhan fades in over a short share of the recording—about five percent, between 1.5 and 8 seconds—so it never starts at full volume; fade-in is on by default and can be turned off in Settings, and the preview follows the same toggle. You can import your own OGG, MP3, or WAV recording; Nida copies it into its local app data and plays the bundled recording if the custom file is missing. Optionally, Nida pauses other media while the scheduled Adhan plays and resumes only the players it paused. While scheduled Adhan is playing, the prayer notification offers a **Stop Adhan** button where the desktop supports notification actions; the tray menu and Settings always stop it too. Clearing an OS notification does not stop playback.
 
 ## Try it locally
 
@@ -159,6 +159,7 @@ Onboarding runs on first launch and after **Reset Nida**. After setup, change op
 | Prayer adjustments | 0 minutes | Each prayer can be adjusted by -60 to +60 minutes |
 | Notifications | On | Native notifications; optional pre-reminders at 5, 10, 15, or 30 minutes |
 | Adhan audio | Off, 70% volume | Local desktop playback, independent of notifications; bundled recording or an imported OGG/MP3/WAV file; mute prayers separately |
+| Fade in | On | Scheduled Adhan and the preview rise from silence over roughly the first five percent of the recording (1.5–8 seconds) |
 | Pause other media | Off | Pauses other players during scheduled Adhan playback and resumes the ones it paused |
 | Launch at login | On for new setups | Managed by the OS; existing installations retain their choice |
 | Start hidden in tray | On | Applies to automatic startup; manual launches show the window |

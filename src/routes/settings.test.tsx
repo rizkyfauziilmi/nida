@@ -46,6 +46,7 @@ const settings: AppSettings = {
   },
   adhan: {
     enabled: false,
+    fadeIn: true,
     pauseMedia: false,
     customSound: null,
     volume: 70,
@@ -300,6 +301,7 @@ describe("SettingsRoute", () => {
         ...settings,
         adhan: {
           enabled: true,
+          fadeIn: true,
           pauseMedia: true,
           customSound: null,
           volume: 42,
@@ -327,6 +329,10 @@ describe("SettingsRoute", () => {
     expect(
       screen.getByRole("switch", { name: "Pause other media" }),
     ).toHaveAttribute("aria-disabled", "true");
+    expect(screen.getByRole("switch", { name: "Fade in" })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
 
     await user.click(screen.getByRole("switch", { name: "Play Adhan" }));
 
@@ -380,13 +386,40 @@ describe("SettingsRoute", () => {
     await waitFor(() => {
       expect(ipcCalls).toContainEqual({
         command: "preview_adhan",
-        payload: { volume: 70, sound: null },
+        payload: { volume: 70, sound: null, fadeIn: true },
       });
     });
 
     await user.click(screen.getByRole("button", { name: "Stop audio" }));
     await waitFor(() => {
       expect(ipcCalls).toContainEqual({ command: "stop_adhan", payload: {} });
+    });
+  });
+
+  test("saves the fade-in toggle and previews without it", async () => {
+    const user = userEvent.setup();
+    const { save } = renderSettings({
+      section: "adhan",
+      settings: {
+        ...settings,
+        adhan: { ...settings.adhan, enabled: true },
+      },
+    });
+
+    await user.click(screen.getByRole("switch", { name: "Fade in" }));
+    await waitFor(() => {
+      expect(save).toHaveBeenLastCalledWith({
+        ...settings,
+        adhan: { ...settings.adhan, enabled: true, fadeIn: false },
+      });
+    });
+
+    await user.click(screen.getByRole("button", { name: "Preview Adhan" }));
+    await waitFor(() => {
+      expect(ipcCalls).toContainEqual({
+        command: "preview_adhan",
+        payload: { volume: 70, sound: null, fadeIn: false },
+      });
     });
   });
 

@@ -427,6 +427,10 @@ export const en = {
         "Play a local recording at prayer time. Audio is separate from notifications.",
       enabled: "Play Adhan",
       enabledBody: "Off by default. Turning this off stops scheduled playback.",
+      fadeIn: "Fade in",
+      fadeInBody:
+        "Rise from silence over the first few seconds of the recording, preview included.",
+      fadeInOff: "Turn on Adhan first.",
       pauseMedia: "Pause other media",
       pauseMediaBody:
         "Pause music and video while the scheduled Adhan plays, then resume them.",

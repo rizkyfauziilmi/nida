@@ -85,6 +85,9 @@ impl Default for NotificationPreferences {
 #[serde(rename_all = "camelCase")]
 pub struct AdhanPreferences {
     pub enabled: bool,
+    /// Fade the scheduled Adhan and the preview in from silence.
+    #[serde(default = "default_true")]
+    pub fade_in: bool,
     /// Pause other players while the scheduled Adhan plays.
     #[serde(default)]
     pub pause_media: bool,
@@ -96,10 +99,15 @@ pub struct AdhanPreferences {
     pub muted_prayers: Vec<Prayer>,
 }
 
+fn default_true() -> bool {
+    true
+}
+
 impl Default for AdhanPreferences {
     fn default() -> Self {
         Self {
             enabled: false,
+            fade_in: true,
             pause_media: false,
             custom_sound: None,
             volume: 70,
@@ -190,6 +198,7 @@ mod tests {
     #[test]
     fn adhan_defaults_keep_media_pause_off() {
         assert!(!AdhanPreferences::default().pause_media);
+        assert!(AdhanPreferences::default().fade_in);
     }
 
     #[test]
@@ -199,6 +208,7 @@ mod tests {
                 .expect("older Adhan settings must deserialize");
 
         assert!(!preferences.pause_media);
+        assert!(preferences.fade_in);
     }
 
     #[test]

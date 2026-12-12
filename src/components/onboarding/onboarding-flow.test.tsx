@@ -124,6 +124,7 @@ describe("OnboardingFlow", () => {
       },
       adhan: {
         enabled: false,
+        fadeIn: true,
         pauseMedia: false,
         customSound: null,
         volume: 70,

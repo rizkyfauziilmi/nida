@@ -76,6 +76,7 @@ pub async fn preview_adhan(
     app: AppHandle,
     volume: u8,
     sound: Option<String>,
+    fade_in: bool,
 ) -> Result<(), DesktopError> {
     if volume > 100 {
         crate::logs::record(
@@ -106,10 +107,11 @@ pub async fn preview_adhan(
     }
 
     let player = app.state::<super::DesktopState>().audio.clone();
-    let played = tauri::async_runtime::spawn_blocking(move || player.play(None, volume, custom))
-        .await
-        .map_err(|error| DesktopError::audio(error.to_string()))?
-        .map_err(DesktopError::audio);
+    let played =
+        tauri::async_runtime::spawn_blocking(move || player.play(None, volume, custom, fade_in))
+            .await
+            .map_err(|error| DesktopError::audio(error.to_string()))?
+            .map_err(DesktopError::audio);
 
     match &played {
         Ok(()) => crate::logs::record(

@@ -11,11 +11,13 @@ export function AdhanPreview({
   volume,
   sound,
   enabled,
+  fadeIn,
   onVolumeChange,
 }: {
   volume: number;
   sound: string | null;
   enabled: boolean;
+  fadeIn: boolean;
   onVolumeChange: (volume: number) => void;
 }) {
   const messages = useMessages();
@@ -25,7 +27,7 @@ export function AdhanPreview({
 
   const handlePreview = async () => {
     try {
-      await previewAdhan.mutateAsync({ volume, sound });
+      await previewAdhan.mutateAsync({ volume, sound, fadeIn });
     } catch (error) {
       notifyError(messages.settings.adhan.previewFailed, {
         description: describeError(error, messages.errors.generic),

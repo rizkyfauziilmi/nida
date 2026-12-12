@@ -43,6 +43,8 @@ export type AdhanPrayer = Exclude<Prayer, "sunrise">;
 
 export type AdhanPreferences = {
   enabled: boolean;
+  /** Fade scheduled playback and the preview in from silence. */
+  fadeIn: boolean;
   /** Pause other players while the scheduled Adhan plays. */
   pauseMedia: boolean;
   /** Stored file name of the imported recording, or null for the bundled one. */
@@ -114,6 +116,7 @@ export function defaultNotifications(): NotificationPreferences {
 export function defaultAdhan(): AdhanPreferences {
   return {
     enabled: false,
+    fadeIn: true,
     pauseMedia: false,
     customSound: null,
     volume: 70,

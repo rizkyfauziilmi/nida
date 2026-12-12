@@ -453,7 +453,12 @@ fn spawn_updates<R: Runtime>(
                                     None,
                                 );
                             }
-                            match audio.play(Some(reminder.prayer), effect.adhan_volume, custom) {
+                            match audio.play(
+                                Some(reminder.prayer),
+                                effect.adhan_volume,
+                                custom,
+                                day.adhan.fade_in,
+                            ) {
                                 Ok(()) => {
                                     crate::logs::record(
                                         &app,

@@ -21,8 +21,9 @@ export function setLaunchAtLogin(enabled: boolean): Promise<boolean> {
 export function previewAdhan(
   volume: number,
   sound: string | null,
+  fadeIn: boolean,
 ): Promise<void> {
-  return invoke<void>("preview_adhan", { volume, sound });
+  return invoke<void>("preview_adhan", { volume, sound, fadeIn });
 }
 
 /** Choose and import a recording. Returns the stored file name, or null when cancelled. */

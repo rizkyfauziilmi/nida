@@ -37,6 +37,24 @@ export function AdhanSection({
       </SettingRow>
 
       <SettingRow
+        id="adhan-fade-in"
+        label={messages.settings.adhan.fadeIn}
+        description={
+          adhan.enabled
+            ? messages.settings.adhan.fadeInBody
+            : messages.settings.adhan.fadeInOff
+        }
+      >
+        <Switch
+          id="adhan-fade-in"
+          checked={adhan.fadeIn}
+          disabled={!adhan.enabled}
+          onCheckedChange={(fadeIn) => onChange({ fadeIn })}
+          aria-labelledby="adhan-fade-in-label"
+        />
+      </SettingRow>
+
+      <SettingRow
         id="adhan-pause-media"
         label={messages.settings.adhan.pauseMedia}
         description={
@@ -58,6 +76,7 @@ export function AdhanSection({
         volume={adhan.volume}
         sound={adhan.customSound}
         enabled={adhan.enabled}
+        fadeIn={adhan.fadeIn}
         onVolumeChange={(volume) => onChange({ volume })}
       />
 
