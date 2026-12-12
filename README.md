@@ -11,7 +11,6 @@
 
 
 <p align="center">
-<a href="#status"><img src="https://img.shields.io/badge/status-early%20development-orange?style=flat-square" alt="Status"></a>
 <a href="#requirements"><img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-4B5563?style=flat-square" alt="Platforms"></a>
 <a href="https://tauri.app"><img src="https://img.shields.io/badge/Tauri-2-24C8DB?style=flat-square&logo=tauri&logoColor=white" alt="Tauri"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-8250DF" alt="License"></a>
@@ -22,7 +21,7 @@
 Nida (Arabic: **نِدَاء**, “the call”) is a cross-platform desktop companion for the five daily prayers. It calculates times on your device, keeps reminders running in the system tray, and gives you control over calculation and notification preferences.
 </p>
 
-> **Early development:** features and interfaces may change. Nida is for Windows 10 or newer, macOS, and Linux desktops; there is no mobile build.
+> Nida is for Windows 10 or newer, macOS, and Linux desktops; there is no mobile build.
 
 ## Table of contents
 
@@ -75,17 +74,23 @@ The AppImage needs FUSE 2. On Ubuntu install `libfuse2t64`, on Fedora install `f
 
 ## Features
 
-| Available | Planned |
-| --- | --- |
-| Prayer times for five prayers and sunrise, calculated locally in Rust | Code signing for macOS and Windows; automatic updates |
-| Installers for macOS, Windows, and Linux published on GitHub Releases | |
-| First-run setup with language and theme choices, offline city search, manual coordinates, and calculation review | Arabic localization |
-| Device location can suggest a nearby bundled city for confirmation (Windows and Linux) | |
-| Today view with next prayer, countdown, full schedule, qibla, reminder and calculation summary; tray schedule and controls | |
-| Native notifications and optional pre-reminders | |
-| Optional desktop Adhan audio with a bundled or custom recording, per-prayer mute, volume, gradual fade-in, and pausing other media during scheduled playback | |
-| Qibla direction, themes, and launch-at-login setting | |
-| Local searchable logs and reviewable GitHub report drafts | |
+### Available
+
+- 🕌 **Prayer times:** five prayers and sunrise, calculated locally in Rust.
+- 📦 **Installers:** macOS, Windows, and Linux packages published on GitHub Releases.
+- 🛠️ **First-run setup:** language and theme choices, offline city search, manual coordinates, and calculation review.
+- 📍 **Device location:** suggests a nearby bundled city for confirmation (Windows and Linux).
+- 🕐 **Today view:** next prayer, countdown, full schedule, qibla, reminder and calculation summary; plus tray schedule and controls.
+- 🔔 **Notifications:** native reminders and optional pre-reminders.
+- 🔊 **Adhan audio:** optional desktop playback with a bundled or custom recording, per-prayer mute, volume, gradual fade-in, and pausing other media during scheduled playback.
+- 🎨 **Preferences:** qibla direction, themes, and launch-at-login setting.
+- 🗂️ **Logs and reports:** local searchable logs and reviewable GitHub report drafts.
+
+### Planned
+
+- ✍️ Code signing for macOS and Windows.
+- 🔄 Automatic updates.
+- 🌐 Arabic localization.
 
 Closing the window minimizes Nida to the tray by default so reminders can continue. Choose **Quit Application** in Settings or **Quit** from the tray menu to exit. If the tray is unavailable, closing the window exits normally.
 
@@ -98,7 +103,7 @@ Notifications and Adhan audio are separate settings. Audio is off by default and
 ### Requirements
 
 - [Node.js](https://nodejs.org) 22 LTS or newer
-- pnpm 10 or newer (`corepack enable` can install the package manager)
+- [pnpm](https://pnpm.io/installation) 12 or newer (`corepack enable` can install the package manager)
 - Rust stable 1.85 or newer, installed with [rustup](https://rustup.rs)
 - Native prerequisites for Tauri:
   - **Windows:** Windows 10 or newer, Microsoft C++ Build Tools with *Desktop development with C++*, and WebView2. See the [Tauri Windows prerequisites](https://tauri.app/start/prerequisites/#windows).
