@@ -65,6 +65,8 @@ Release builds are not code-signed yet. On macOS, allow the app in **System Sett
 
 The AppImage needs FUSE 2. On Ubuntu install `libfuse2t64`, on Fedora install `fuse-libs`, or run it with `--appimage-extract-and-run`. The `.rpm` package is the better choice on Fedora.
 
+A Flatpak build is not published yet. The local manifest lives in `flatpak/`; see [`flatpak/README.md`](flatpak/README.md) for build steps. Flatpak keeps settings in `~/.var/app/io.github.rizkyfauziilmi.nida/`, so they do not carry over from another install, and launch at login writes a host autostart entry.
+
 ## At a glance
 
 - **Offline by default:** prayer times and city search use data bundled with the app.
@@ -171,7 +173,7 @@ Onboarding runs on first launch and after **Reset Nida**. After setup, change op
 | Close window | Minimize to tray | Choose **Quit Application** to exit instead |
 | Interface language | System language on first run | English and Bahasa Indonesia; tray and notifications follow the saved choice |
 
-Launch at login is managed by the operating system, not stored in Nida's settings file. In development, its startup entry points to the current build; disable it before switching back to a release build. Linux desktop notifications require a notification daemon. The end-of-time reminder fires before the next prayer begins: Fajr ends at sunrise and Isha ends at the next day's Fajr.
+Launch at login is managed by the operating system, not stored in Nida's settings file. In development, its startup entry points to the current build; disable it before switching back to a release build. In the Flatpak build, the setting writes `~/.config/autostart/io.github.rizkyfauziilmi.nida.desktop`, which starts `flatpak run io.github.rizkyfauziilmi.nida --hidden`. Linux desktop notifications require a notification daemon. The end-of-time reminder fires before the next prayer begins: Fajr ends at sunrise and Isha ends at the next day's Fajr.
 
 ## Privacy
 
