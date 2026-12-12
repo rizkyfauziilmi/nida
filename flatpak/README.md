@@ -6,10 +6,11 @@ Local Flatpak build for Nida. The manifest is not submitted to Flathub yet.
 - `io.github.rizkyfauziilmi.nida.metainfo.xml` — AppStream metadata.
 - `io.github.rizkyfauziilmi.nida.desktop` — desktop entry installed by the manifest.
 - `cargo-sources.json`, `node-sources.json` — generated offline dependency sources.
-- `libayatana-appindicator-gtk3.json` — vendored copy of the Flathub
-  [shared module](https://github.com/flathub/shared-modules/tree/master/libayatana-appindicator)
-  for the tray icon, with its three build patches. The GNOME runtime does not
-  ship the library, and Tauri panics at startup when it is missing.
+- The libayatana-appindicator module and its build dependencies are inlined in
+  the manifest, adapted from the Flathub
+  [shared module](https://github.com/flathub/shared-modules/tree/master/libayatana-appindicator).
+  The GNOME runtime does not ship the library, and Tauri panics at startup when
+  it is missing. The three `.patch` files sit next to the manifest.
 
 ## Prerequisites
 
@@ -112,9 +113,9 @@ Checklist:
    ```
 
 4. In the submission repository, the manifest sits at the top level next to
-   `flathub.json`, `cargo-sources.json`, `node-sources.json`, and the vendored
-   appindicator module. The build commands still point at `flatpak/...` paths
-   because those files live in the tagged upstream source.
+   `flathub.json`, `cargo-sources.json`, `node-sources.json`, and the three
+   `.patch` files. The build commands still point at `flatpak/...` paths because
+   those files live in the tagged upstream source.
 5. The screenshot URL in the metainfo points at `main`. Pin it to the release
    tag before submitting.
 6. Flathub requires disclosure of AI-generated packaging in the submission PR.
